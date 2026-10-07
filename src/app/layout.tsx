@@ -1,0 +1,106 @@
+import type { Metadata, Viewport } from 'next';
+import './globals.css';
+import { fontSans, fontMono } from '@/lib/fonts';
+import { siteConfig } from '@/config/site';
+import { organizationSchema, websiteSchema } from '@/lib/schema';
+import { JsonLd } from '@/components/common/JsonLd';
+import { SkipLink } from '@/components/common/SkipLink';
+import { SmoothScroll } from '@/components/layout/SmoothScroll';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { Loader } from '@/components/layout/Loader';
+import { ScrollChrome } from '@/components/layout/ScrollChrome';
+import { CustomCursor } from '@/components/ui/CustomCursor';
+
+export const viewport: Viewport = {
+  themeColor: '#020812',
+  colorScheme: 'dark',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  title: { default: siteConfig.title, template: `%s | ${siteConfig.name}` },
+  description: siteConfig.description,
+  keywords: [...siteConfig.keywords],
+  applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.name, url: siteConfig.url }],
+  creator: siteConfig.name,
+  alternates: { canonical: '/' },
+  icons: {
+    icon: [
+      { url: '/brand/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/brand/favicon-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/brand/apple-icon.png', sizes: '180x180' }],
+  },
+  openGraph: {
+    type: 'website',
+    url: siteConfig.url,
+    siteName: siteConfig.name,
+    title: siteConfig.title,
+    description: siteConfig.description,
+    locale: 'en_US',
+    images: [
+      {
+        url: '/og.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'BSi Innovation — Turning Ideas Into Innovation',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: ['/og.jpg'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
+  },
+  formatDetection: { telephone: false },
+};
+
+/**
+ * Runs before first paint. Marks the document for the intro sequence only when JS is on and
+ * motion is allowed, on a fresh page load. A failsafe guarantees content is never hidden.
+ */
+const introScript = `(function(){try{var d=document.documentElement;d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&location.pathname==='/'&&!location.hash){d.classList.add('intro-pending');setTimeout(function(){d.classList.remove('intro-pending')},4000)}}catch(e){}})();`;
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html
+      lang="en"
+      className={`${fontSans.variable} ${fontMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+      </head>
+      <body>
+        <JsonLd schema={organizationSchema} />
+        <JsonLd schema={websiteSchema} />
+        <SmoothScroll>
+          <SkipLink />
+          <Loader />
+          <Navbar />
+          <main id="main-content" tabIndex={-1}>
+            {children}
+          </main>
+          <Footer />
+          <ScrollChrome />
+          <CustomCursor />
+        </SmoothScroll>
+        <div className="grain" aria-hidden="true" />
+      </body>
+    </html>
+  );
+}
