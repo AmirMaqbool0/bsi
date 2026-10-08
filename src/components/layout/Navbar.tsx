@@ -13,6 +13,10 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // Page links (e.g. /about, /insights) are "current" on their own route; in-page anchors never are.
+  const isCurrent = (href: string) =>
+    !href.includes('#') &&
+    (pathname === href || pathname.startsWith(`${href}/`));
   const lenis = useLenis();
   const menuRef = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
@@ -104,7 +108,8 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="nav-link"
+                className={`nav-link ${isCurrent(item.href) ? 'is-active' : ''}`}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
                 data-cursor="link"
               >
                 <span data-text={item.label}>{item.label}</span>
@@ -151,7 +156,11 @@ export function Navbar() {
         <nav className="mobile-menu__nav" aria-label="Mobile">
           {navigation.map((item, i) => (
             <div className="mobile-menu__row" key={item.href}>
-              <Link href={item.href} className="mobile-menu__link">
+              <Link
+                href={item.href}
+                className={`mobile-menu__link ${isCurrent(item.href) ? 'is-active' : ''}`}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
                 <small>{String(i + 1).padStart(2, '0')}</small>
                 {item.label}
               </Link>

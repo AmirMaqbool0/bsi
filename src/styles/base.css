@@ -1023,3 +1023,24 @@ a:hover > .arrow-link .arrow-link__icon {
     font-size: 0.78rem;
   }
 }
+
+/* ---------- Navigation: current page (e.g. /about, /insights) ---------- */
+.nav-link.is-active {
+  color: var(--text-primary);
+  background: rgba(232, 238, 245, 0.08);
+}
+.nav-link.is-active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.2rem;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent-mint);
+  box-shadow: 0 0 8px var(--accent-mint);
+}
+.mobile-menu__link.is-active {
+  color: var(--accent-cyan);
+}

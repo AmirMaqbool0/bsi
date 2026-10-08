@@ -3,10 +3,23 @@ import { ecosystemNodes } from '@/content/solutions';
 const C = 300;
 const R = 215;
 
-/** SVG ecosystem: eight capabilities wired into the business core. Animated by the parent section. */
-export function EcosystemMap() {
-  const nodes = ecosystemNodes.map((n, i) => {
-    const a = (i / ecosystemNodes.length) * Math.PI * 2 - Math.PI / 2;
+interface EcosystemMapProps {
+  /** Capabilities around the core (defaults to the Home ecosystem). */
+  nodes?: readonly { id: string; label: string }[];
+  /** Accessible description of the map. */
+  description?: string;
+  /** Prefix for SVG ids — must be unique per page. */
+  idPrefix?: string;
+}
+
+/** SVG ecosystem: capabilities wired into the business core. Animated by the parent section. */
+export function EcosystemMap({
+  nodes: items = ecosystemNodes,
+  description = 'Website, app, AI, automation, analytics, marketing, SEO and brand all connected to your business',
+  idPrefix = 'eco',
+}: EcosystemMapProps = {}) {
+  const nodes = items.map((n, i) => {
+    const a = (i / items.length) * Math.PI * 2 - Math.PI / 2;
     return { ...n, x: C + Math.cos(a) * R, y: C + Math.sin(a) * R, a };
   });
   return (
@@ -14,18 +27,15 @@ export function EcosystemMap() {
       className="eco-map"
       viewBox="0 0 600 600"
       role="img"
-      aria-labelledby="eco-map-title"
+      aria-labelledby={`${idPrefix}-map-title`}
     >
-      <title id="eco-map-title">
-        Website, app, AI, automation, analytics, marketing, SEO and brand all
-        connected to your business
-      </title>
+      <title id={`${idPrefix}-map-title`}>{description}</title>
       <defs>
-        <radialGradient id="eco-core" cx="50%" cy="50%" r="50%">
+        <radialGradient id={`${idPrefix}-core`} cx="50%" cy="50%" r="50%">
           <stop offset="0" stopColor="#0066FF" stopOpacity="0.55" />
           <stop offset="1" stopColor="#0066FF" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="eco-wire" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`${idPrefix}-wire`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#00D1FF" />
           <stop offset="1" stopColor="#4FFFD0" />
         </linearGradient>
@@ -42,7 +52,7 @@ export function EcosystemMap() {
         cx={C}
         cy={C}
         r={150}
-        fill="url(#eco-core)"
+        fill={`url(#${idPrefix}-core)`}
         className="eco-map__glow"
       />
 

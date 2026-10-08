@@ -44,7 +44,7 @@ export const navigation = [
   { label: 'Work', href: '/#work' },
   { label: 'Services', href: '/#services' },
   { label: 'Solutions', href: '/#ai' },
-  { label: 'About', href: '/#about' },
+  { label: 'About', href: '/about' },
   { label: 'Insights', href: '/insights' },
 ] as const;
 

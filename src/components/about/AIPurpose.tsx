@@ -1,0 +1,107 @@
+'use client';
+
+import { aiPurpose } from '@/content/about';
+import { gsap, mq } from '@/lib/gsap';
+import { useGsap } from '@/hooks/useGsap';
+import { Eyebrow, RevealText } from '@/components/ui/Typography';
+
+/**
+ * ABOUT · 10 — Intelligence with purpose. How BSi *thinks* about AI (Home shows what we do
+ * with it). A vertical workflow fills as the reader scrolls: problem → agent → automation →
+ * system → result.
+ */
+export function AIPurpose() {
+  const ref = useGsap<HTMLElement>((_ctx, root) => {
+    const q = gsap.utils.selector(root);
+    const mm = gsap.matchMedia();
+    mm.add(mq.motion, () => {
+      const flow = q('.ab-ai__flow')[0];
+      gsap.fromTo(
+        q('.ab-ai__flow-fill'),
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: flow,
+            start: 'top 70%',
+            end: 'bottom 60%',
+            scrub: true,
+          },
+        }
+      );
+      q('.ab-ai__node').forEach((el) => {
+        gsap.fromTo(
+          el,
+          { opacity: 0.3 },
+          {
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 72%',
+              end: 'top 60%',
+              scrub: true,
+              onEnter: () => el.classList.add('is-on'),
+              onLeaveBack: () => el.classList.remove('is-on'),
+            },
+          }
+        );
+      });
+      gsap.from(q('.ab-ai__does li'), {
+        x: -20,
+        autoAlpha: 0,
+        duration: 0.7,
+        stagger: 0.06,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: q('.ab-ai__does')[0], start: 'top 85%' },
+      });
+    });
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      q('.ab-ai__node').forEach((el) => el.classList.add('is-on'));
+    });
+    return () => mm.revert();
+  });
+
+  return (
+    <section ref={ref} className="ab-ai" aria-labelledby="ab-ai-title">
+      <div className="ab-ai__inner container">
+        <div className="ab-ai__copy">
+          <Eyebrow index="09">AI &amp; innovation</Eyebrow>
+          <RevealText id="ab-ai-title" className="ab-ai__title">
+            Intelligence, <span className="text-gradient">with purpose.</span>
+          </RevealText>
+          <p className="ab-ai__intro">{aiPurpose.intro}</p>
+          <p className="ab-ai__label">AI should</p>
+          <ul className="ab-ai__does">
+            {aiPurpose.shouldDo.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="ab-ai__flow">
+          <span className="ab-ai__flow-line" aria-hidden="true">
+            <span className="ab-ai__flow-fill" />
+          </span>
+          <ol className="ab-ai__nodes" aria-label="How we apply AI">
+            {aiPurpose.flow.map((f, i) => (
+              <li
+                key={f.label}
+                className={`ab-ai__node ${i === aiPurpose.flow.length - 1 ? 'is-result' : ''}`}
+              >
+                <span className="ab-ai__node-dot" aria-hidden="true" />
+                <div>
+                  <span className="ab-ai__node-num">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <h3>{f.label}</h3>
+                  <p>{f.meta}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}

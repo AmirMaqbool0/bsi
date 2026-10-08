@@ -3,10 +3,32 @@
 import { companyStats } from '@/content/company';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
+import type { ReactNode } from 'react';
 import { SectionHeading } from '@/components/ui/Typography';
 
+interface ImpactProps {
+  index?: string;
+  eyebrow?: string;
+  title?: ReactNode;
+  intro?: string;
+  className?: string;
+  children?: ReactNode;
+}
+
 /** Counters animate from zero when a verified value is set in content/company.ts. */
-export function Impact() {
+export function Impact({
+  index = '011',
+  eyebrow = 'Impact',
+  title = (
+    <>
+      Measured in outcomes,{' '}
+      <span className="text-silver">not deliverables.</span>
+    </>
+  ),
+  intro = 'The numbers that matter to us are the ones that matter to our clients.',
+  className = '',
+  children,
+}: ImpactProps = {}) {
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -48,20 +70,19 @@ export function Impact() {
   });
 
   return (
-    <section ref={ref} className="impact" aria-labelledby="impact-title">
+    <section
+      ref={ref}
+      className={className ? `impact ${className}` : 'impact'}
+      aria-labelledby="impact-title"
+    >
       <div className="impact__particles" aria-hidden="true" />
       <div className="container">
         <SectionHeading
-          index="011"
-          eyebrow="Impact"
+          index={index}
+          eyebrow={eyebrow}
           id="impact-title"
-          title={
-            <>
-              Measured in outcomes,{' '}
-              <span className="text-silver">not deliverables.</span>
-            </>
-          }
-          intro="The numbers that matter to us are the ones that matter to our clients."
+          title={title}
+          intro={intro}
         />
         <dl className="impact__grid">
           {companyStats.map((s) => (
@@ -88,6 +109,7 @@ export function Impact() {
             </div>
           ))}
         </dl>
+        {children}
       </div>
     </section>
   );
