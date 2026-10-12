@@ -1,5 +1,6 @@
 'use client';
 
+import { Code2, PenTool, Sparkles, TrendingUp } from 'lucide-react';
 import { silos } from '@/content/about';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
@@ -9,6 +10,8 @@ import { Eyebrow } from '@/components/ui/Typography';
  * ABOUT · 07 — "We don't work in silos." Four disciplines start as separate columns; as the
  * reader scrolls, connecting lines draw across them until they read as one system.
  */
+const siloIcons = [PenTool, Code2, Sparkles, TrendingUp];
+
 export function SilosSection() {
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
@@ -29,6 +32,20 @@ export function SilosSection() {
         duration: 0.6,
         ease: 'power2.out',
       })
+        .fromTo(
+          q('.ab-silos__icon'),
+          {
+            boxShadow: '0 0 0 0 rgba(79, 255, 208, 0)',
+            borderColor: 'rgba(232, 238, 245, 0.18)',
+          },
+          {
+            boxShadow: '0 0 26px -4px rgba(79, 255, 208, 0.7)',
+            borderColor: 'rgba(79, 255, 208, 0.7)',
+            stagger: 0.12,
+            duration: 0.4,
+          },
+          '>-0.2'
+        )
         .fromTo(
           q('.ab-silos__bridge'),
           { scaleX: 0 },
@@ -67,6 +84,12 @@ export function SilosSection() {
         <div className="ab-silos__grid">
           {silos.pairs.map((p, i) => (
             <div key={p.a} className="ab-silos__col">
+              <span className="ab-silos__icon" aria-hidden="true">
+                {(() => {
+                  const Icon = siloIcons[i];
+                  return <Icon size={20} strokeWidth={1.6} />;
+                })()}
+              </span>
               <span className="ab-silos__num">
                 {String(i + 1).padStart(2, '0')}
               </span>

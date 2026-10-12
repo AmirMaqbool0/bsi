@@ -9,6 +9,7 @@ import { useLenis } from '@/components/layout/SmoothScroll';
 import { ServiceVisual } from '@/components/visuals/ServiceVisual';
 import { SectionHeading } from '@/components/ui/Typography';
 import { ArrowLink } from '@/components/ui/ArrowLink';
+import { serviceFromChapter, startProjectHref } from '@/content/inquiry';
 
 /**
  * ACT 02 — THE SYSTEM.
@@ -138,7 +139,12 @@ export function Services() {
                       <li key={o}>{o}</li>
                     ))}
                   </ul>
-                  <ArrowLink href="/#contact">
+                  <ArrowLink
+                    href={startProjectHref({
+                      service: serviceFromChapter[s.id],
+                      from: `home-service-${s.id}`,
+                    })}
+                  >
                     Discuss {s.title.split(' ')[0]}
                   </ArrowLink>
                 </article>

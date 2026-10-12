@@ -4,6 +4,7 @@ import { projects } from '@/content/projects';
 import { ProjectShowcase } from '@/components/visuals/ProjectShowcase';
 import { RevealSection } from '@/components/ui/RevealSection';
 import { MagneticButton } from '@/components/ui/MagneticButton';
+import { startProjectHref } from '@/content/inquiry';
 
 export const metadata: Metadata = {
   title: 'Work',
@@ -54,7 +55,9 @@ export default function WorkIndex() {
         ))}
       </RevealSection>
       <div className="page__cta container">
-        <MagneticButton href="/#contact">Start a Project</MagneticButton>
+        <MagneticButton href={startProjectHref({ from: 'work-index' })}>
+          Start a Project
+        </MagneticButton>
       </div>
     </div>
   );

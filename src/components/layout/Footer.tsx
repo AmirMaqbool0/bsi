@@ -3,6 +3,7 @@ import { navigation, siteConfig, activeSocials } from '@/config/site';
 import { services } from '@/content/services';
 import { BrandLogo } from '@/components/ui/BrandMark';
 import { MagneticButton } from '@/components/ui/MagneticButton';
+import { startProjectHref } from '@/content/inquiry';
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -20,7 +21,9 @@ export function Footer() {
               <br />
               <span className="text-silver">something real.</span>
             </h2>
-            <MagneticButton href="/#contact">Start a Project</MagneticButton>
+            <MagneticButton href={startProjectHref({ from: 'footer' })}>
+              Start a Project
+            </MagneticButton>
           </div>
 
           <div className="footer__cols">
@@ -55,7 +58,7 @@ export function Footer() {
                 {services.map((s) => (
                   <li key={s.id}>
                     <Link
-                      href="/#services"
+                      href={`/services#${s.id}`}
                       className="footer__link"
                       data-cursor="link"
                     >

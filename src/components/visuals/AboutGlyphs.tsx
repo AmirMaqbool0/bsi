@@ -389,3 +389,15 @@ export function ProcessArt({ glyph }: { glyph: ProcessGlyph }) {
     </svg>
   );
 }
+
+/** Any glyph from either set (used for the core-idea stages and story chapters). */
+export function GlyphArt({ glyph }: { glyph: PrincipleGlyph | ProcessGlyph }) {
+  const art =
+    (processArt as Record<string, React.ReactNode>)[glyph] ??
+    (principleArt as Record<string, React.ReactNode>)[glyph];
+  return (
+    <svg className="glyph" viewBox="0 0 400 400" aria-hidden="true">
+      {art}
+    </svg>
+  );
+}

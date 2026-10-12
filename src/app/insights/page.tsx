@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { MagneticButton } from '@/components/ui/MagneticButton';
+import { startProjectHref } from '@/content/inquiry';
 
 export const metadata: Metadata = {
   title: 'Insights',
@@ -49,7 +50,9 @@ export default function InsightsPage() {
           ))}
         </ul>
         <div className="page__cta">
-          <MagneticButton href="/#contact">Talk to our team</MagneticButton>
+          <MagneticButton href={startProjectHref({ from: 'insights' })}>
+            Talk to our team
+          </MagneticButton>
         </div>
       </div>
     </div>

@@ -54,6 +54,9 @@ export function ProcessJourney() {
               key={s.number}
               className={`ab-process__panel ${i === active ? 'is-active' : ''}`}
             >
+              <span className="ab-process__bg-num" aria-hidden="true">
+                {s.number}
+              </span>
               <div className="ab-process__copy">
                 <span className="ab-process__num">{s.number}</span>
                 <h3 className="ab-process__title">{s.title}</h3>

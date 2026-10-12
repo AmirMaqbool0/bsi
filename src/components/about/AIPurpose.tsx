@@ -1,5 +1,6 @@
 'use client';
 
+import { Bot, Database, Target, TrendingUp, Workflow } from 'lucide-react';
 import { aiPurpose } from '@/content/about';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
@@ -10,6 +11,8 @@ import { Eyebrow, RevealText } from '@/components/ui/Typography';
  * with it). A vertical workflow fills as the reader scrolls: problem → agent → automation →
  * system → result.
  */
+const flowIcons = [Target, Bot, Workflow, Database, TrendingUp];
+
 export function AIPurpose() {
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
@@ -82,6 +85,7 @@ export function AIPurpose() {
         <div className="ab-ai__flow">
           <span className="ab-ai__flow-line" aria-hidden="true">
             <span className="ab-ai__flow-fill" />
+            <span className="ab-ai__packet" />
           </span>
           <ol className="ab-ai__nodes" aria-label="How we apply AI">
             {aiPurpose.flow.map((f, i) => (
@@ -89,7 +93,12 @@ export function AIPurpose() {
                 key={f.label}
                 className={`ab-ai__node ${i === aiPurpose.flow.length - 1 ? 'is-result' : ''}`}
               >
-                <span className="ab-ai__node-dot" aria-hidden="true" />
+                <span className="ab-ai__node-dot" aria-hidden="true">
+                  {(() => {
+                    const Icon = flowIcons[i];
+                    return <Icon size={18} strokeWidth={1.7} />;
+                  })()}
+                </span>
                 <div>
                   <span className="ab-ai__node-num">
                     {String(i + 1).padStart(2, '0')}

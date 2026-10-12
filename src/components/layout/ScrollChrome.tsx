@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { recordPath } from '@/lib/navHistory';
 import { ArrowUpRight } from 'lucide-react';
+import { startProjectHref } from '@/content/inquiry';
 
 /**
  * Global scroll chrome: a hairline progress indicator (all devices) and an
@@ -15,6 +17,7 @@ export function ScrollChrome() {
   const pathname = usePathname();
 
   useEffect(() => {
+    recordPath(pathname);
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -25,7 +28,10 @@ export function ScrollChrome() {
       const nearContact = contact
         ? contact.getBoundingClientRect().top < window.innerHeight * 1.1
         : false;
-      setShowCta(window.scrollY > window.innerHeight * 0.9 && !nearContact);
+      const onInquiry = window.location.pathname.startsWith('/start-project');
+      setShowCta(
+        window.scrollY > window.innerHeight * 0.9 && !nearContact && !onInquiry
+      );
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -46,7 +52,7 @@ export function ScrollChrome() {
         <div ref={bar} />
       </div>
       <Link
-        href="/#contact"
+        href={startProjectHref({ from: 'sticky-cta' })}
         className={`sticky-cta ${showCta ? 'is-visible' : ''}`}
         tabIndex={showCta ? 0 : -1}
         aria-hidden={!showCta}

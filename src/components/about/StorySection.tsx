@@ -5,6 +5,10 @@ import { storyChapters } from '@/content/about';
 import { gsap, mq, ScrollTrigger } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
+import { GlyphArt } from '@/components/visuals/AboutGlyphs';
+
+/** Visual for each chapter: first signal → structure → connected system → growth. */
+const chapterArt = ['signals', 'architecture', 'nodes', 'growth'] as const;
 
 /**
  * ABOUT · 04 — Our story. Editorial chapters (editable, no invented dates).
@@ -17,6 +21,20 @@ export function StorySection() {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
     mm.add(mq.motion, () => {
+      gsap.fromTo(
+        q('.ab-story__rail span'),
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: q('.ab-story__track')[0],
+            start: 'top 55%',
+            end: 'bottom 55%',
+            scrub: true,
+          },
+        }
+      );
       q('.ab-story__chapter').forEach((el, i) => {
         ScrollTrigger.create({
           trigger: el,
@@ -62,23 +80,38 @@ export function StorySection() {
               {storyChapters[active].label}
             </span>
           </div>
+          <div className="ab-story__art" aria-hidden="true">
+            {storyChapters.map((c, i) => (
+              <div
+                key={c.label}
+                className={`ab-story__art-item ${i === active ? 'is-active' : ''}`}
+              >
+                <GlyphArt glyph={chapterArt[i]} />
+              </div>
+            ))}
+          </div>
         </aside>
 
-        <ol className="ab-story__chapters">
-          {storyChapters.map((c, i) => (
-            <li key={c.label} className="ab-story__chapter">
-              <span className="ab-story__label" data-reveal>
-                {String(i + 1).padStart(2, '0')} — {c.label}
-              </span>
-              <h3 className="ab-story__title" data-reveal>
-                {c.title}
-              </h3>
-              <p className="ab-story__text" data-reveal>
-                {c.text}
-              </p>
-            </li>
-          ))}
-        </ol>
+        <div className="ab-story__track">
+          <span className="ab-story__rail" aria-hidden="true">
+            <span />
+          </span>
+          <ol className="ab-story__chapters">
+            {storyChapters.map((c, i) => (
+              <li key={c.label} className="ab-story__chapter">
+                <span className="ab-story__label" data-reveal>
+                  {String(i + 1).padStart(2, '0')} — {c.label}
+                </span>
+                <h3 className="ab-story__title" data-reveal>
+                  {c.title}
+                </h3>
+                <p className="ab-story__text" data-reveal>
+                  {c.text}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

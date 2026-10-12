@@ -2,6 +2,7 @@
 
 import { campaign } from '@/content/about';
 import { usePinnedSteps } from '@/hooks/usePinnedSteps';
+import { BrandMark } from '@/components/ui/BrandMark';
 
 /**
  * ABOUT · 16 — The brand-film moment. Three statements take the whole screen in turn:
@@ -13,6 +14,12 @@ export function Campaign() {
   });
   return (
     <section ref={ref} className="ab-campaign" aria-label="What we do">
+      <div className="ab-campaign__bg" aria-hidden="true">
+        <span className="ab-campaign__ring" />
+        <span className="ab-campaign__ring" />
+        <span className="ab-campaign__ring" />
+        <BrandMark size={260} tone="silver" className="ab-campaign__mark" />
+      </div>
       <div className="ab-campaign__stage">
         {campaign.map((c, i) => (
           <p

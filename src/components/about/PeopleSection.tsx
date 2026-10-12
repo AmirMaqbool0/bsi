@@ -1,6 +1,14 @@
 'use client';
 
 import Image from 'next/image';
+import {
+  Code2,
+  Compass,
+  Megaphone,
+  PenTool,
+  Puzzle,
+  Sparkles,
+} from 'lucide-react';
 import { culture, disciplines, team } from '@/content/about';
 import { useReveal } from '@/hooks/useMotionHooks';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
@@ -11,6 +19,8 @@ import { Eyebrow, RevealText } from '@/components/ui/Typography';
  * editorial portrait gallery renders automatically; until then the section presents the
  * team philosophy, disciplines and culture.
  */
+const disciplineIcons = [PenTool, Code2, Compass, Sparkles, Megaphone, Puzzle];
+
 export function PeopleSection() {
   const ref = useReveal<HTMLElement>();
   return (
@@ -61,7 +71,15 @@ export function PeopleSection() {
                 data-reveal
                 data-reveal-delay={String((i % 3) * 0.06)}
               >
-                <span>{String(i + 1).padStart(2, '0')}</span>
+                <span className="ab-people__num">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="ab-people__icon" aria-hidden="true">
+                  {(() => {
+                    const Icon = disciplineIcons[i % disciplineIcons.length];
+                    return <Icon size={20} strokeWidth={1.6} />;
+                  })()}
+                </span>
                 {d}
               </li>
             ))}
@@ -77,6 +95,18 @@ export function PeopleSection() {
                   <i />
                 </span>
               ))}
+            </div>
+          </div>
+          <div className="ab-culture__marquee is-reverse" aria-hidden="true">
+            <div className="ab-culture__track">
+              {[...culture.quotes, ...culture.quotes, ...culture.quotes].map(
+                (t, i) => (
+                  <span key={`${t}-${i}`}>
+                    {t}
+                    <i />
+                  </span>
+                )
+              )}
             </div>
           </div>
           <ul className="sr-only">

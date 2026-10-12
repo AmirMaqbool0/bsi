@@ -25,6 +25,31 @@ export function VisionSection() {
           />
         </div>
       </div>
+      <svg
+        className="ab-vision__orbit"
+        viewBox="0 0 600 600"
+        aria-hidden="true"
+      >
+        <defs>
+          <radialGradient id="ab-vision-core" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#00D1FF" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#00D1FF" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="300" cy="300" r="130" fill="url(#ab-vision-core)" />
+        {[110, 170, 230, 290].map((r, i) => (
+          <g key={r} className={`ab-vision__ring ab-vision__ring--${i}`}>
+            <ellipse cx="300" cy="300" rx={r} ry={r * 0.42} />
+            <circle
+              cx={300 + r}
+              cy="300"
+              r={i % 2 ? 5 : 7}
+              className="ab-vision__node"
+            />
+          </g>
+        ))}
+        <circle cx="300" cy="300" r="10" className="ab-vision__core" />
+      </svg>
       <div ref={revealRef} className="ab-vision__inner container">
         <Eyebrow index="14">What&rsquo;s next</Eyebrow>
         <RevealText id="ab-vision-title" className="ab-vision__title">

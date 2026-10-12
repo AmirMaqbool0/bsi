@@ -39,6 +39,9 @@ export function PhilosophySection() {
               key={p.title}
               className={`ab-think__item ${i === active ? 'is-active' : ''} ${i < active ? 'is-past' : ''}`}
             >
+              <span className="ab-think__bg-num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
               <div className="ab-think__copy">
                 <span className="ab-think__num">
                   {String(i + 1).padStart(2, '0')}

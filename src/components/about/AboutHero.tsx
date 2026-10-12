@@ -7,6 +7,15 @@ import { useGsap } from '@/hooks/useGsap';
 import { aboutHero } from '@/content/about';
 import { MarkParticles } from '@/components/visuals/MarkParticles';
 import { MagneticButton } from '@/components/ui/MagneticButton';
+import { startProjectHref } from '@/content/inquiry';
+
+const heroTags = [
+  { label: 'Strategy', x: '12%', y: '16%', depth: 1.4 },
+  { label: 'Design', x: '74%', y: '8%', depth: 0.8 },
+  { label: 'Technology', x: '86%', y: '52%', depth: 1.2 },
+  { label: 'AI', x: '18%', y: '80%', depth: 1 },
+  { label: 'Growth', x: '6%', y: '54%', depth: 1.6 },
+];
 
 /**
  * ABOUT · 01 — Introduction. Same opening-title language as the Home hero; the visual is the
@@ -75,10 +84,37 @@ export function AboutHero() {
           { autoAlpha: 0 },
           { autoAlpha: 1, duration: 0.8 },
           1.05
+        )
+        .fromTo(
+          q('.ab-hero__tag'),
+          { autoAlpha: 0, scale: 0.8 },
+          { autoAlpha: 1, scale: 1, duration: 0.8, stagger: 0.09 },
+          1.4
         );
       const off = onIntroReady(() => intro.play());
+      // Signal tags drift with the cursor at different depths (fine pointers only).
+      const tags = q('.ab-hero__tag');
+      const movers = tags.map((el) => ({
+        depth: Number((el as HTMLElement).dataset.depth ?? 1),
+        x: gsap.quickTo(el, 'x', { duration: 1.2, ease: 'power3.out' }),
+        y: gsap.quickTo(el, 'y', { duration: 1.2, ease: 'power3.out' }),
+      }));
+      const fine = window.matchMedia(
+        '(hover: hover) and (pointer: fine)'
+      ).matches;
+      const onMove = (e: PointerEvent) => {
+        const nx = e.clientX / window.innerWidth - 0.5;
+        const ny = e.clientY / window.innerHeight - 0.5;
+        movers.forEach((m) => {
+          m.x(nx * 28 * m.depth);
+          m.y(ny * 20 * m.depth);
+        });
+      };
+      if (fine)
+        window.addEventListener('pointermove', onMove, { passive: true });
       return () => {
         off();
+        window.removeEventListener('pointermove', onMove);
         split.revert();
       };
     });
@@ -94,6 +130,7 @@ export function AboutHero() {
           scrub: 0.8,
           onUpdate: (self) => {
             progress.current = self.progress;
+            root.style.setProperty('--hero-p', self.progress.toFixed(3));
           },
         },
       });
@@ -123,6 +160,7 @@ export function AboutHero() {
         .to({}, { duration: 0.2 });
       return () => {
         progress.current = 0;
+        root.style.removeProperty('--hero-p');
       };
     });
 
@@ -137,6 +175,19 @@ export function AboutHero() {
       </div>
       <div className="ab-hero__visual" aria-hidden="true">
         <MarkParticles progress={progress} />
+        <ul className="ab-hero__tags">
+          {heroTags.map((t) => (
+            <li
+              key={t.label}
+              className="ab-hero__tag"
+              data-depth={t.depth}
+              style={{ left: t.x, top: t.y } as React.CSSProperties}
+            >
+              <i />
+              {t.label}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="ab-hero__content container">
@@ -159,7 +210,9 @@ export function AboutHero() {
         <div className="ab-hero__bottom">
           <p className="ab-hero__copy">{aboutHero.copy}</p>
           <div className="ab-hero__ctas">
-            <MagneticButton href="/#contact">Start a Project</MagneticButton>
+            <MagneticButton href={startProjectHref({ from: 'about-hero' })}>
+              Start a Project
+            </MagneticButton>
             <MagneticButton href="/work" variant="ghost">
               Explore Our Work
             </MagneticButton>

@@ -8,6 +8,7 @@ import { JsonLd } from '@/components/common/JsonLd';
 import { ProjectShowcase } from '@/components/visuals/ProjectShowcase';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { RevealSection } from '@/components/ui/RevealSection';
+import { serviceForProject, startProjectHref } from '@/content/inquiry';
 
 export const dynamicParams = false;
 
@@ -151,7 +152,12 @@ export default async function ProjectPage({
           )}
         </section>
         <div className="case__cta" data-reveal>
-          <MagneticButton href="/#contact">
+          <MagneticButton
+            href={startProjectHref({
+              service: serviceForProject[p.visual],
+              from: 'case-study',
+            })}
+          >
             Start a similar project
           </MagneticButton>
         </div>

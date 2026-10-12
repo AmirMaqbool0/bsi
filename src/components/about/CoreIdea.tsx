@@ -3,6 +3,10 @@
 import { coreIdea } from '@/content/about';
 import { usePinnedSteps } from '@/hooks/usePinnedSteps';
 import { Eyebrow } from '@/components/ui/Typography';
+import { GlyphArt } from '@/components/visuals/AboutGlyphs';
+
+/** Visual for each stage: signal → interface → code → intelligence → growth. */
+const stageArt = ['signals', 'ui', 'code', 'ai', 'growth'] as const;
 
 /**
  * ABOUT · 03 — The core idea (signature scene).
@@ -53,12 +57,22 @@ export function CoreIdea() {
               key={s.word}
               className={`ab-core__step ${i === stage ? 'is-active' : ''} ${i < stage ? 'is-past' : ''}`}
             >
-              <p className="ab-core__word">
-                <span className={i === steps.length - 1 ? 'text-gradient' : ''}>
-                  {s.word}.
-                </span>
-              </p>
-              <p className="ab-core__line">{s.line}</p>
+              <span className="ab-core__bg-num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div className="ab-core__copy">
+                <p className="ab-core__word">
+                  <span
+                    className={i === steps.length - 1 ? 'text-gradient' : ''}
+                  >
+                    {s.word}.
+                  </span>
+                </p>
+                <p className="ab-core__line">{s.line}</p>
+              </div>
+              <div className="ab-core__art" aria-hidden="true">
+                <GlyphArt glyph={stageArt[i]} />
+              </div>
             </div>
           ))}
         </div>

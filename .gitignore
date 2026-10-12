@@ -32,3 +32,8 @@ pnpm-debug.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Project-inquiry backend: real config and local databases must never be committed
+bsi-inquiry-config.php
+*.sqlite
+*.sqlite-journal

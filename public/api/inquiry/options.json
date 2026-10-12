@@ -1,0 +1,84 @@
+{
+  "_comment": "Single source of truth for project-inquiry choices. Read by the /start-project form (src/content/inquiry.ts) and validated by the PHP endpoint (public/api/inquiry/Validator.php). Ids are stable — change labels freely, never ids.",
+  "services": [
+    { "id": "web-development", "label": "Website Development" },
+    { "id": "web-application", "label": "Web Application" },
+    { "id": "mobile-app-development", "label": "Mobile App Development" },
+    { "id": "ai-agents-automation", "label": "AI Agents & Automation" },
+    { "id": "digital-marketing", "label": "Digital Marketing" },
+    { "id": "seo", "label": "SEO" },
+    { "id": "ui-ux-design", "label": "UI/UX & Product Design" },
+    { "id": "branding", "label": "Branding & Creative Design" },
+    { "id": "saas-development", "label": "SaaS Development" },
+    { "id": "ecommerce", "label": "E-commerce" },
+    { "id": "custom-solution", "label": "Custom Digital Solution" },
+    { "id": "not-sure", "label": "Not Sure Yet" }
+  ],
+  "serviceAliases": {
+    "saas-ecommerce": ["saas-development", "ecommerce"]
+  },
+  "projectTypes": [
+    { "id": "new-project", "label": "New project" },
+    { "id": "existing-product", "label": "Existing product improvement" },
+    { "id": "website-redesign", "label": "Website redesign" },
+    { "id": "process-automation", "label": "Automation of an existing process" },
+    { "id": "ongoing-support", "label": "Ongoing support" },
+    { "id": "exploring", "label": "Exploring possibilities" }
+  ],
+  "goals": [
+    { "id": "launch-product", "label": "Launch a new product" },
+    { "id": "generate-leads", "label": "Generate more leads" },
+    { "id": "increase-sales", "label": "Increase sales" },
+    { "id": "customer-experience", "label": "Improve customer experience" },
+    { "id": "automate-work", "label": "Automate repetitive work" },
+    { "id": "reduce-manual", "label": "Reduce manual processes" },
+    { "id": "search-visibility", "label": "Improve search visibility" },
+    { "id": "brand-awareness", "label": "Build brand awareness" },
+    { "id": "operational-efficiency", "label": "Improve operational efficiency" },
+    { "id": "modernize-system", "label": "Modernize an existing system" },
+    { "id": "explore-ai", "label": "Explore AI opportunities" },
+    { "id": "other", "label": "Other" }
+  ],
+  "budgets": [
+    { "id": "under-1000", "label": "Under $1,000" },
+    { "id": "1000-3000", "label": "$1,000 – $3,000" },
+    { "id": "3000-7500", "label": "$3,000 – $7,500" },
+    { "id": "7500-15000", "label": "$7,500 – $15,000" },
+    { "id": "15000-plus", "label": "$15,000+" },
+    { "id": "not-sure", "label": "Not sure yet" }
+  ],
+  "timelines": [
+    { "id": "asap", "label": "As soon as possible" },
+    { "id": "2-4-weeks", "label": "Within 2–4 weeks" },
+    { "id": "1-2-months", "label": "Within 1–2 months" },
+    { "id": "3-months", "label": "Within 3 months" },
+    { "id": "flexible", "label": "Flexible" },
+    { "id": "exploring", "label": "Still exploring" }
+  ],
+  "priorities": [
+    { "id": "speed", "label": "Speed" },
+    { "id": "quality", "label": "Quality" },
+    { "id": "flexibility", "label": "Flexibility" },
+    { "id": "scalability", "label": "Long-term scalability" },
+    { "id": "cost-efficiency", "label": "Cost efficiency" },
+    { "id": "not-sure", "label": "Not sure yet" }
+  ],
+  "contactMethods": [
+    { "id": "email", "label": "Email" },
+    { "id": "phone", "label": "Phone" }
+  ],
+  "limits": {
+    "fullName": 120,
+    "email": 254,
+    "companyName": 160,
+    "website": 300,
+    "phone": 40,
+    "country": 80,
+    "projectName": 140,
+    "projectDescriptionMin": 20,
+    "projectDescription": 4000,
+    "sourcePage": 200,
+    "sourceCta": 60,
+    "utm": 100
+  }
+}
