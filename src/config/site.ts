@@ -41,11 +41,10 @@ export const siteConfig = {
 } as const;
 
 export const navigation = [
-  { label: 'Work', href: '/#work' },
   { label: 'Services', href: '/services' },
-  { label: 'Solutions', href: '/#ai' },
+  { label: 'Solutions', href: '/products' },
   { label: 'About', href: '/about' },
-  { label: 'Insights', href: '/insights' },
+  { label: 'Blog', href: '/blog' },
 ] as const;
 
 export const activeSocials = siteConfig.socials.filter((s) => s.url.length > 0);

@@ -1,13 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { projects } from '@/content/projects';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { ProjectShowcase } from '@/components/visuals/ProjectShowcase';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 import { MagneticButton } from '@/components/ui/MagneticButton';
-import { ArrowUpRight } from 'lucide-react';
 import { startProjectHref } from '@/content/inquiry';
 
 /**
@@ -103,20 +101,12 @@ export function Work() {
           <ol className="work__track">
             {projects.map((p, i) => (
               <li key={p.slug} className="work-panel">
-                <Link
-                  href={`/work/${p.slug}`}
-                  className="work-panel__link"
-                  data-cursor="view"
-                  aria-label={`View ${p.title}`}
-                >
+                <div className="work-panel__link">
                   <div className="work-panel__media">
                     <ProjectShowcase
                       project={p}
                       sizes="(max-width: 679px) 88vw, 55vw"
                     />
-                    <span className="work-panel__hover" aria-hidden="true">
-                      View case study <ArrowUpRight size={16} />
-                    </span>
                   </div>
                   <div className="work-panel__info">
                     <span className="work-panel__index">
@@ -142,7 +132,7 @@ export function Work() {
                         : 'Results shared with client approval'}
                     </p>
                   </div>
-                </Link>
+                </div>
               </li>
             ))}
             <li className="work-panel work-panel--cta">
@@ -160,9 +150,6 @@ export function Work() {
                     href={startProjectHref({ from: 'home-work' })}
                   >
                     Start a Project
-                  </MagneticButton>
-                  <MagneticButton href="/work" variant="ghost">
-                    All work
                   </MagneticButton>
                 </div>
               </div>

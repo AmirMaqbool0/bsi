@@ -33,8 +33,8 @@ export function InquirySuccess({ reference }: { reference: string | null }) {
         <MagneticButton href="/services" variant="ghost">
           Explore Services
         </MagneticButton>
-        <MagneticButton href="/work" variant="ghost">
-          View Our Work
+        <MagneticButton href="/products" variant="ghost">
+          Explore AI Products
         </MagneticButton>
       </div>
     </div>

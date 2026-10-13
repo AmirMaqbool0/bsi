@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { siteConfig } from '@/config/site';
-import { projects } from '@/content/projects';
+import { posts } from '@/content/blog';
 
 export const dynamic = 'force-static';
 
@@ -12,12 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: 'monthly',
       priority: 1,
-    },
-    {
-      url: `${siteConfig.url}/work`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.8,
     },
     {
       url: `${siteConfig.url}/about`,
@@ -37,14 +31,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'yearly',
       priority: 0.8,
     },
-    ...projects.map((p) => ({
-      url: `${siteConfig.url}/work/${p.slug}`,
+    {
+      url: `${siteConfig.url}/products`,
       lastModified: now,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    ...posts.map((p) => ({
+      url: `${siteConfig.url}/blog/${p.slug}`,
+      lastModified: new Date(`${p.published}T00:00:00Z`),
+      changeFrequency: 'yearly' as const,
+      priority: 0.6,
     })),
     {
-      url: `${siteConfig.url}/insights`,
+      url: `${siteConfig.url}/blog`,
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.5,

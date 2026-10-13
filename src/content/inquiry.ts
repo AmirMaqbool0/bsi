@@ -5,7 +5,6 @@
  */
 import options from '../../public/api/inquiry/options.json';
 import type { ServiceVisualKey } from './services';
-import type { ProjectVisual } from './projects';
 
 export type Option = { id: string; label: string };
 
@@ -97,15 +96,6 @@ export const serviceFromChapter: Record<ServiceVisualKey, string> = {
   design: 'ui-ux-design',
   brand: 'branding',
   saas: 'saas-ecommerce',
-};
-
-/** Case-study visuals → the service a 'Start a similar project' CTA preselects. */
-export const serviceForProject: Record<ProjectVisual, string> = {
-  'ai-reception': 'ai-agents-automation',
-  commerce: 'ecommerce',
-  health: 'web-application',
-  saas: 'saas-development',
-  restaurant: 'mobile-app-development',
 };
 
 /**

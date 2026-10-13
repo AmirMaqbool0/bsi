@@ -14,7 +14,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  // Page links (e.g. /about, /insights) are "current" on their own route; in-page anchors never are.
+  // Page links (e.g. /about, /blog) are "current" on their own route; in-page anchors never are.
   const isCurrent = (href: string) =>
     !href.includes('#') &&
     (pathname === href || pathname.startsWith(`${href}/`));

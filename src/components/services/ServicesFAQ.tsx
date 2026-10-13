@@ -6,8 +6,17 @@ import { servicesFaq } from '@/content/servicesPage';
 import { useReveal } from '@/hooks/useMotionHooks';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 
-/** SERVICES · 09 — FAQ. Accessible disclosure accordion (button + region). */
-export function ServicesFAQ() {
+/**
+ * SERVICES · 09 — FAQ. Accessible disclosure accordion (button + region).
+ * Also used by /products with its own items; the defaults render the Services FAQ unchanged.
+ */
+export function ServicesFAQ({
+  items = servicesFaq,
+  index = '06',
+}: {
+  items?: { q: string; a: string }[];
+  index?: string;
+} = {}) {
   const ref = useReveal<HTMLElement>();
   const [open, setOpen] = useState<number | null>(0);
 
@@ -15,13 +24,13 @@ export function ServicesFAQ() {
     <section ref={ref} className="sv2-faq" aria-labelledby="sv2-faq-title">
       <div className="sv2-faq__grid container">
         <div className="sv2-faq__head">
-          <Eyebrow index="06">Questions</Eyebrow>
+          <Eyebrow index={index}>Questions</Eyebrow>
           <RevealText id="sv2-faq-title" className="sv2-faq__title">
             Good to <span className="text-silver">know.</span>
           </RevealText>
         </div>
         <div className="sv2-faq__list">
-          {servicesFaq.map((f, i) => {
+          {items.map((f, i) => {
             const isOpen = open === i;
             return (
               <div

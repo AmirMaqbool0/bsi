@@ -41,15 +41,6 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
-                <li>
-                  <Link
-                    href="/work"
-                    className="footer__link"
-                    data-cursor="link"
-                  >
-                    All work
-                  </Link>
-                </li>
               </ul>
             </div>
             <div>

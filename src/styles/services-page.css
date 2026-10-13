@@ -3179,11 +3179,6 @@
     border-color 0.4s,
     translate 0.5s var(--ease-out);
 }
-.sv2-proof__card:hover,
-.sv2-proof__card:focus-visible {
-  border-color: var(--border-accent);
-  translate: 0 -4px;
-}
 .sv2-proof__media {
   position: relative;
   aspect-ratio: 4 / 3;
@@ -3222,10 +3217,6 @@
   transition:
     color 0.3s,
     translate 0.3s;
-}
-.sv2-proof__card:hover h3 svg {
-  color: var(--accent-cyan);
-  translate: 3px -3px;
 }
 .sv2-proof__info p {
   margin: 0;

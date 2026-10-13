@@ -96,8 +96,8 @@ export function AboutCTA() {
           <MagneticButton href={startProjectHref({ from: 'about-cta' })}>
             Start a Project
           </MagneticButton>
-          <MagneticButton href="/work" variant="ghost">
-            Explore Our Work
+          <MagneticButton href="/services" variant="ghost">
+            Explore Our Services
           </MagneticButton>
         </div>
       </div>
