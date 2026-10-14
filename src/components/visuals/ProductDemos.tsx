@@ -51,18 +51,10 @@ export function ProductsHeroVisual() {
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
       >
-        <path d="M30 30 C 45 30, 50 50, 62 50" pathLength={1} />
-        <path d="M30 72 C 45 72, 50 50, 62 50" pathLength={1} />
-        <path
-          className="flow"
-          d="M30 30 C 45 30, 50 50, 62 50"
-          pathLength={1}
-        />
-        <path
-          className="flow flow--b"
-          d="M30 72 C 45 72, 50 50, 62 50"
-          pathLength={1}
-        />
+        <path d="M30 30 C 45 30, 50 50, 62 50" />
+        <path d="M30 72 C 45 72, 50 50, 62 50" />
+        <path className="flow" d="M30 30 C 45 30, 50 50, 62 50" />
+        <path className="flow flow--b" d="M30 72 C 45 72, 50 50, 62 50" />
       </svg>
 
       <div

@@ -14,7 +14,7 @@
   --text-primary: #ffffff;
   --text-soft: #e8eef5;
   --text-secondary: #8996a8;
-  --text-faint: #56637a;
+  --text-faint: #7a879b; /* ≥4.5:1 (WCAG AA) on page and card backgrounds; was #56637a (~3:1) */
 
   /* Accents — controlled: blue leads, cyan supports, green signals "live / growth" only */
   --accent-blue: #0066ff;

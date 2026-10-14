@@ -34,14 +34,10 @@ export function ProductsCTA() {
     <section ref={ref} className="pd-cta" aria-labelledby="pd-cta-title">
       <div className="pd-cta__bg" aria-hidden="true">
         <svg viewBox="0 0 1200 400" preserveAspectRatio="none">
-          <path
-            d="M0 300 C 200 300, 260 120, 420 120 S 640 260, 780 220 S 1000 80, 1200 90"
-            pathLength={1}
-          />
+          <path d="M0 300 C 200 300, 260 120, 420 120 S 640 260, 780 220 S 1000 80, 1200 90" />
           <path
             className="b"
             d="M0 340 C 240 330, 300 200, 480 200 S 700 320, 860 290 S 1060 170, 1200 170"
-            pathLength={1}
           />
         </svg>
       </div>

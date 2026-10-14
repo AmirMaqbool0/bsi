@@ -116,7 +116,7 @@ export function BrandStatement() {
         </p>
         <div className="statement__morph">
           <span className="statement__from">From</span>
-          <div className="statement__slot" aria-label={words.join(', ')}>
+          <div className="statement__slot">
             {words.map((w, i) => (
               <span
                 key={w}
@@ -126,6 +126,9 @@ export function BrandStatement() {
                 {w}.
               </span>
             ))}
+            {/* aria-label is ignored on a plain div, so give screen readers the words as text
+                (kept last: the CSS styles .statement__word:first-child) */}
+            <span className="sr-only">{words.join(', ')}</span>
           </div>
           <div className="statement__progress" aria-hidden="true">
             {words.map((w) => (

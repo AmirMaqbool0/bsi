@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { technologies } from '@/content/solutions';
+import { techIcons } from '@/content/techIcons';
 import { BrandMark } from '@/components/ui/BrandMark';
 
 const rings = [
@@ -37,7 +38,7 @@ export function TechnologyNetwork() {
                 >
                   <span className="tech-net__pos">
                     <span className="tech-net__chip" data-tech>
-                      <span className="tech-net__mono">{t.mono}</span>
+                      <TechBadge name={t.name} mono={t.mono} />
                       <span className="tech-net__name">{t.name}</span>
                     </span>
                   </span>
@@ -48,5 +49,18 @@ export function TechnologyNetwork() {
         </div>
       ))}
     </div>
+  );
+}
+
+/** Real brand icon in a dark badge; falls back to the two-letter monogram if no icon exists. */
+function TechBadge({ name, mono }: { name: string; mono: string }) {
+  const icon = techIcons[name];
+  if (!icon) return <span className="tech-net__mono">{mono}</span>;
+  return (
+    <span className="tech-net__mono tech-net__mono--icon">
+      <svg viewBox="0 0 24 24" role="img" aria-label={icon.title}>
+        <path d={icon.path} fill={icon.color} />
+      </svg>
+    </span>
   );
 }

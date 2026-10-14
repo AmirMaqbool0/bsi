@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+/* Legacy components that no live route imports — keep their utility classes out of the bundle. */
+@source not '../components/home';
+@source not '../components/motion';
+@source not '../data';
 @import '../styles/tokens.css';
 @import '../styles/base.css';
 @import '../styles/sections-a.css';

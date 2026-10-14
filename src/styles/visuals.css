@@ -282,10 +282,11 @@
 .mini-line {
   width: 100%;
   height: 100%;
+  /* revealed with a clip, not pathLength dashes: Chrome mis-measures normalised dashes
+     on non-scaling strokes in a stretched SVG, which left gaps in the line */
+  clip-path: inset(-20% 100% -20% -2%);
 }
 .mini-line__stroke {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
   vector-effect: non-scaling-stroke;
   filter: drop-shadow(0 0 6px rgba(0, 209, 255, 0.6));
 }
@@ -293,8 +294,8 @@
   opacity: 0;
   transition: opacity 0.8s ease;
 }
-.is-active .mini-line__stroke {
-  animation: draw 1.6s var(--ease-out) 0.8s forwards;
+.is-active .mini-line {
+  animation: line-reveal 1.6s var(--ease-out) 0.8s forwards;
 }
 .is-active .mini-line__area {
   opacity: 1;
@@ -303,6 +304,11 @@
 @keyframes draw {
   to {
     stroke-dashoffset: 0;
+  }
+}
+@keyframes line-reveal {
+  to {
+    clip-path: inset(-20% -2% -20% -2%);
   }
 }
 
@@ -753,29 +759,22 @@
   width: 11cqw;
   height: 100%;
   overflow: visible;
+  /* drawn in with a clip (left → right), not pathLength dashes — see .mini-line */
+  clip-path: inset(-5% 100% -5% -5%);
 }
 .agent__wires path {
   fill: none;
   stroke: rgba(0, 209, 255, 0.55);
   stroke-width: 1.2;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
   vector-effect: non-scaling-stroke;
 }
-.is-active .agent__wires path {
-  animation: draw 0.9s var(--ease-out) forwards;
+.is-active .agent__wires {
+  animation: line-reveal-wires 0.9s var(--ease-out) 0.8s forwards;
 }
-.is-active .agent__wires path:nth-child(2) {
-  animation-delay: 0.9s;
-}
-.is-active .agent__wires path:nth-child(3) {
-  animation-delay: 1s;
-}
-.is-active .agent__wires path:nth-child(4) {
-  animation-delay: 1.1s;
-}
-.is-active .agent__wires path:nth-child(1) {
-  animation-delay: 0.8s;
+@keyframes line-reveal-wires {
+  to {
+    clip-path: inset(-5% -5% -5% -5%);
+  }
 }
 
 /* ---------- 04 Marketing ---------- */

@@ -371,9 +371,9 @@ function MarketingDemo() {
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path d="M47 15 H 53" pathLength={1} />
-        <path d="M76 31 C 76 33, 24 31, 24 33" pathLength={1} />
-        <path d="M47 48 H 53" pathLength={1} />
+        <path d="M47 15 H 53" />
+        <path d="M76 31 C 76 33, 24 31, 24 33" />
+        <path d="M47 48 H 53" />
       </svg>
       <F d={8} className="sdx-mkt__trend">
         <p className="sdx-mkt__k">
@@ -387,7 +387,6 @@ function MarketingDemo() {
           <path
             className="line"
             d="M0 62 C 40 58, 60 50, 100 46 S 160 34, 200 24 S 260 12, 300 8"
-            pathLength={1}
           />
         </svg>
       </F>

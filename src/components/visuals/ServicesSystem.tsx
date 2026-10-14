@@ -18,10 +18,62 @@ export function ServicesSystem() {
     const el = root.current;
     if (!el) return;
     const id = window.setTimeout(() => el.classList.add('is-ready'), 150);
+
+    // Wires are measured from the real panel boxes (layout + parallax offset), so every
+    // line starts on the website panel's edge and ends on its target panel's edge.
+    const svg = el.querySelector<SVGSVGElement>('.sv2-sys__wires');
+    const hub = el.querySelector<HTMLElement>('.sv2-sys__web');
+    const wires = Array.from(el.querySelectorAll<SVGGElement>('[data-to]'));
+    const box = (n: HTMLElement) => {
+      const x = Number(gsap.getProperty(n, 'x')) || 0;
+      const y = Number(gsap.getProperty(n, 'y')) || 0;
+      return {
+        cx: n.offsetLeft + x + n.offsetWidth / 2,
+        cy: n.offsetTop + y + n.offsetHeight / 2,
+        hw: n.offsetWidth / 2,
+        hh: n.offsetHeight / 2,
+      };
+    };
+    // point where the ray from a box's centre towards (tx, ty) leaves the box
+    const edge = (b: ReturnType<typeof box>, tx: number, ty: number) => {
+      const dx = tx - b.cx;
+      const dy = ty - b.cy;
+      const t = Math.min(
+        b.hw / (Math.abs(dx) || 1e-6),
+        b.hh / (Math.abs(dy) || 1e-6)
+      );
+      return [b.cx + dx * t, b.cy + dy * t];
+    };
+    const draw = () => {
+      if (!svg || !hub) return;
+      svg.setAttribute('viewBox', `0 0 ${el.offsetWidth} ${el.offsetHeight}`);
+      const h = box(hub);
+      wires.forEach((g) => {
+        const target = el.querySelector<HTMLElement>(
+          `.sv2-sys__${g.dataset.to}`
+        );
+        if (!target) return;
+        const t = box(target);
+        const [x1, y1] = edge(h, t.cx, t.cy);
+        const [x2, y2] = edge(t, h.cx, h.cy);
+        const mx = (x1 + x2) / 2;
+        const d = `M${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+        g.querySelectorAll('path').forEach((p) => p.setAttribute('d', d));
+      });
+    };
+    draw();
+    const ro = new ResizeObserver(draw);
+    ro.observe(el);
+
     const fine = window.matchMedia(
       '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
     ).matches;
-    if (!fine) return () => window.clearTimeout(id);
+    if (!fine)
+      return () => {
+        window.clearTimeout(id);
+        ro.disconnect();
+      };
+    gsap.ticker.add(draw);
     const layers = Array.from(
       el.querySelectorAll<HTMLElement>('[data-depth]')
     ).map((n) => ({
@@ -40,6 +92,8 @@ export function ServicesSystem() {
     window.addEventListener('pointermove', move, { passive: true });
     return () => {
       window.clearTimeout(id);
+      ro.disconnect();
+      gsap.ticker.remove(draw);
       window.removeEventListener('pointermove', move);
     };
   }, []);
@@ -47,23 +101,12 @@ export function ServicesSystem() {
   return (
     <div ref={root} className="sv2-sys" aria-hidden="true">
       {/* connections */}
-      <svg
-        className="sv2-sys__wires"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-      >
-        {[
-          'M50 46 C 40 40, 30 34, 18 30',
-          'M50 46 C 62 36, 74 26, 84 20',
-          'M50 52 C 64 60, 76 68, 86 74',
-          'M50 52 C 38 62, 28 72, 16 80',
-        ].map((d, i) => (
-          <g key={i}>
-            <path d={d} className="sv2-sys__wire" pathLength={1} />
+      <svg className="sv2-sys__wires" viewBox="0 0 100 100">
+        {['ai', 'stats', 'phone', 'brand'].map((to, i) => (
+          <g key={to} data-to={to}>
+            <path className="sv2-sys__wire" />
             <path
-              d={d}
               className="sv2-sys__flow"
-              pathLength={1}
               style={{ animationDelay: `${i * 0.6}s` }}
             />
           </g>

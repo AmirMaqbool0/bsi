@@ -1510,6 +1510,11 @@
   color: var(--accent-cyan);
   font: 500 0.68rem/1 var(--mono);
 }
+@media (max-width: 419px) {
+  .ab-people__disciplines {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .ab-team {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1640,7 +1645,9 @@
 }
 @media (max-width: 679px) {
   .ab-people__disciplines {
-    grid-template-columns: 1fr 1fr;
+    /* minmax(0, 1fr): plain 1fr columns could not shrink below a long word and pushed the
+       second column off-screen on small phones */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .ab-team__member {
     grid-column: span 12;
@@ -2479,16 +2486,27 @@
 .ab-ai__flow-line {
   left: 21.5px;
 }
+/* A full-height carrier with the dot at its foot, moved by transform (not top) so the
+   loop stays on the compositor: translateY(-100%) = dot at the top, 0 = dot at the bottom. */
 .ab-ai__packet {
   position: absolute;
   left: -3px;
   top: 0;
   width: 7px;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.ab-ai__packet::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--accent-mint);
   box-shadow: 0 0 14px 3px rgba(79, 255, 208, 0.7);
-  opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
   .ab-ai__packet {
@@ -2497,7 +2515,7 @@
 }
 @keyframes ab-packet {
   0% {
-    top: 0;
+    transform: translateY(-100%);
     opacity: 0;
   }
   10% {
@@ -2507,7 +2525,7 @@
     opacity: 1;
   }
   100% {
-    top: 100%;
+    transform: translateY(0);
     opacity: 0;
   }
 }

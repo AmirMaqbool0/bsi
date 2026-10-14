@@ -184,8 +184,10 @@
   stroke: var(--accent-cyan);
   stroke-width: 2;
   stroke-linecap: round;
-  stroke-dasharray: 0.08 0.92;
-  stroke-dashoffset: 1;
+  /* pixel dashes, not pathLength fractions: Chrome mis-measures normalised dashes on
+     non-scaling strokes in a stretched SVG, leaving gaps */
+  stroke-dasharray: 10 600;
+  stroke-dashoffset: 10;
   filter: drop-shadow(0 0 4px var(--accent-cyan));
   animation: sv2-flow 2.4s linear infinite;
 }
@@ -439,7 +441,9 @@
 }
 .pdx-wave i {
   flex: 1;
-  height: 30%;
+  /* animated with scaleY (compositor-only) rather than height, which re-ran layout every frame */
+  height: 95%;
+  transform: scaleY(0.32);
   border-radius: 3px;
   background: linear-gradient(var(--accent-cyan), var(--accent-blue));
   animation: pdx-wave 1.2s ease-in-out infinite;
@@ -459,10 +463,10 @@
 @keyframes pdx-wave {
   0%,
   100% {
-    height: 22%;
+    transform: scaleY(0.23);
   }
   50% {
-    height: 95%;
+    transform: scaleY(1);
   }
 }
 
@@ -1761,18 +1765,20 @@
   fill: none;
   stroke: rgba(0, 209, 255, 0.35);
   stroke-width: 1.5;
+  /* pixel dashes, not pathLength fractions: Chrome mis-measures normalised dashes on
+     non-scaling strokes in a stretched SVG, leaving gaps */
   vector-effect: non-scaling-stroke;
-  stroke-dasharray: 0.04 0.02;
-  animation: pdx-dash 30s linear infinite;
+  stroke-dasharray: 14 10;
+  animation: pdx-dash 2.4s linear infinite;
 }
 .pd-cta__bg path.b {
   stroke: rgba(16, 201, 129, 0.3);
-  animation-duration: 40s;
+  animation-duration: 3.2s;
   animation-direction: reverse;
 }
 @keyframes pdx-dash {
   to {
-    stroke-dashoffset: -1;
+    stroke-dashoffset: -24;
   }
 }
 .pd-cta__inner {

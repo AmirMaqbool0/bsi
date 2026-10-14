@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 import type { ServiceVisualKey } from '@/content/services';
 import { BrandMark } from '@/components/ui/BrandMark';
 import {
@@ -55,34 +55,37 @@ const Line = ({
   path = 'M0 70 C 40 60, 60 72, 90 50 S 150 40, 180 30 S 240 12, 300 6',
 }: {
   path?: string;
-}) => (
-  <svg
-    className="mini-line"
-    viewBox="0 0 300 80"
-    preserveAspectRatio="none"
-    aria-hidden="true"
-  >
-    <defs>
-      <linearGradient id="ml-fill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#00D1FF" stopOpacity="0.35" />
-        <stop offset="1" stopColor="#00D1FF" stopOpacity="0" />
-      </linearGradient>
-    </defs>
-    <path
-      d={`${path} L300 80 L0 80 Z`}
-      fill="url(#ml-fill)"
-      className="mini-line__area"
-    />
-    <path
-      d={path}
-      fill="none"
-      stroke="#00D1FF"
-      strokeWidth="2"
-      pathLength={1}
-      className="mini-line__stroke"
-    />
-  </svg>
-);
+}) => {
+  // unique per instance: several charts render on one page and ids must not repeat
+  const fill = `ml-fill-${useId().replace(/:/g, '')}`;
+  return (
+    <svg
+      className="mini-line"
+      viewBox="0 0 300 80"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#00D1FF" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#00D1FF" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path
+        d={`${path} L300 80 L0 80 Z`}
+        fill={`url(#${fill})`}
+        className="mini-line__area"
+      />
+      <path
+        d={path}
+        fill="none"
+        stroke="#00D1FF"
+        strokeWidth="2"
+        className="mini-line__stroke"
+      />
+    </svg>
+  );
+};
 
 /* ---------------------------------------------------------------- scenes */
 
@@ -240,11 +243,7 @@ function AIScene() {
           aria-hidden="true"
         >
           {[25, 75, 125, 175].map((y) => (
-            <path
-              key={y}
-              d={`M0 100 C 30 100, 30 ${y}, 60 ${y}`}
-              pathLength={1}
-            />
+            <path key={y} d={`M0 100 C 30 100, 30 ${y}, 60 ${y}`} />
           ))}
         </svg>
       </div>

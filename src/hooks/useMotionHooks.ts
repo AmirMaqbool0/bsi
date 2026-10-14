@@ -7,22 +7,41 @@ import { useGsap } from './useGsap';
 /**
  * Fades + lifts every `[data-reveal]` descendant as it enters the viewport.
  * Optional `data-reveal-delay` (seconds) per element.
+ *
+ * The hidden start state is one batched class write (`.reveal-pending`, base.css) instead of
+ * a gsap.from() per element — per-element tweens read computed style right after the previous
+ * element's write, forcing a style recalc for every item. Tweens are created only on enter.
  */
 export function useReveal<T extends HTMLElement = HTMLElement>() {
   return useGsap<T>((_ctx, root) => {
     const mm = gsap.matchMedia();
     mm.add(mq.motion, () => {
       const items = gsap.utils.toArray<HTMLElement>('[data-reveal]', root);
+      items.forEach((el) => el.classList.add('reveal-pending'));
       items.forEach((el) => {
-        gsap.from(el, {
-          y: 36,
-          autoAlpha: 0,
-          duration: motion.duration.reveal,
-          ease: motion.ease.out,
-          delay: Number(el.dataset.revealDelay ?? 0),
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 88%',
+          once: true,
+          onEnter: () =>
+            gsap.to(el, {
+              y: 0,
+              autoAlpha: 1,
+              duration: motion.duration.reveal,
+              ease: motion.ease.out,
+              delay: Number(el.dataset.revealDelay ?? 0),
+              onComplete: () => {
+                el.classList.remove('reveal-pending');
+                gsap.set(el, { clearProps: 'transform,opacity,visibility' });
+              },
+            }),
         });
       });
+      return () =>
+        items.forEach((el) => {
+          el.classList.remove('reveal-pending');
+          gsap.set(el, { clearProps: 'transform,opacity,visibility' });
+        });
     });
     return () => mm.revert();
   });
@@ -69,10 +88,29 @@ export function useSplitText<T extends HTMLElement = HTMLElement>(
               : undefined,
           });
         };
-        // Wait for fonts so line/word measurement is correct.
-        if (document.fonts?.status === 'loaded') run();
-        else document.fonts?.ready.then(run);
-        return () => split?.revert();
+        // Split lazily: only once the heading is within ~1.5 viewports, so headings are not all
+        // measured in one long task after fonts load (each split forces layout). Waiting for
+        // fonts keeps line/word measurement correct.
+        let io: IntersectionObserver | null = null;
+        const arm = () => {
+          if (!scroll) return run();
+          io = new IntersectionObserver(
+            (entries) => {
+              if (entries.some((e) => e.isIntersecting)) {
+                io?.disconnect();
+                run();
+              }
+            },
+            { rootMargin: '0px 0px 50% 0px' }
+          );
+          io.observe(el);
+        };
+        if (document.fonts?.status === 'loaded') arm();
+        else document.fonts?.ready.then(arm);
+        return () => {
+          io?.disconnect();
+          split?.revert();
+        };
       });
       return () => mm.revert();
     },
