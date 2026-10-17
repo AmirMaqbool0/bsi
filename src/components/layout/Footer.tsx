@@ -1,5 +1,11 @@
 import Link from 'next/link';
-import { navigation, siteConfig, activeSocials } from '@/config/site';
+import {
+  navigation,
+  siteConfig,
+  activeSocials,
+  phoneHref,
+  whatsappHref,
+} from '@/config/site';
 import { services } from '@/content/services';
 import { BrandLogo } from '@/components/ui/BrandMark';
 import { MagneticButton } from '@/components/ui/MagneticButton';
@@ -43,7 +49,7 @@ function SocialIcon({ label }: { label: string }) {
 
 export function Footer() {
   const year = new Date().getFullYear();
-  const { email, phone, location } = siteConfig.contact;
+  const { email, phone, whatsapp, location } = siteConfig.contact;
   return (
     <footer className="footer" aria-labelledby="footer-title">
       <div className="container">
@@ -110,11 +116,26 @@ export function Footer() {
                 {phone && (
                   <li>
                     <a
-                      href={`tel:${phone.replace(/\s/g, '')}`}
+                      href={phoneHref(phone)}
                       className="footer__link"
                       data-cursor="link"
                     >
+                      <span className="sr-only">Call </span>
                       {phone}
+                    </a>
+                  </li>
+                )}
+                {whatsapp && (
+                  <li>
+                    <a
+                      href={whatsappHref(whatsapp)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="footer__link"
+                      data-cursor="link"
+                    >
+                      {whatsapp}{' '}
+                      <span className="footer__muted">(WhatsApp)</span>
                     </a>
                   </li>
                 )}

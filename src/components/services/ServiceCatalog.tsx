@@ -61,7 +61,8 @@ export function ServiceCatalog() {
       parseFloat(
         getComputedStyle(document.documentElement).getPropertyValue('--nav-h')
       ) || 76;
-    const offset = -(nav + (bar?.offsetHeight ?? 0) - 1);
+    // the scrolled navbar is 14px shorter than --nav-h
+    const offset = -(nav - 14 + (bar?.offsetHeight ?? 0) - 1);
     if (lenis) lenis.scrollTo(target, { offset, duration: 1.2 });
     else
       window.scrollTo({

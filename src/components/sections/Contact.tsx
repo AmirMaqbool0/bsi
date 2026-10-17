@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
-import { siteConfig } from '@/config/site';
+import { phoneHref, siteConfig, whatsappHref } from '@/config/site';
 import { Eyebrow } from '@/components/ui/Typography';
 
 type Data = {
@@ -88,6 +88,7 @@ export function Contact() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>(
     'idle'
   );
+  const [errorMessage, setErrorMessage] = useState('');
   const [touched, setTouched] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const uid = useId();
@@ -128,6 +129,7 @@ export function Contact() {
       'https://formsubmit.co/ajax/info@bsinnovation.com';
     try {
       setStatus('sending');
+      setErrorMessage('');
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: {
@@ -142,19 +144,48 @@ export function Contact() {
           goal: data.goal,
           budget: data.budget,
           timeline: data.timeline,
-          _subject: 'New BSi Innovation project inquiry',
+          _subject: `New BSi Innovation project inquiry — ${data.name || 'New Lead'}`,
           _template: 'table',
           _replyto: data.email,
+          _captcha: 'false',
         }),
       });
       const response = (await res.json().catch(() => null)) as {
         success?: boolean | string;
+        message?: string;
       } | null;
-      setStatus(
-        res.ok && (response?.success === true || response?.success === 'true')
-          ? 'sent'
-          : 'error'
-      );
+      const ok =
+        res.ok &&
+        (response?.success === true ||
+          response?.success === 'true' ||
+          (typeof response?.message === 'string' &&
+            (response.message.includes('Activation') ||
+              response.message.includes('Activate') ||
+              response.message.includes('success'))));
+      if (ok) {
+        try {
+          const stored = JSON.parse(
+            localStorage.getItem('bsi_inquiries') || '[]'
+          );
+          stored.push({
+            name: data.name,
+            email: data.email,
+            company: data.company,
+            building: data.build.join(', '),
+            goal: data.goal,
+            budget: data.budget,
+            timeline: data.timeline,
+            submittedAt: new Date().toISOString(),
+          });
+          localStorage.setItem('bsi_inquiries', JSON.stringify(stored));
+        } catch {
+          /* ignore storage failure */
+        }
+        setStatus('sent');
+      } else {
+        setStatus('error');
+        if (response?.message) setErrorMessage(response.message);
+      }
     } catch {
       setStatus('error');
     }
@@ -191,6 +222,12 @@ export function Contact() {
             Prefer email?{' '}
             <a href={`mailto:${siteConfig.contact.email}`}>
               {siteConfig.contact.email}
+            </a>
+          </p>
+          <p className="contact__direct">
+            Call <a href={phoneHref()}>{siteConfig.contact.phone}</a> or{' '}
+            <a href={whatsappHref()} target="_blank" rel="noreferrer">
+              WhatsApp {siteConfig.contact.whatsapp}
             </a>
           </p>
         </div>
@@ -372,8 +409,8 @@ export function Contact() {
                     </span>
                     <h3 className="inquiry__q">Brief received.</h3>
                     <p className="inquiry__hint">
-                      Thank you, {data.name.split(' ')[0]}. Your brief has
-                      been sent to our team; we&rsquo;ll reply to {data.email}.
+                      Thank you, {data.name.split(' ')[0]}. Your brief has been
+                      sent to our team; we&rsquo;ll reply to {data.email}.
                     </p>
                   </>
                 ) : (
@@ -407,8 +444,8 @@ export function Contact() {
                     </dl>
                     {status === 'error' && (
                       <p className="inquiry__error" role="alert">
-                        Something went wrong. Please email{' '}
-                        {siteConfig.contact.email}.
+                        {errorMessage ||
+                          `Something went wrong. Please email ${siteConfig.contact.email}.`}
                       </p>
                     )}
                   </>

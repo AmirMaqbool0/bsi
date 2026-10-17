@@ -104,6 +104,23 @@
   text-transform: uppercase;
 }
 
+.iq-aside__direct {
+  max-width: 28rem;
+  margin: 1rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.iq-aside__direct a {
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-accent);
+  white-space: nowrap;
+}
+.iq-aside__direct a:hover,
+.iq-aside__direct a:focus-visible {
+  color: var(--accent-cyan);
+}
+
 /* signal: nodes connect as the visitor progresses */
 .iq-signal {
   position: relative;
@@ -788,7 +805,7 @@ button.iq-btn {
   /* keep step + progress visible while scrolling long steps */
   .iq-progress {
     position: sticky;
-    top: var(--nav-h);
+    top: calc(var(--nav-h) - 14px); /* flush under the scrolled navbar */
     z-index: 5;
     margin: -1.25rem -1rem 1.5rem;
     padding: 1rem 1rem 0.85rem;

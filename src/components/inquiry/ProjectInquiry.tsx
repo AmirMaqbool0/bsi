@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { siteConfig } from '@/config/site';
+import { phoneHref, siteConfig, whatsappHref } from '@/config/site';
 import { inquirySteps, resolveServiceParam } from '@/content/inquiry';
 import {
   emptyInquiry,
@@ -315,11 +315,37 @@ export function ProjectInquiry() {
                   {siteConfig.contact.email && (
                     <p className="iq-alert__alt">
                       Prefer email?{' '}
-                      <a href={`mailto:${siteConfig.contact.email}`}>
+                      <a
+                        href={`mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(
+                          `Project inquiry — ${data.fullName || 'New Project'}`
+                        )}&body=${encodeURIComponent(
+                          [
+                            data.fullName && `Name: ${data.fullName}`,
+                            data.email && `Email: ${data.email}`,
+                            data.phone && `Phone: ${data.phone}`,
+                            data.companyName && `Company: ${data.companyName}`,
+                            data.services.length > 0 &&
+                              `Services: ${data.services.join(', ')}`,
+                            data.projectDescription &&
+                              `Description: ${data.projectDescription}`,
+                            data.budgetRange && `Budget: ${data.budgetRange}`,
+                            data.timeline && `Timeline: ${data.timeline}`,
+                          ]
+                            .filter(Boolean)
+                            .join('\n')
+                        )}`}
+                      >
                         {siteConfig.contact.email}
                       </a>
                     </p>
                   )}
+                  <p className="iq-alert__alt">
+                    Or reach us directly:{' '}
+                    <a href={phoneHref()}>{siteConfig.contact.phone}</a> ·{' '}
+                    <a href={whatsappHref()} target="_blank" rel="noreferrer">
+                      WhatsApp {siteConfig.contact.whatsapp}
+                    </a>
+                  </p>
                 </div>
               )}
 

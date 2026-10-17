@@ -573,10 +573,12 @@
 }
 .sv2-index {
   position: sticky;
-  top: var(--nav-h);
+  /* sits flush under the navbar, which is var(--nav-h) - 14px once the page is scrolled
+     (the bar only sticks after scrolling); solid so content scrolling beneath never shows */
+  top: calc(var(--nav-h) - 14px);
   z-index: 30;
   border-block: 1px solid var(--border);
-  background: rgba(2, 8, 18, 0.84);
+  background: var(--bg-deep);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -739,6 +741,14 @@
   top: calc(var(--nav-h) + 58px + 5vh);
   align-self: start;
   container-type: inline-size;
+  /* height-capped so it fits short, wide screens (e.g. laptops at 125% zoom) */
+  justify-self: center;
+  width: 100%;
+  max-width: calc((100svh - var(--nav-h) - 58px - 5vh - 1.5rem) / 0.9);
+}
+/* the AI workflow is text-height, not a fixed-ratio scene: keep its full column width */
+.sv2-chapter__visual:has(.sdx--ai) {
+  max-width: none;
 }
 .sv2-chapter__num {
   display: flex;
@@ -1695,7 +1705,7 @@
   justify-self: end;
   bottom: auto;
 }
-@container (max-width: 520px) {
+@container (max-width: 440px) {
   .sdx--ai {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -316,6 +316,8 @@
     grid-column: 1;
     align-self: center;
     margin: 0;
+    /* height-capped so it fits short, wide screens (e.g. laptops at 125% zoom) */
+    font-size: clamp(3.4rem, min(12vw, 21vh), 13rem);
     transition:
       opacity 0.6s var(--ease-out),
       transform 0.9s var(--ease-out),
@@ -443,6 +445,10 @@
   top: calc(var(--nav-h) + 6vh);
   align-self: start;
 }
+/* height-capped so it fits short, wide screens (e.g. laptops at 125% zoom) */
+.ab-story__aside .h-display {
+  font-size: clamp(2.5rem, min(5.6vw, 10vh), 6rem);
+}
 .ab-story__counter {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -452,7 +458,7 @@
 }
 .ab-story__counter-num {
   color: var(--text-primary);
-  font-size: clamp(4rem, 8vw, 8rem);
+  font-size: clamp(3rem, min(8vw, 12vh), 8rem);
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.06em;

@@ -26,14 +26,18 @@ export const siteConfig = {
   ],
   contact: {
     email: 'info@bsinnovation.com',
-    phone: '' as string, // TODO: e.g. '+1 000 000 0000'
+    phone: '068 5877166' as string, // landline — calls
+    whatsapp: '+971 56 842 8368' as string, // WhatsApp
     location: '' as string, // TODO: e.g. 'City, Country'
   },
   socials: [
     // TODO: add real profile URLs — entries with an empty url are hidden.
     { label: 'LinkedIn', url: 'https://www.linkedin.com/company/bsinnovation' },
     { label: 'Instagram', url: 'https://www.instagram.com/bs.innovation/' },
-    { label: 'Facebook', url: 'https://www.facebook.com/officialbsinnovation/' },
+    {
+      label: 'Facebook',
+      url: 'https://www.facebook.com/officialbsinnovation/',
+    },
     { label: 'X', url: '' as string },
     { label: 'Behance', url: '' as string },
     { label: 'GitHub', url: '' as string },
@@ -47,5 +51,12 @@ export const navigation = [
   { label: 'About', href: '/about' },
   { label: 'Blog', href: '/blog' },
 ] as const;
+
+/** tel: link for the landline (spaces/punctuation stripped). */
+export const phoneHref = (n: string = siteConfig.contact.phone) =>
+  `tel:${n.replace(/[^\d+]/g, '')}`;
+/** wa.me chat link (international number, digits only). */
+export const whatsappHref = (n: string = siteConfig.contact.whatsapp) =>
+  `https://wa.me/${n.replace(/\D/g, '')}`;
 
 export const activeSocials = siteConfig.socials.filter((s) => s.url.length > 0);

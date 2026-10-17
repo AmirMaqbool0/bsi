@@ -135,7 +135,8 @@
 .pd-hero__title {
   margin: 0;
   color: var(--text-primary);
-  font-size: clamp(2.8rem, 6.2vw, 7.2rem);
+  /* height-capped so it fits short, wide screens (e.g. laptops at 125% zoom) */
+  font-size: clamp(2.8rem, min(6.2vw, 11.5vh), 7.2rem);
   font-weight: 750;
   line-height: 0.88;
   letter-spacing: -0.065em;
@@ -159,6 +160,10 @@
 }
 .pd-hero__visual {
   container-type: inline-size;
+  /* height-capped so it fits short, wide screens (e.g. laptops at 125% zoom) */
+  justify-self: end;
+  width: 100%;
+  max-width: calc((100svh - var(--nav-h) - 9vh) / 0.92);
 }
 
 /* hero visual */
@@ -472,7 +477,9 @@
 
 /* frame shared by the three product demos */
 .pdx {
-  font-size: clamp(12px, 1.05vw, 15px);
+  /* scales with width, and with height so the sticky demo (+ its step list) always fits
+     under the navbar and product index: stage ≈ 36em + 85px */
+  font-size: clamp(11px, min(1.05vw, (100svh - 3vh - 235px) / 36), 15px);
 }
 .pdx-rx,
 .pdx-wa,

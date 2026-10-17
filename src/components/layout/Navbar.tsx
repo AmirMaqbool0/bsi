@@ -3,7 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { navigation, siteConfig, activeSocials } from '@/config/site';
+import {
+  navigation,
+  siteConfig,
+  activeSocials,
+  phoneHref,
+  whatsappHref,
+} from '@/config/site';
 import { Logo } from '@/components/ui/Logo';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { gsap } from '@/lib/gsap';
@@ -172,6 +178,14 @@ export function Navbar() {
           <a href={`mailto:${siteConfig.contact.email}`}>
             {siteConfig.contact.email}
           </a>
+          {siteConfig.contact.phone && (
+            <a href={phoneHref()}>Call {siteConfig.contact.phone}</a>
+          )}
+          {siteConfig.contact.whatsapp && (
+            <a href={whatsappHref()} target="_blank" rel="noreferrer">
+              WhatsApp {siteConfig.contact.whatsapp}
+            </a>
+          )}
           {activeSocials.map((s) => (
             <a key={s.label} href={s.url} target="_blank" rel="noreferrer">
               {s.label}

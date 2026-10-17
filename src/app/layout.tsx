@@ -71,7 +71,7 @@ export const metadata: Metadata = {
  * Runs before first paint. Marks the document for the intro sequence only when JS is on and
  * motion is allowed, on a fresh page load. A failsafe guarantees content is never hidden.
  */
-const introScript = `(function(){try{var d=document.documentElement;d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&location.pathname==='/'&&!location.hash){d.classList.add('intro-pending');setTimeout(function(){d.classList.remove('intro-pending')},4000)}}catch(e){}})();`;
+const introScript = `(function(){try{var d=document.documentElement;d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&location.pathname==='/'&&!location.hash){d.classList.add('intro-pending');setTimeout(function(){d.classList.remove('intro-pending')},4000)}}catch(e){}if(typeof window!=='undefined'){window.addEventListener('unhandledrejection',function(e){if(e&&e.reason&&(e.reason.name==='InvalidStateError'||(typeof e.reason.message==='string'&&(e.reason.message.indexOf('Transition was aborted')!==-1||e.reason.message.indexOf('message channel closed')!==-1||e.reason.message.indexOf('listener indicated an asynchronous response')!==-1)))){e.preventDefault();}});}})();`;
 
 export default function RootLayout({
   children,

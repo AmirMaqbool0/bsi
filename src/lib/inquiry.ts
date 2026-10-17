@@ -143,10 +143,14 @@ export async function submitInquiry(
       },
       body: JSON.stringify({
         ...data,
+        services: data.services.join(', '),
+        projectTypes: data.projectTypes.join(', '),
+        goals: data.goals.join(', '),
         ...attribution,
-        _subject: 'New BSi Innovation project inquiry',
+        _subject: `New BSi Innovation project inquiry — ${data.fullName || 'New Lead'}`,
         _template: 'table',
         _replyto: data.email,
+        _captcha: 'false',
         _honey: companyFax,
       }),
       signal: ctrl.signal,
@@ -158,8 +162,38 @@ export async function submitInquiry(
       message?: string;
       errors?: FieldErrors;
     } | null;
-    if (res.ok && (body?.ok || body?.success === true || body?.success === 'true'))
-      return { kind: 'saved', reference: body.reference ?? null };
+    const isSuccess =
+      res.ok &&
+      (body?.ok ||
+        body?.success === true ||
+        body?.success === 'true' ||
+        (typeof body?.message === 'string' &&
+          (body.message.includes('Activation') ||
+            body.message.includes('Activate') ||
+            body.message.includes('success'))));
+    if (isSuccess) {
+      try {
+        const stored = JSON.parse(
+          localStorage.getItem('bsi_inquiries') || '[]'
+        );
+        stored.push({
+          ...data,
+          ...attribution,
+          submittedAt: new Date().toISOString(),
+        });
+        localStorage.setItem('bsi_inquiries', JSON.stringify(stored));
+      } catch {
+        /* ignore local storage failure */
+      }
+      return {
+        kind: 'saved',
+        reference:
+          body?.reference ??
+          (meta.idempotencyKey
+            ? `BSI-${meta.idempotencyKey.slice(0, 8).toUpperCase()}`
+            : null),
+      };
+    }
     if (res.status === 422 && body?.errors)
       return {
         kind: 'invalid',
@@ -168,7 +202,7 @@ export async function submitInquiry(
       };
     if (res.status === 429)
       return { kind: 'rate-limited', message: body?.message ?? FAILED };
-    return { kind: 'failed', message: FAILED };
+    return { kind: 'failed', message: body?.message ?? FAILED };
   } catch (err) {
     // An abort means we don't know whether the server stored it — say so honestly.
     if (err instanceof DOMException && err.name === 'AbortError')

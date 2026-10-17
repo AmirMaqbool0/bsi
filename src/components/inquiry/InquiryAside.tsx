@@ -1,6 +1,7 @@
 'use client';
 
 import { inquiryIntro, inquirySteps } from '@/content/inquiry';
+import { phoneHref, siteConfig, whatsappHref } from '@/config/site';
 
 /**
  * Left column: the invitation, the current step's guidance, and a quiet visual — a line of
@@ -49,6 +50,13 @@ export function InquiryAside({ step, done }: { step: number; done: boolean }) {
         </div>
       )}
       <p className="iq-aside__statement">{inquiryIntro.statement}</p>
+      <p className="iq-aside__direct">
+        Prefer to talk?{' '}
+        <a href={phoneHref()}>Call {siteConfig.contact.phone}</a> or{' '}
+        <a href={whatsappHref()} target="_blank" rel="noreferrer">
+          WhatsApp {siteConfig.contact.whatsapp}
+        </a>
+      </p>
     </aside>
   );
 }
