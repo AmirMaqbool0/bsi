@@ -72,11 +72,7 @@ function Choice({
   );
 }
 
-/**
- * Multi-step project inquiry — product-onboarding style.
- * Static export has no server: if NEXT_PUBLIC_FORM_ENDPOINT is set (e.g. Formspree / a serverless
- * function) the brief is POSTed as JSON; otherwise a pre-filled email draft is opened.
- */
+/** Multi-step project inquiry — product-onboarding style. */
 export function Contact() {
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
@@ -125,27 +121,11 @@ export function Contact() {
     go(step + 1);
   };
 
-  const summary = [
-    `Building: ${data.build.join(', ')}`,
-    `Goal: ${data.goal}`,
-    `Budget: ${data.budget}`,
-    `Timeline: ${data.timeline}`,
-    `Name: ${data.name}`,
-    `Email: ${data.email}`,
-    data.company && `Company: ${data.company}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
-
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const endpoint = process.env.NEXT_PUBLIC_FORM_ENDPOINT;
-    if (!endpoint) {
-      const href = `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(`Project inquiry — ${data.name}`)}&body=${encodeURIComponent(summary)}`;
-      window.location.href = href;
-      setStatus('sent');
-      return;
-    }
+    const endpoint =
+      process.env.NEXT_PUBLIC_FORM_ENDPOINT ||
+      'https://formsubmit.co/ajax/info@bsinnovation.com';
     try {
       setStatus('sending');
       const res = await fetch(endpoint, {
@@ -154,9 +134,27 @@ export function Contact() {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          name: data.name,
+          email: data.email,
+          company: data.company,
+          building: data.build.join(', '),
+          goal: data.goal,
+          budget: data.budget,
+          timeline: data.timeline,
+          _subject: 'New BSi Innovation project inquiry',
+          _template: 'table',
+          _replyto: data.email,
+        }),
       });
-      setStatus(res.ok ? 'sent' : 'error');
+      const response = (await res.json().catch(() => null)) as {
+        success?: boolean | string;
+      } | null;
+      setStatus(
+        res.ok && (response?.success === true || response?.success === 'true')
+          ? 'sent'
+          : 'error'
+      );
     } catch {
       setStatus('error');
     }
@@ -374,12 +372,8 @@ export function Contact() {
                     </span>
                     <h3 className="inquiry__q">Brief received.</h3>
                     <p className="inquiry__hint">
-                      Thank you, {data.name.split(' ')[0]}. If your email app
-                      didn&rsquo;t open, write to{' '}
-                      <a href={`mailto:${siteConfig.contact.email}`}>
-                        {siteConfig.contact.email}
-                      </a>
-                      .
+                      Thank you, {data.name.split(' ')[0]}. Your brief has
+                      been sent to our team; we&rsquo;ll reply to {data.email}.
                     </p>
                   </>
                 ) : (

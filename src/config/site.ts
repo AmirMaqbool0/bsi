@@ -25,14 +25,15 @@ export const siteConfig = {
     'e-commerce development',
   ],
   contact: {
-    email: 'contact@bsinnovation.com', // TODO: confirm public inbox
+    email: 'info@bsinnovation.com',
     phone: '' as string, // TODO: e.g. '+1 000 000 0000'
     location: '' as string, // TODO: e.g. 'City, Country'
   },
   socials: [
     // TODO: add real profile URLs — entries with an empty url are hidden.
-    { label: 'LinkedIn', url: '' as string },
-    { label: 'Instagram', url: '' as string },
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/company/bsinnovation' },
+    { label: 'Instagram', url: 'https://www.instagram.com/bs.innovation/' },
+    { label: 'Facebook', url: 'https://www.facebook.com/officialbsinnovation/' },
     { label: 'X', url: '' as string },
     { label: 'Behance', url: '' as string },
     { label: 'GitHub', url: '' as string },

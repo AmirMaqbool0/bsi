@@ -23,9 +23,13 @@ export const serviceAliases = options.serviceAliases as Record<
   string[]
 >;
 
-/** Endpoint (same origin in production). Override for local dev in .env.local. */
+/**
+ * Static sites cannot host a POST endpoint. This mail gateway forwards every
+ * submission to the BSi inbox; an environment value may override it later.
+ */
 export const INQUIRY_ENDPOINT =
-  process.env.NEXT_PUBLIC_INQUIRY_ENDPOINT || '/api/project-inquiries';
+  process.env.NEXT_PUBLIC_INQUIRY_ENDPOINT ||
+  'https://formsubmit.co/ajax/info@bsinnovation.com';
 
 export const inquiryIntro = {
   eyebrow: 'Project inquiry',

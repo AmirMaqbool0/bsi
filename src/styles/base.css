@@ -880,6 +880,35 @@ a:hover > .arrow-link .arrow-link__icon {
 .footer__link:hover {
   color: var(--text-primary);
 }
+.footer__social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.footer__social-icon {
+  display: inline-grid;
+  width: 1.7rem;
+  height: 1.7rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--accent-cyan);
+  transition:
+    color var(--dur-ui),
+    border-color var(--dur-ui),
+    background-color var(--dur-ui),
+    transform var(--dur-ui);
+}
+.footer__social-icon svg {
+  width: 0.82rem;
+  height: 0.82rem;
+}
+.footer__social-link:hover .footer__social-icon {
+  border-color: var(--border-accent);
+  background: rgba(0, 209, 255, 0.1);
+  color: var(--accent-mint);
+  transform: translateY(-2px);
+}
 .footer__muted {
   color: var(--text-secondary);
   font-size: 0.92rem;

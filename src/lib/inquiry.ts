@@ -134,22 +134,31 @@ export async function submitInquiry(
   const ctrl = new AbortController();
   const timer = window.setTimeout(() => ctrl.abort(), 20000);
   try {
+    const { companyFax, ...attribution } = meta;
     const res = await fetch(INQUIRY_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify({ ...data, ...meta }),
+      body: JSON.stringify({
+        ...data,
+        ...attribution,
+        _subject: 'New BSi Innovation project inquiry',
+        _template: 'table',
+        _replyto: data.email,
+        _honey: companyFax,
+      }),
       signal: ctrl.signal,
     });
     const body = (await res.json().catch(() => null)) as {
       ok?: boolean;
+      success?: boolean | string;
       reference?: string | null;
       message?: string;
       errors?: FieldErrors;
     } | null;
-    if (res.ok && body?.ok)
+    if (res.ok && (body?.ok || body?.success === true || body?.success === 'true'))
       return { kind: 'saved', reference: body.reference ?? null };
     if (res.status === 422 && body?.errors)
       return {

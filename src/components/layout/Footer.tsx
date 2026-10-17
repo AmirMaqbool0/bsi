@@ -5,6 +5,42 @@ import { BrandLogo } from '@/components/ui/BrandMark';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { startProjectHref } from '@/content/inquiry';
 
+function SocialIcon({ label }: { label: string }) {
+  if (label === 'Instagram') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        aria-hidden="true"
+      >
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.4" cy="6.7" r="0.7" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+
+  if (label === 'LinkedIn') {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M6.4 8.2H3.2V20h3.2V8.2ZM4.8 3A1.9 1.9 0 1 0 4.8 6.8 1.9 1.9 0 0 0 4.8 3ZM20.8 13.2c0-3.5-1.9-5.2-4.5-5.2-2.1 0-3 1.1-3.5 1.9V8.2H9.6V20h3.2v-5.8c0-1.5.3-3 2.2-3 1.9 0 1.9 1.7 1.9 3.1V20H20v-6.8h.8Z" />
+      </svg>
+    );
+  }
+
+  if (label === 'Facebook') {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M13.7 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.6 1.7-1.6H17V3.8c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2V10H7.8v3h2.7v8h3.2Z" />
+      </svg>
+    );
+  }
+
+  return null;
+}
+
 export function Footer() {
   const year = new Date().getFullYear();
   const { email, phone, location } = siteConfig.contact;
@@ -96,10 +132,13 @@ export function Footer() {
                           href={s.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="footer__link"
+                          className="footer__link footer__social-link"
                           data-cursor="link"
                         >
-                          {s.label}
+                          <span className="footer__social-icon">
+                            <SocialIcon label={s.label} />
+                          </span>
+                          <span>{s.label}</span>
                         </a>
                       </li>
                     ))}
