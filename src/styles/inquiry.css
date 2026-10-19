@@ -846,3 +846,179 @@ button.iq-btn {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---------- Compact mode: short desktop windows ----------
+   On wide-but-short screens (laptops at 125% zoom, small notebooks) each step — including its
+   Continue button — should fit on screen without scrolling. Same layout, tighter rhythm. */
+@media (min-width: 900px) and (max-height: 900px) {
+  .iq {
+    padding-top: calc(var(--nav-h) + 1rem);
+    padding-bottom: 2rem;
+  }
+  .iq-aside {
+    top: calc(var(--nav-h) + 1rem);
+  }
+  .iq-aside__title {
+    font-size: clamp(2.4rem, min(5vw, 9.5vh), 5.6rem);
+  }
+  .iq-aside__copy {
+    margin-top: 1.1rem;
+    font-size: 0.95rem;
+  }
+  .iq-signal {
+    margin-top: 1.5rem;
+  }
+  .iq-aside__guide {
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+  }
+  .iq-aside__statement {
+    margin-top: 1.25rem;
+  }
+  .iq-panel {
+    padding: 1.1rem 1.6rem 1.2rem;
+  }
+  .iq-progress {
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+  }
+  .iq-step__head {
+    margin-bottom: 0.9rem;
+  }
+  .iq-step__title {
+    font-size: clamp(1.3rem, min(2.8vw, 4.4vh), 2.6rem);
+  }
+  .iq-step__text {
+    margin-top: 0.35rem;
+    font-size: 0.9rem;
+  }
+  .iq-step__fields {
+    gap: 0.85rem;
+  }
+  .iq-group__legend {
+    margin-bottom: 0.45rem;
+    font-size: 0.86rem;
+  }
+  .iq-group__hint {
+    margin: -0.2rem 0 0.45rem;
+  }
+  .iq-choices {
+    gap: 0.4rem;
+  }
+  .iq-choices--2 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .iq-choice__box {
+    min-height: 2.45rem;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.84rem;
+  }
+  .iq-clear {
+    margin-top: 0.35rem;
+  }
+  .iq-row {
+    gap: 0.7rem 0.9rem;
+  }
+  .iq-field {
+    gap: 0.3rem;
+  }
+  .iq-field__control {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.95rem;
+  }
+  /* rows="6" sets the default height, so override height (it still scrolls and resizes) */
+  textarea.iq-field__control {
+    min-height: 5.5rem;
+    height: 7.5rem;
+  }
+  .iq-nav {
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+  }
+  .iq-consent {
+    margin-top: 0.8rem;
+  }
+  .iq-review {
+    gap: 0.5rem;
+  }
+  .iq-review__block {
+    padding: 0.7rem 0.9rem;
+  }
+}
+/* the 3-column chip grid needs a wide panel; keep 2 columns on narrower two-column layouts */
+@media (min-width: 900px) and (max-width: 1199px) and (max-height: 900px) {
+  .iq-choices--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) and (max-width: 1199px) and (max-height: 900px) {
+  .iq-choices--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* very short windows (≈ 760px and below): one more notch */
+@media (min-width: 900px) and (max-height: 760px) {
+  .iq-panel {
+    padding: 0.9rem 1.4rem 1rem;
+  }
+  .iq-progress {
+    margin-bottom: 0.7rem;
+  }
+  .iq-step__head {
+    margin-bottom: 0.65rem;
+  }
+  .iq-step__title {
+    font-size: clamp(1.25rem, min(2.6vw, 4vh), 2.2rem);
+  }
+  .iq-step__fields {
+    gap: 0.65rem;
+  }
+  .iq-group__legend {
+    margin-bottom: 0.35rem;
+  }
+  .iq-choice__box {
+    min-height: 2.2rem;
+    padding: 0.3rem 0.65rem;
+  }
+  .iq-field__control {
+    min-height: 2.35rem;
+    padding: 0.42rem 0.75rem;
+  }
+  .iq-nav {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+  }
+  .iq-nav .btn {
+    min-height: 2.85rem;
+  }
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  /* counter sits inside the textarea's bottom-right corner instead of on its own line */
+  .iq-field__count {
+    margin-top: -1.55rem;
+    padding-right: 0.8rem;
+    pointer-events: none;
+    position: relative;
+  }
+  textarea.iq-field__control {
+    min-height: 3.9rem;
+    height: 5.6rem;
+    padding-bottom: 1.3rem;
+  }
+  .iq-choices--2,
+  .iq-choices--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) and (max-width: 1199px) and (max-height: 760px) {
+  .iq-step__fields {
+    gap: 0.5rem;
+  }
+  .iq-nav {
+    margin-top: 0.5rem;
+  }
+  .iq-choice__box {
+    min-height: 2.05rem;
+  }
+}
