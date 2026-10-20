@@ -64,6 +64,9 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
   },
+  verification: {
+    google: 'kYx0yN6ELZBifxQjiVhMx7aGrVE8xN4W7rdo2-l9MUw',
+  },
   formatDetection: { telephone: false },
 };
 
@@ -83,6 +86,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <meta
+          name="google-site-verification"
+          content="kYx0yN6ELZBifxQjiVhMx7aGrVE8xN4W7rdo2-l9MUw"
+        />
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body>
