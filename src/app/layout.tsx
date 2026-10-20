@@ -66,6 +66,9 @@ export const metadata: Metadata = {
   },
   verification: {
     google: 'kYx0yN6ELZBifxQjiVhMx7aGrVE8xN4W7rdo2-l9MUw',
+    other: {
+      'msvalidate.01': '47C245EF6D7E9B17074197D55584F33B',
+    },
   },
   formatDetection: { telephone: false },
 };
@@ -89,6 +92,10 @@ export default function RootLayout({
         <meta
           name="google-site-verification"
           content="kYx0yN6ELZBifxQjiVhMx7aGrVE8xN4W7rdo2-l9MUw"
+        />
+        <meta
+          name="msvalidate.01"
+          content="47C245EF6D7E9B17074197D55584F33B"
         />
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
