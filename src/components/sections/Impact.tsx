@@ -25,7 +25,8 @@ export function Impact({
       <span className="text-silver">not deliverables.</span>
     </>
   ),
-  intro = 'The numbers that matter to us are the ones that matter to our clients.',
+  intro =
+    'Every project we take on is judged by what it changes for the business: more leads, faster operations, fewer manual hours. These are the numbers we hold ourselves to',
   className = '',
   children,
 }: ImpactProps = {}) {

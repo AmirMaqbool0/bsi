@@ -86,7 +86,7 @@ export function Testimonials() {
       <div className="testimonials__head container">
         <SectionHeading
           index="012"
-          eyebrow="Client voices"
+          eyebrow="Reviews"
           id="testimonials-title"
           title={
             <>
@@ -156,11 +156,15 @@ export function Testimonials() {
                 </span>
                 <span>
                   <b>{t.name}</b>
-                  <small>
-                    {t.role}, {t.company}
-                  </small>
+                  {(t.role || t.company) && (
+                    <small>
+                      {[t.role, t.company].filter(Boolean).join(', ')}
+                    </small>
+                  )}
                 </span>
-                <span className="quote-card__service">{t.service}</span>
+                {t.service && (
+                  <span className="quote-card__service">{t.service}</span>
+                )}
               </figcaption>
             </figure>
           </li>

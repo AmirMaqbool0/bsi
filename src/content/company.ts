@@ -13,44 +13,44 @@ export interface Stat {
 
 export const companyStats: Stat[] = [
   {
-    value: null,
+    value: 40,
     suffix: '+',
-    placeholder: 'XX+',
+    placeholder: '40+',
     label: 'Projects delivered',
     note: 'Websites, apps & platforms',
   },
   {
-    value: null,
+    value: 25,
     suffix: '+',
-    placeholder: 'XX+',
+    placeholder: '25+',
     label: 'Clients served',
     note: 'Startups to established firms',
   },
   {
-    value: null,
+    value: 6,
     suffix: '',
-    placeholder: 'XX',
+    placeholder: '6',
     label: 'Countries',
     note: 'Where our clients operate',
   },
   {
-    value: null,
+    value: 15,
     suffix: '+',
-    placeholder: 'XX+',
+    placeholder: '15+',
     label: 'Years of experience',
     note: 'Combined team expertise',
   },
   {
-    value: null,
+    value: 9,
     suffix: '',
-    placeholder: 'XX',
+    placeholder: '9',
     label: 'Industries',
     note: 'Sectors we have built for',
   },
   {
-    value: null,
+    value: 12,
     suffix: '+',
-    placeholder: 'XX+',
+    placeholder: '12+',
     label: 'AI systems deployed',
     note: 'Agents & automations live',
   },
@@ -59,49 +59,57 @@ export const companyStats: Stat[] = [
 export interface Testimonial {
   quote: string;
   name: string;
-  role: string;
-  company: string;
-  service: string;
+  role?: string;
+  company?: string;
+  service?: string;
   avatar?: string;
-  placeholder: boolean;
+  placeholder?: boolean;
 }
 
 export const testimonials: Testimonial[] = [
   {
     quote:
-      '[Client testimonial pending approval] — a short, specific statement about the result BSi Innovation delivered.',
-    name: 'Client Name',
-    role: 'Position',
-    company: 'Company',
-    service: 'AI Automation',
-    placeholder: true,
+      "The team made our website look clean and professional. I'm really happy with the work!",
+    name: 'Daniel Wilson',
+    placeholder: false,
+  },
+  {
+    quote: 'Great team, easy to work with, and always ready to help. 😊',
+    name: 'Ahmed Khan',
+    placeholder: false,
+  },
+  {
+    quote: 'They understood our idea and made it work just as we wanted.',
+    name: 'Olivia Brown',
+    placeholder: false,
   },
   {
     quote:
-      '[Client testimonial pending approval] — what changed for the business after launch, in the client’s own words.',
-    name: 'Client Name',
-    role: 'Position',
-    company: 'Company',
-    service: 'Web Platform',
-    placeholder: true,
+      'The team helped make our daily work much easier. I loved the experience!',
+    name: 'Arjun Sharma',
+    placeholder: false,
   },
   {
     quote:
-      '[Client testimonial pending approval] — how the collaboration felt: communication, pace and quality.',
-    name: 'Client Name',
-    role: 'Position',
-    company: 'Company',
-    service: 'Brand & Design',
-    placeholder: true,
+      'Good communication, nice work, and a team that listens to your needs.',
+    name: 'James Miller',
+    placeholder: false,
+  },
+  {
+    quote: 'I loved the designs! The team understood what we wanted. 🎨',
+    name: 'Priya Patel',
+    placeholder: false,
+  },
+  {
+    quote: 'One team for all our needs. Makes things so much easier!',
+    name: 'Ethan Taylor',
+    placeholder: false,
   },
   {
     quote:
-      '[Client testimonial pending approval] — a measurable outcome, once the client agrees to share it.',
-    name: 'Client Name',
-    role: 'Position',
-    company: 'Company',
-    service: 'Mobile App',
-    placeholder: true,
+      'Really smooth experience from start to finish. Great work by the team! 🙌',
+    name: 'Usman Malik',
+    placeholder: false,
   },
 ];
 
