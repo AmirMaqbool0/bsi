@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import {
   navigation,
   siteConfig,
@@ -55,6 +56,9 @@ export function Footer() {
       <div className="container">
         <div className="footer__top">
           <div className="footer__lead">
+            <div className="footer__brand" aria-hidden="true">
+              <BrandLogo size={360} tone="silver" className="footer__logo" />
+            </div>
             <p className="eyebrow">
               <span>Have something in mind?</span>
             </p>
@@ -65,7 +69,7 @@ export function Footer() {
             </h2>
             <p className="footer__muted">
               BSi Innovation is a web and app development company and digital
-              agency in Rahim Yar Khan, Pakistan, serving clients worldwide.
+              agency in Punjab, Pakistan, serving clients worldwide.
             </p>
             <MagneticButton href={startProjectHref({ from: 'footer' })}>
               Start a Project
@@ -111,9 +115,12 @@ export function Footer() {
                 <li>
                   <a
                     href={`mailto:${email}`}
-                    className="footer__link"
+                    className="footer__link footer__contact-link"
                     data-cursor="link"
                   >
+                    <span className="footer__contact-icon" aria-hidden="true">
+                      <Mail />
+                    </span>
                     {email}
                   </a>
                 </li>
@@ -121,9 +128,12 @@ export function Footer() {
                   <li>
                     <a
                       href={phoneHref(phone)}
-                      className="footer__link"
+                      className="footer__link footer__contact-link"
                       data-cursor="link"
                     >
+                      <span className="footer__contact-icon" aria-hidden="true">
+                        <Phone />
+                      </span>
                       <span className="sr-only">Call </span>
                       {phone}
                     </a>
@@ -135,15 +145,25 @@ export function Footer() {
                       href={whatsappHref(whatsapp)}
                       target="_blank"
                       rel="noreferrer"
-                      className="footer__link"
+                      className="footer__link footer__contact-link"
                       data-cursor="link"
                     >
+                      <span className="footer__contact-icon" aria-hidden="true">
+                        <MessageCircle />
+                      </span>
                       {whatsapp}{' '}
                       <span className="footer__muted">(WhatsApp)</span>
                     </a>
                   </li>
                 )}
-                {location && <li className="footer__muted">{location}</li>}
+                {location && (
+                  <li className="footer__contact-location footer__muted">
+                    <span className="footer__contact-icon" aria-hidden="true">
+                      <MapPin />
+                    </span>
+                    {location}
+                  </li>
+                )}
               </ul>
               {activeSocials.length > 0 && (
                 <>
@@ -172,10 +192,6 @@ export function Footer() {
               )}
             </div>
           </div>
-        </div>
-
-        <div className="footer__brand" aria-hidden="true">
-          <BrandLogo size={360} tone="silver" className="footer__logo" />
         </div>
 
         <div className="footer__bottom">

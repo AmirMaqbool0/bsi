@@ -32,7 +32,7 @@ export const siteConfig = {
     email: 'info@bsinnovation.com',
     phone: '+92-68-5877166' as string, // landline — calls
     whatsapp: '+971 56 842 8368' as string, // WhatsApp
-    location: 'Rahim Yar Khan, Pakistan' as string,
+    location: 'Punjab, Pakistan' as string,
   },
   socials: [
     // TODO: add real profile URLs — entries with an empty url are hidden.
