@@ -34,9 +34,9 @@ export const companyStats: Stat[] = [
     note: 'Where our clients operate',
   },
   {
-    value: 15,
+    value: 7,
     suffix: '+',
-    placeholder: '15+',
+    placeholder: '7+',
     label: 'Years of experience',
     note: 'Combined team expertise',
   },
@@ -116,27 +116,58 @@ export const testimonials: Testimonial[] = [
 export const principles = [
   {
     title: 'Business-first thinking',
-    text: 'Every decision starts with the commercial outcome, not the technology.',
+    text: 'Every choice starts with your sales and goals, not the latest tech.',
   },
   {
     title: 'Modern engineering',
-    text: 'Fast, secure, maintainable stacks chosen for where you are going.',
+    text: 'Fast, secure code that is easy to keep up as your business grows.',
   },
   {
     title: 'Premium design',
-    text: 'Interfaces and brands that earn trust in the first five seconds.',
+    text: 'Designs and brands that earn trust in the first five seconds.',
   },
   {
     title: 'AI expertise',
-    text: 'Practical intelligence — agents and automation that remove real friction.',
+    text: 'Useful AI agents and automation that save hours, not hype demos.',
   },
   {
     title: 'Long-term support',
-    text: 'We stay after launch to measure, improve and evolve the system.',
+    text: 'We stay after launch to fix, improve and grow what we built.',
   },
   {
     title: 'Scalable solutions',
-    text: 'Foundations that grow with you instead of being rebuilt every year.',
+    text: 'Built to grow with you, so you never have to rebuild it every year.',
+  },
+];
+
+export const homeFaq = [
+  {
+    q: 'What does BSi Innovation do?',
+    a: 'BSi Innovation is a web and app development company and digital agency. We build websites, mobile apps, custom software and AI agents, then help them grow with SEO and digital marketing. One team does it all, from the first plan to launch and beyond.',
+  },
+  {
+    q: 'Where is your team, and do you work with US clients?',
+    a: 'Our team is based in Pakistan and works with clients in the United States and around the world. We share updates every week and meet on video calls at times that suit you, so it feels like working with a team down the hall.',
+  },
+  {
+    q: 'How much does a website or app cost?',
+    a: 'It depends on what you need. A business website costs less than a mobile app or a SaaS platform. After a short call, we send a fixed quote with clear steps, so you know the full price before we start.',
+  },
+  {
+    q: 'How long does a project take?',
+    a: 'Most websites take 4 to 8 weeks. Mobile apps and SaaS products usually take 2 to 4 months for the first version. We agree on dates at the start and show you progress every week.',
+  },
+  {
+    q: 'What can an AI agent do for my business?',
+    a: 'An AI agent can answer customer questions, qualify leads, book meetings and update your CRM, day and night. It works inside tools like WhatsApp, email and your website chat. Your team stays in control and steps in when a person is needed.',
+  },
+  {
+    q: 'Do you help after launch?',
+    a: 'Yes. We stay after launch to fix issues, add features, keep your site fast and secure, and grow your traffic with SEO and marketing. You can keep us on a simple monthly plan.',
+  },
+  {
+    q: 'Who owns the code and designs?',
+    a: 'You do. Once the project is paid, you own the code, designs and accounts. We hand over everything with clear notes, so any developer can work on it later.',
   },
 ];
 
@@ -145,36 +176,36 @@ export const processSteps = [
     number: '01',
     title: 'Discover',
     line: 'Understand the business.',
-    text: 'Goals, customers, constraints and the real problem behind the brief.',
+    text: 'Your goals, customers, limits and the real problem behind the brief.',
   },
   {
     number: '02',
     title: 'Strategize',
-    line: 'Define the opportunity.',
-    text: 'Scope, priorities, architecture and a roadmap everyone can see.',
+    line: 'Plan the right thing.',
+    text: 'Scope, priorities, tech choices and a roadmap everyone can see.',
   },
   {
     number: '03',
     title: 'Design',
-    line: 'Create the experience.',
-    text: 'Journeys, interfaces and identity — prototyped and validated early.',
+    line: 'Design it with you.',
+    text: 'Screens, user journeys and brand, tested early before any code.',
   },
   {
     number: '04',
     title: 'Build',
-    line: 'Engineer the solution.',
-    text: 'Production-grade code, integrations and AI, shipped in visible increments.',
+    line: 'Build it properly.',
+    text: 'Clean code, integrations and AI, shipped in small steps you can see.',
   },
   {
     number: '05',
     title: 'Launch',
-    line: 'Deploy and test.',
-    text: 'QA, performance, SEO and a controlled release with zero guesswork.',
+    line: 'Test and go live.',
+    text: 'Testing, speed checks, SEO setup and a calm, planned launch day.',
   },
   {
     number: '06',
     title: 'Grow',
-    line: 'Optimize and scale.',
-    text: 'Measure, iterate and extend — the launch is where growth begins.',
+    line: 'Improve every month.',
+    text: 'We measure, fix and add more. Launch day is where growth starts.',
   },
 ];

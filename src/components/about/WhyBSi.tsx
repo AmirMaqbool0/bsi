@@ -12,7 +12,7 @@ export function WhyBSi() {
       <div className="container">
         <Eyebrow index="13">What makes us different</Eyebrow>
         <RevealText id="ab-diff-title" className="h-display">
-          Why <span className="text-gradient">BSi?</span>
+          Why BSi <span className="text-gradient">Innovation?</span>
         </RevealText>
         <ul className="ab-diff__list">
           {differentiators.map((d, i) => (

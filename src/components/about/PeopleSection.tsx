@@ -32,7 +32,7 @@ export function PeopleSection() {
         </RevealText>
         <p className="ab-people__lede" data-reveal>
           Designers, developers, strategists and problem solvers working as one
-          team — sharing context instead of handing work over the wall.
+          team, sharing the full picture instead of passing work along.
         </p>
 
         {team.length > 0 ? (

@@ -18,11 +18,11 @@ export const services: Service[] = [
     title: 'Web Development',
     kicker: 'Websites & web applications',
     description:
-      'High-performance websites and web applications engineered around how your business actually operates — fast, secure and built to scale.',
+      'Fast, secure websites and web apps built around how your business really works. Easy to update, quick to load and ready to grow.',
     outcomes: [
-      'Faster load, higher conversion',
-      'Content your team controls',
-      'Architecture that scales',
+      'Pages that load fast and sell',
+      'Easy for your team to update',
+      'Built to grow, not to rebuild',
     ],
     capabilities: [
       'Next.js & React',
@@ -37,11 +37,11 @@ export const services: Service[] = [
     title: 'Mobile Apps',
     kicker: 'iOS · Android · Cross-platform',
     description:
-      'Native-quality mobile products with clear product logic — from prototype to App Store launch and every release after.',
+      'iPhone and Android apps that feel smooth and simple, from first idea to App Store launch and every update after.',
     outcomes: [
-      'One codebase, two platforms',
-      'Offline-ready experiences',
-      'Analytics from day one',
+      'One app for iPhone and Android',
+      'Works even on weak internet',
+      'Usage data from day one',
     ],
     capabilities: [
       'React Native',
@@ -54,13 +54,13 @@ export const services: Service[] = [
     id: 'ai',
     number: '03',
     title: 'AI Agents & Automation',
-    kicker: 'Intelligence, put to work',
+    kicker: 'AI that does the busy work',
     description:
-      'AI agents and automated workflows that answer, qualify, book and act — connected to the systems your business already runs on.',
+      'AI agents that answer customers, qualify leads and book meetings 24/7, inside the tools you already use like your CRM and WhatsApp.',
     outcomes: [
-      '24/7 response coverage',
-      'Fewer manual handoffs',
-      'Human control where it matters',
+      'Answers 24/7, in seconds',
+      'Less copy-paste admin',
+      'Your team stays in charge',
     ],
     capabilities: [
       'AI receptionists',
@@ -73,13 +73,13 @@ export const services: Service[] = [
     id: 'marketing',
     number: '04',
     title: 'Digital Marketing',
-    kicker: 'Acquisition & performance',
+    kicker: 'Ads, social & performance',
     description:
-      'Campaign infrastructure that connects awareness, acquisition, conversion and measurement into one accountable growth engine.',
+      'Google, Meta and LinkedIn ads that track every dollar. We find what brings in customers and spend your budget there.',
     outcomes: [
-      'Clear attribution',
+      'See what every ad earns',
       'Lower cost per lead',
-      'Campaigns that compound',
+      'Better results each month',
     ],
     capabilities: [
       'Paid media',
@@ -92,12 +92,12 @@ export const services: Service[] = [
     id: 'seo',
     number: '05',
     title: 'SEO',
-    kicker: 'Search visibility',
+    kicker: 'Google & AI search',
     description:
-      'Technical, content and local SEO built into architecture from the first line — so the right customers find you first.',
+      'Technical, content and local SEO that helps the right customers find you on Google and in AI answers like ChatGPT.',
     outcomes: [
-      'Durable organic traffic',
-      'Technical health',
+      'Traffic that keeps coming',
+      'A fast, healthy site',
       'Content that ranks',
     ],
     capabilities: [
@@ -113,11 +113,11 @@ export const services: Service[] = [
     title: 'UI/UX & Product Design',
     kicker: 'Experience design',
     description:
-      'Research-led journeys and high-fidelity interfaces that make complex products feel effortless — and turn visitors into users.',
+      'Screens people understand in seconds. We research and test every design before we build it, so your product feels easy.',
     outcomes: [
-      'Clarity at every step',
+      'Clear at every step',
       'Design systems that scale',
-      'Validated before built',
+      'Tested before we build',
     ],
     capabilities: [
       'UX research',
@@ -130,13 +130,13 @@ export const services: Service[] = [
     id: 'brand',
     number: '07',
     title: 'Branding & Creative',
-    kicker: 'Identity systems',
+    kicker: 'Logo, brand & voice',
     description:
-      'Identity systems that make a serious offering look the part — logo, typography, colour, voice and every asset that carries them.',
+      'A brand that makes your business look as good as it really is. Logo, colors, fonts, voice and every asset that carries them.',
     outcomes: [
-      'Instant recognition',
-      'Consistency everywhere',
-      'Premium perception',
+      'Easy to remember',
+      'Looks the same everywhere',
+      'Trusted at first look',
     ],
     capabilities: [
       'Logo & identity',
@@ -151,11 +151,11 @@ export const services: Service[] = [
     title: 'SaaS & E-commerce',
     kicker: 'Platforms & commerce',
     description:
-      'Subscription platforms and commerce systems — from MVP validation to billing, dashboards and operations at scale.',
+      'SaaS platforms and online stores, from your first MVP to Stripe billing, dashboards and growth at scale.',
     outcomes: [
-      'Launch-ready MVPs',
-      'Recurring revenue rails',
-      'Operational dashboards',
+      'Launch an MVP fast',
+      'Subscriptions and payments',
+      'Clear live dashboards',
     ],
     capabilities: [
       'SaaS platforms',

@@ -51,14 +51,15 @@ const inquiry = (from: string, service = 'ai-agents-automation') =>
 
 export const productsHero = {
   eyebrow: 'Products / AI Solutions',
-  title: ['Intelligence', 'built for', 'real business.'],
-  copy: 'Discover intelligent agents that answer calls, handle orders, support customers, and automate business workflows — with custom AI solutions designed around the way your business works.',
+  heading: 'AI Receptionist & AI Agents for Business',
+  displayLine: ['Intelligence', 'built for', 'real business.'],
+  copy: 'Meet AI agents that answer calls, take orders on WhatsApp, help customers and handle busy work, plus custom AI agents built around the way your business works.',
   flows: ['Voice → Action', 'Message → Order', 'Question → Resolution'],
 };
 
 export const positioning = {
-  title: ['AI products for today.', 'Custom intelligence for what’s next.'],
-  copy: 'From answering calls and taking restaurant orders to automating customer support and building industry-specific AI agents, BSi Innovation turns business workflows into intelligent systems.',
+  title: ['AI products for today.', "Custom AI agents for what's next."],
+  copy: 'From answering calls and taking restaurant orders to customer support and AI agents for your industry, BSi Innovation turns everyday business tasks into smart, automated systems.',
 };
 
 export const products: Product[] = [
@@ -70,31 +71,31 @@ export const products: Product[] = [
     category: 'Voice AI',
     status: 'configurable', // TODO: confirm availability before launch
     channels: ['Phone', 'WhatsApp follow-up'],
-    headline: ['Every call matters.', 'Make every response count.'],
-    copy: 'An AI receptionist designed to answer business calls, understand customer requests, handle configured appointment workflows, and keep your team informed.',
+    headline: ['Every call answered.', 'Every booking is handled.'],
+    copy: 'An AI receptionist for small businesses that answers calls, understands what callers need, books appointments and keeps your team in the loop.',
     problem:
-      'Calls get missed when the team is busy, outside business hours, or juggling several customers at once. An AI receptionist can manage these conversations according to your business rules.',
+      'Calls get missed when your team is busy, closed for the day or helping other customers. An AI receptionist answers every call and follows the rules you set for your business.',
     capabilities: [
       { label: 'Answer incoming calls' },
-      { label: 'Respond to common business questions' },
-      { label: 'Understand caller intent' },
+      { label: 'Answer common business questions' },
+      { label: 'Understand what the caller wants' },
       { label: 'Book appointments' },
       { label: 'Reschedule and cancel appointments' },
-      { label: 'Check configured calendar availability', integration: true },
+      { label: 'Check your calendar for open times', integration: true },
       { label: 'Send appointment confirmations', integration: true },
-      { label: 'Follow-up messages, e.g. WhatsApp', integration: true },
-      { label: 'Conversation summaries' },
-      { label: 'Interaction records' },
-      { label: 'Call recording, where enabled', integration: true },
-      { label: 'Connect to CRM and business systems', integration: true },
+      { label: 'Follow-up messages, like WhatsApp', integration: true },
+      { label: 'Call summaries' },
+      { label: 'Call history records' },
+      { label: 'Call recording, where turned on', integration: true },
+      { label: 'Connect to your CRM and business tools', integration: true },
     ],
     benefits: [
-      'More consistent call coverage',
-      'Fewer missed opportunities',
-      'Less repetitive front-desk work',
-      'More organised appointment handling',
-      'Better visibility into customer conversations',
-      'Support outside business hours, where configured',
+      'Fewer missed calls',
+      'More chances to book every caller',
+      'Less repeat front-desk work',
+      'Organized appointment booking',
+      'A clear view of every customer call',
+      'Answers after hours, when set up',
     ],
     industries: [
       'Dental clinics',
@@ -133,36 +134,36 @@ export const products: Product[] = [
     status: 'configurable', // TODO: confirm availability before launch
     channels: ['WhatsApp'],
     headline: [
-      'From customer message to order —',
+      'From WhatsApp message to order,',
       'without the back-and-forth.',
     ],
-    copy: 'An AI-powered ordering assistant designed to help restaurants handle incoming WhatsApp messages, answer menu questions, collect order details, and streamline order-taking workflows.',
+    copy: 'A WhatsApp ordering agent for restaurants that replies to customer messages, answers menu questions, collects order details and sends each order to your staff.',
     problem:
-      'Orders and questions arrive while staff are cooking, serving and answering the phone. Manual messaging leads to delays, incomplete orders and the same questions answered again and again.',
+      'Orders and questions arrive while staff are cooking, serving and answering the phone. Slow replies lead to missed details, wrong orders and the same questions again and again.',
     capabilities: [
-      { label: 'Respond to incoming WhatsApp messages', integration: true },
+      { label: 'Reply to WhatsApp messages', integration: true },
       { label: 'Answer menu questions' },
-      { label: 'Present items and prices from your menu data' },
-      { label: 'Collect items, quantities and customisations' },
+      { label: 'Show items and prices from your menu' },
+      { label: 'Collect items, amounts and special requests' },
       { label: 'Ask for missing order details' },
-      { label: 'Pickup or delivery preference' },
-      { label: 'Capture customer details where needed' },
-      { label: 'Summarise and confirm the order' },
+      { label: 'Pickup or delivery choice' },
+      { label: 'Collect customer details when needed' },
+      { label: 'Sum up and confirm the order' },
       {
-        label: 'Send the order to staff or a configured workflow',
+        label: 'Send the order to staff or your system',
         integration: true,
       },
-      { label: 'Record orders in a supported system', integration: true },
-      { label: 'Handle frequently asked questions' },
-      { label: 'Escalate unusual requests to a person' },
+      { label: 'Save orders in a supported system', integration: true },
+      { label: 'Answer common questions' },
+      { label: 'Pass unusual requests to a person' },
     ],
     benefits: [
-      'More organised order collection',
+      'Organized order taking',
       'Less repetitive messaging',
       'Faster answers to common questions',
-      'More consistent order details',
-      'Better visibility into incoming requests',
-      'Less manual work where the workflow is automated',
+      'Complete, accurate order details',
+      'A clear view of every new order',
+      "Less manual work once it's automated",
     ],
     industries: [
       'Restaurants',
@@ -197,30 +198,30 @@ export const products: Product[] = [
     category: 'Customer Support AI',
     status: 'configurable', // TODO: confirm availability before launch
     channels: ['Website chat', 'Messaging, where available'],
-    headline: ['Support that responds.', 'Systems that keep work moving.'],
-    copy: 'An AI customer support agent designed to answer common questions, guide customers, retrieve approved information, and route requests to the right workflow or team.',
+    headline: ['Support that answers fast.', 'Work that keeps moving.'],
+    copy: 'An AI customer support agent that answers common questions, guides customers, uses your approved information and sends requests to the right team.',
     problem:
-      'Support teams answer the same questions every day while customers wait and information is scattered across channels. An agent can take the routine conversations and route the rest to the right person.',
+      'Support teams answer the same questions every day while customers wait, and key information is spread across many channels. An AI agent handles routine chats and passes the rest to the right person.',
     capabilities: [
       { label: 'Answer frequently asked questions' },
-      { label: 'Respond from approved business information' },
-      { label: 'Product and service information' },
-      { label: 'Classify customer inquiries' },
+      { label: 'Reply using your approved information' },
+      { label: 'Share product and service details' },
+      { label: 'Sort customer questions by type' },
       { label: 'Qualify leads' },
       { label: 'Collect support requests' },
-      { label: 'Route requests to the right team' },
+      { label: 'Send requests to the right team' },
       { label: 'Hand off to a person' },
-      { label: 'Conversation summaries and history' },
-      { label: 'Connect to configured business systems', integration: true },
-      { label: 'Website chat and messaging channels', integration: true },
+      { label: 'Chat summaries and history' },
+      { label: 'Connect to your business tools', integration: true },
+      { label: 'Website chat and messaging', integration: true },
     ],
     benefits: [
-      'Faster handling of routine questions',
-      'More consistent responses',
-      'Better availability where configured',
+      'Faster answers to routine questions',
+      'The same clear answer every time',
+      'Help outside office hours, when set up',
       'Less repetitive work',
-      'More organised request routing',
-      'Clearer visibility into conversations',
+      'Better request routing',
+      'A clear view of every conversation',
     ],
     industries: [
       'E-commerce',
@@ -254,9 +255,9 @@ export const customAiHref = (from: string) =>
   inquiry(from, 'ai-agents-automation,custom-solution');
 
 export const customAi = {
-  title: ['Three starting points.', 'Unlimited ways to build.'],
-  copy: 'Every business works differently. BSi Innovation designs custom AI agents around the way your team operates, the systems you already use, and the problems you want to solve.',
-  note: 'The right solution depends on the business problem, the data available, the integrations involved and the level of human oversight required.',
+  title: ['Three starting points.', 'Unlimited custom AI agents.'],
+  copy: "Every business works differently. That's why our custom AI agent development starts with how your team works, the tools you already use and the problems you want solved.",
+  note: 'The right setup depends on your goal, the data you have, the tools it must connect to and how closely a person should check its work.',
   areas: [
     'Communication',
     'Scheduling',
@@ -1129,7 +1130,7 @@ export const industries: Industry[] = [
 
 export const builder = {
   title: ['If your team repeats it,', 'there may be a way to automate it.'],
-  copy: 'Tell us what your business does, where the bottlenecks are, and which systems you use. We’ll help explore the right AI workflow.',
+  copy: "Tell us what your business does, where work gets stuck and which tools you use. We'll help you find the right AI workflow for it.",
   goals: [
     { id: 'communication', label: 'Customer communication' },
     { id: 'sales', label: 'Sales & lead qualification' },
@@ -1175,37 +1176,37 @@ export const processSteps = [
   {
     number: '01',
     title: 'Understand',
-    text: 'Identify the business problem, user needs and current workflow.',
+    text: 'Find the business problem, what users need and how work happens today.',
   },
   {
     number: '02',
     title: 'Design',
-    text: 'Define the agent’s role, boundaries, knowledge and interaction flow.',
+    text: "Set the agent's role, limits, knowledge and how chats should flow.",
   },
   {
     number: '03',
     title: 'Connect',
-    text: 'Identify the APIs, channels, databases and systems required.',
+    text: 'Pick the APIs, channels, databases and tools the agent needs.',
   },
   {
     number: '04',
     title: 'Build',
-    text: 'Develop the agent and its workflows.',
+    text: 'Build the agent and its workflows.',
   },
   {
     number: '05',
     title: 'Test',
-    text: 'Evaluate responses, edge cases, handoffs, data handling and integrations.',
+    text: 'Check answers, unusual cases, hand-offs, data safety and integrations.',
   },
   {
     number: '06',
     title: 'Deploy',
-    text: 'Release with appropriate monitoring and operational controls.',
+    text: 'Go live with monitoring and clear controls in place.',
   },
   {
     number: '07',
     title: 'Improve',
-    text: 'Refine the workflow based on real usage and feedback.',
+    text: 'Make it better using real use and feedback.',
   },
 ];
 
@@ -1232,15 +1233,15 @@ export const integrationFlow = [
 export const whyBsi = [
   {
     title: 'Business-first problem solving',
-    text: 'We start with the workflow and the outcome, not the model.',
+    text: 'We start with your workflow and the result, not the AI model.',
   },
   {
     title: 'Custom workflow design',
-    text: 'Agents follow your rules, tone and processes.',
+    text: 'Agents follow your rules, tone of voice and processes.',
   },
   {
     title: 'Fits your existing systems',
-    text: 'Integrations are designed around the tools you already use.',
+    text: 'We connect the agent to the tools you already use.',
   },
   {
     title: 'Human handoff',
@@ -1248,41 +1249,41 @@ export const whyBsi = [
   },
   {
     title: 'Clear boundaries',
-    text: 'Defined scope for what the agent can and cannot do.',
+    text: "A clear list of what the agent can and can't do.",
   },
   {
     title: 'Structured testing',
-    text: 'Edge cases, handoffs and data handling checked before launch.',
+    text: 'Unusual cases, hand-offs and data safety checked before launch.',
   },
   {
     title: 'Full custom development',
-    text: 'Interfaces, dashboards and integrations built by one team.',
+    text: 'Apps, dashboards and integrations built by one team.',
   },
   {
     title: 'Continuous improvement',
-    text: 'Refinement from real usage, where included in the engagement.',
+    text: "Ongoing tuning from real use, when it's part of your plan.",
   },
 ];
 
 export const comparison = [
   {
     name: 'AI Receptionist',
-    purpose: 'Phone communication and configured appointment workflows',
-    channel: 'Phone',
+    purpose: 'Phone calls and appointment booking',
+    channel: 'Phone, WhatsApp',
   },
   {
     name: 'WhatsApp Order Agent',
-    purpose: 'Restaurant messaging and order collection',
+    purpose: 'Restaurant messages and orders',
     channel: 'WhatsApp',
   },
   {
     name: 'AI Customer Support Agent',
-    purpose: 'Customer questions, information retrieval and support routing',
+    purpose: 'Customer questions, answers and routing',
     channel: 'Website chat, messaging',
   },
   {
     name: 'Custom AI Agents',
-    purpose: 'Business-specific workflows across industries',
+    purpose: 'Your own workflows, in any industry',
     channel: 'Any supported channel',
   },
 ];
@@ -1290,54 +1291,54 @@ export const comparison = [
 export const productsFaq = [
   {
     q: 'What AI products does BSi Innovation offer?',
-    a: 'Three featured products — the BSi AI Receptionist, the BSi WhatsApp Order Agent and the BSi AI Customer Support Agent — each configured for the business using it. We also design and build custom AI agents and automations.',
+    a: 'We offer three AI products: the BSi AI Receptionist, the BSi WhatsApp Order Agent and the BSi AI Customer Support Agent. Each one is set up for your business. We also build custom AI agents and automation.',
   },
   {
-    q: 'How does an AI Receptionist work?',
-    a: 'It answers calls, works out what the caller needs, and follows the workflows configured for your business — for example answering common questions, proposing appointment times from a connected calendar, sending confirmations and creating a summary for your team.',
+    q: 'How does an AI receptionist work?',
+    a: 'It answers your calls, works out what the caller needs and follows the steps you set. For example, it can answer common questions, offer open times from your calendar, book the appointment, send a confirmation and write a short summary for your team.',
   },
   {
-    q: 'Can an AI agent handle WhatsApp restaurant orders?',
-    a: 'Yes. The WhatsApp Order Agent answers menu questions, collects items and details, confirms the order and passes it to your staff or a configured workflow. It requires the WhatsApp Business Platform; POS or payment connections are only available where they are built into the project.',
+    q: 'Can an AI agent take restaurant orders on WhatsApp?',
+    a: 'Yes. The WhatsApp Order Agent answers menu questions, collects items and details, confirms the order and sends it to your staff or your system. It needs the WhatsApp Business Platform. Links to your POS or payments are only included when we build them into your project.',
   },
   {
     q: 'Can an AI customer support agent use our business information?',
-    a: 'Yes — it responds from information you approve, such as FAQs, policies and product details. Access to other systems (orders, accounts) requires an integration agreed during the project.',
+    a: 'Yes. It answers using information you approve, like FAQs, policies and product details. Looking up orders or accounts needs an integration that we agree on during the project.',
   },
   {
     q: 'Can you build an AI agent for my industry?',
-    a: 'Very likely. The industry explorer shows examples, but most agents are designed around a specific workflow. We start by understanding the problem, the data available and the systems involved.',
+    a: 'Very likely. The industry explorer shows examples, but most agents are built around one specific workflow. We start by learning the problem, the data you have and the tools involved.',
   },
   {
-    q: 'Can you customise an existing AI product?',
-    a: 'Yes. Tone, questions, rules, escalation paths, channels and integrations are configured per business, and further custom features can be added.',
+    q: 'Can you customize an existing AI product?',
+    a: 'Yes. We set the tone, questions, rules, hand-off steps, channels and integrations for each business, and we can add new custom features too.',
   },
   {
     q: 'Can an AI agent connect to our CRM or calendar?',
-    a: 'Often, yes — if the system offers an API or supported integration and the right permissions. Integration availability depends on your existing systems and project requirements.',
+    a: 'Often, yes, as long as the tool has an API or a supported integration and we have the right access. What we can connect depends on your current tools and project needs.',
   },
   {
-    q: 'Can the agent hand conversations over to a human?',
-    a: 'Yes, when the workflow is configured for it — for example by routing the conversation to a team inbox, notifying staff, or collecting details for a call back.',
+    q: 'Can the AI agent hand a chat over to a person?',
+    a: 'Yes, when it’s set up to. For example, it can send the chat to your team inbox, alert your staff, or collect the customer’s details so someone can call them back.',
   },
   {
-    q: 'Do you provide custom AI automation?',
-    a: 'Yes. Beyond conversational agents, we build automations for tasks such as document processing, data routing, follow-ups and internal operations.',
+    q: 'Do you build custom AI automation?',
+    a: 'Yes. Besides chat and voice agents, we automate tasks like document processing, data routing, follow-ups, reminders and internal operations.',
   },
   {
     q: 'How do I request a demo?',
-    a: 'Use “Request a Demo” or the project inquiry form and tell us which product interests you. We’ll follow up to arrange a walkthrough relevant to your business.',
+    a: 'Click "Request a Demo" or fill in the project form and tell us which product you’re interested in. We’ll set up a walkthrough that fits your business.',
   },
   {
     q: 'How much does a custom AI agent cost?',
-    a: 'It depends on scope, channels, integrations, complexity and support requirements. Share your requirements and we’ll prepare an estimate after understanding them.',
+    a: 'It depends on the scope, channels, integrations, how complex it is and the support you need. Share your needs and we’ll send a clear estimate once we understand them.',
   },
   {
-    q: 'How long does development take?',
-    a: 'It varies with the workflow, integrations and testing needed. Configuring a featured product is usually quicker than a fully custom build; we agree a timeline once scope is clear.',
+    q: 'How long does it take to build an AI agent?',
+    a: 'It depends on the workflow, integrations and testing needed. Setting up one of our AI products is usually faster than a fully custom build. We agree on a timeline once the scope is clear.',
   },
   {
     q: 'What happens if the agent cannot answer a question?',
-    a: 'It follows the fallback you define — typically saying so honestly, collecting the customer’s details and handing the conversation to a person rather than guessing.',
+    a: 'It follows the backup plan you choose. Usually it says it doesn’t know, collects the customer’s details and passes the chat to a person instead of guessing.',
   },
 ];

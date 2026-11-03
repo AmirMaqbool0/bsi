@@ -195,18 +195,21 @@ export function AboutHero() {
           <span className="eyebrow__dot" aria-hidden="true" />
           <span>{aboutHero.eyebrow}</span>
         </p>
-        <h1 id="about-title" className="ab-hero__title">
-          {aboutHero.title.map((line, i) => (
+        <h1 id="about-title" className="sr-only">
+          {aboutHero.heading}
+        </h1>
+        <p className="ab-hero__title">
+          {aboutHero.displayLine.map((line, i) => (
             <span key={line}>
-              {i === aboutHero.title.length - 1 ? (
+              {i === aboutHero.displayLine.length - 1 ? (
                 <span className="text-silver">{line}</span>
               ) : (
                 line
               )}
-              {i < aboutHero.title.length - 1 && <br />}
+              {i < aboutHero.displayLine.length - 1 && <br />}
             </span>
           ))}
-        </h1>
+        </p>
         <div className="ab-hero__bottom">
           <p className="ab-hero__copy">{aboutHero.copy}</p>
           <div className="ab-hero__ctas">

@@ -92,7 +92,7 @@ export function EcosystemSection() {
               <span className="text-silver">A connected system.</span>
             </>
           }
-          intro="Most businesses hire one partner for each capability — and spend their time connecting the pieces. We build the pieces to connect from day one, all around one centre: your business."
+          intro="Most businesses hire a different partner for each job and spend their time connecting the pieces. We build every piece to fit together from day one, around one center: your business."
         />
         <div className="ab-eco__map">
           <EcosystemMap

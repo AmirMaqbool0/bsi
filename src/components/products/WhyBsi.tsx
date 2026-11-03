@@ -17,9 +17,9 @@ export function WhyBsi() {
             <span className="text-silver">Not the other way around.</span>
           </RevealText>
           <p className="pd-why__lede" data-reveal>
-            AI should solve a real problem, not be added because it&rsquo;s
-            fashionable. We start with how your business works and build only
-            what helps.
+            AI should fix a real problem, not be added because it&rsquo;s
+            trendy. We start with how your business works and build only what
+            truly helps.
           </p>
         </div>
         <ol className="pd-why__list">

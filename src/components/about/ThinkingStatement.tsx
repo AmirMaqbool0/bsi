@@ -57,10 +57,9 @@ export function ThinkingStatement() {
           </span>
         </h2>
         <p className="ab-tool__text">
-          Frameworks change every year. Platforms rise and fall. What stays
-          valuable is the ability to understand a business, ask better questions
-          and design the right system for it. That is what we bring to every
-          project.
+          Frameworks change every year. Platforms come and go. What lasts is the
+          skill to understand a business, ask better questions and design the
+          right system for it. That&apos;s what we bring to every project.
         </p>
       </div>
     </section>

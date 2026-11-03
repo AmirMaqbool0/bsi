@@ -124,7 +124,7 @@ export function ProductShowcase({ product: p }: { product: Product }) {
               ))}
             </ul>
             <p className="pd-note">
-              * Depends on your systems, permissions and configuration.
+              * Depends on your tools, access and setup.
             </p>
           </Block>
           <Block title="Business benefits">
@@ -141,7 +141,7 @@ export function ProductShowcase({ product: p }: { product: Product }) {
               ))}
             </ul>
             <p className="pd-note">
-              Workflows are configured around each business.
+              Every setup is shaped around your business.
             </p>
           </Block>
           <div className="pd-show__ctas">

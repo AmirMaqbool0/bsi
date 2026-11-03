@@ -48,15 +48,13 @@ export function CustomAI() {
             <span className="pd-status pd-status--configurable">
               {statusLabel.configurable}
             </span>
-            A defined product, set up around your business rules, channels and
-            systems.
+            A ready-made product, set up around your rules, channels and tools.
           </li>
           <li>
             <span className="pd-status pd-status--custom">
               {statusLabel.custom}
             </span>
-            An agent or automation designed and developed for your specific
-            workflow.
+            An AI agent or automation designed and built just for your workflow.
           </li>
         </ul>
 
@@ -92,7 +90,7 @@ export function CustomAI() {
             </tbody>
           </table>
           <p className="pd-note">
-            Capabilities and channels vary with each configuration.
+            What each agent can do depends on its setup.
           </p>
         </div>
 

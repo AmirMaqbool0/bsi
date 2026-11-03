@@ -5,7 +5,7 @@ import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { Eyebrow } from '@/components/ui/Typography';
 
-const pillars = ['Strategy', 'Design', 'Engineering', 'AI', 'Growth'];
+const pillars = ['Strategy', 'Design', 'Code', 'AI', 'Growth'];
 
 /** Five disciplines fill in one after another, resolving into ONE TEAM. */
 export function WhyUs() {
@@ -54,7 +54,7 @@ export function WhyUs() {
       <div className="container">
         <Eyebrow index="010">Why BSi Innovation</Eyebrow>
         <h2 id="why-title" className="sr-only">
-          Strategy, design, engineering, AI and growth — one team
+          Strategy, design, code, AI and growth. All in one team.
         </h2>
         <div className="why__stack" aria-hidden="true">
           {pillars.map((p) => (

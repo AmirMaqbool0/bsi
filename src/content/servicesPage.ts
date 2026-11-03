@@ -31,15 +31,15 @@ export const inquiryHref = (services: ServiceVisualKey[], from: string) =>
 
 export const servicesHero = {
   eyebrow: 'Services — BSi Innovation',
-  title: ['We build the', 'digital', 'advantage.'],
-  copy: 'From digital products and intelligent automation to brand experiences and business growth, we bring the right capabilities together to move your business forward.',
+  title: ['Custom Web & App', 'Development', 'Services'],
+  copy: 'From custom websites and mobile apps to AI agents, SEO and branding, we bring the right services together to help your business win more customers.',
 };
 
 export const servicesIntro = {
   statement: ['More than individual services.', 'A connected digital system.'],
   copy: [
-    'A website, an app, an automation and a campaign each solve part of a problem. The real gains come when they are designed to work together — sharing data, design language and goals.',
-    'That is how we build: one team that understands the business first, then brings in exactly the capabilities the project needs.',
+    'A website, an app, an AI agent and an ad campaign each fix part of a problem. The real gains come when they are built to work together, sharing data, design and goals.',
+    "That's how we work: one team learns your business first, then brings in only the web, app, AI or marketing services you need.",
   ],
   pillars: ['Strategy', 'Design', 'Engineering', 'AI', 'Growth'],
 };
@@ -48,24 +48,24 @@ export const serviceDetails: ServiceDetail[] = [
   {
     id: 'web',
     number: '01',
-    title: 'Web Development',
-    short: 'Web',
-    positioning: 'Digital experiences engineered to perform.',
+    title: 'Custom Website Development',
+    short: 'Custom Website Development',
+    positioning: 'Fast websites and web apps that win customers.',
     problem:
-      'Slow, hard-to-update websites lose visitors, rank poorly and cannot keep up with how the business actually works.',
+      "Slow, hard-to-update websites lose visitors, rank poorly on Google and can't keep up with how your business really works.",
     solution:
-      'We design and build modern websites and web applications around your users and operations — fast, accessible, easy to manage and ready to grow.',
+      'We offer custom website development services built around your users and daily work: fast, accessible, easy to update and ready to grow.',
     capabilities: [
-      'Business & corporate websites',
+      'Business & company websites',
       'Landing pages',
       'Custom web applications',
       'Customer portals',
       'Admin dashboards',
       'API integrations',
-      'E-commerce interfaces',
-      'Performance optimisation',
-      'Responsive development',
-      'Technical SEO foundations',
+      'E-commerce websites',
+      'Speed optimization',
+      'Mobile-friendly design',
+      'Technical SEO setup',
     ],
     methods: ['Next.js', 'React', 'TypeScript', 'Node.js', 'Headless CMS'],
     cta: 'Build Your Website',
@@ -73,22 +73,22 @@ export const serviceDetails: ServiceDetail[] = [
   {
     id: 'mobile',
     number: '02',
-    title: 'Mobile App Development',
-    short: 'Apps',
+    title: 'Custom Mobile App Development',
+    short: 'Custom Mobile App Development',
     positioning:
-      'Powerful experiences, built for the devices people use every day.',
+      'Smooth iPhone and Android apps people enjoy using every single day.',
     problem:
-      'Customers and teams expect to book, buy and manage things from their phone — and a clumsy app is quickly uninstalled.',
+      'Customers want to book, buy and manage things from their phone, and a clumsy app is deleted within days.',
     solution:
-      'We plan, design and build mobile applications with clear product logic, connected to your existing systems and ready for the app stores.',
+      'We plan, design and build custom mobile apps with clear logic, connected to your systems and ready for the App Store and Google Play.',
     capabilities: [
       'iOS & Android apps',
       'Cross-platform apps',
       'Customer apps',
       'Internal business apps',
-      'Booking & commerce apps',
+      'Booking & ordering apps',
       'Mobile dashboards',
-      'Authentication',
+      'Secure login',
       'Push notifications',
       'API integration',
       'App maintenance',
@@ -104,13 +104,13 @@ export const serviceDetails: ServiceDetail[] = [
   {
     id: 'ai',
     number: '03',
-    title: 'AI Agents & Automation',
-    short: 'AI',
-    positioning: 'Intelligent systems that move business forward.',
+    title: 'AI Agents & Business Automation',
+    short: 'AI Agents & Business Automation',
+    positioning: 'Smart AI that does real work for your business.',
     problem:
-      'Teams lose hours to repetitive messages, bookings, data entry and hand-offs — while leads wait for a reply.',
+      'Teams lose hours to repeat messages, bookings, data entry and hand-offs, while new leads wait for a reply.',
     solution:
-      'We design AI agents and automated workflows that do useful work inside your real processes — connected to your CRM, calendar, inbox and messaging, with people in control.',
+      'We build AI agents and automated workflows that do useful work inside your real tools, like your CRM, calendar, inbox and WhatsApp, with your team in control.',
     capabilities: [
       'AI customer support agents',
       'AI receptionists',
@@ -120,13 +120,12 @@ export const serviceDetails: ServiceDetail[] = [
       'Workflow automation',
       'Document processing',
       'CRM integrations',
-      'Messaging integrations',
+      'WhatsApp & chat integrations',
       'Data extraction & routing',
     ],
     methods: [
       'OpenAI',
       'Python',
-      'Node.js',
       'Webhooks & APIs',
       'Human-in-the-loop review',
     ],
@@ -135,24 +134,24 @@ export const serviceDetails: ServiceDetail[] = [
   {
     id: 'marketing',
     number: '04',
-    title: 'Digital Marketing',
-    short: 'Marketing',
-    positioning: 'Turn attention into meaningful action.',
+    title: 'Digital Marketing Services',
+    short: 'Digital Marketing Services',
+    positioning: 'Turn attention into real customers.',
     problem:
-      'Ad spend and social posts that are not connected to a clear funnel produce noise instead of qualified opportunities.',
+      "Ads and social posts that aren't tied to a clear funnel bring noise and clicks, not customers who are ready to buy.",
     solution:
-      'We connect strategy, creative, landing pages and analytics so campaigns reach the right audience and every step can be measured and improved.',
+      'Our social media marketing services and paid ads connect strategy, creative, landing pages and tracking, so every step is measured and improved.',
     capabilities: [
       'Digital marketing strategy',
-      'Social media campaigns',
+      'Social media marketing',
       'Content planning',
-      'Paid advertising management',
-      'Campaign creative',
+      'Google & Meta ads management',
+      'Ad creative',
       'Landing page strategy',
-      'Conversion optimisation',
-      'Marketing funnels',
+      'Conversion optimization',
+      'Sales funnels',
       'Campaign analytics',
-      'Performance reporting',
+      'Monthly reporting',
     ],
     methods: [
       'Audience research',
@@ -165,24 +164,24 @@ export const serviceDetails: ServiceDetail[] = [
   {
     id: 'seo',
     number: '05',
-    title: 'Search Engine Optimization',
-    short: 'SEO',
-    positioning: 'Build visibility where your customers are searching.',
+    title: 'Small Business SEO Services',
+    short: 'Small Business SEO Services',
+    positioning: 'Get found on Google and AI search, where buyers look.',
     problem:
-      'If a site is slow, poorly structured or answers the wrong questions, search engines struggle to understand it — and customers never find it.',
+      'If a site is slow, messy or answers the wrong questions, Google struggles to understand it, and your customers simply never find it.',
     solution:
-      'We improve technical health, structure and content around real search intent — a long-term process measured and refined over time, never a guaranteed ranking.',
+      'We fix technical health, structure and content around what people really search. SEO is a long-term process we measure and improve, never a guaranteed ranking.',
     capabilities: [
       'Technical SEO',
       'On-page SEO',
       'Keyword research',
       'Search intent analysis',
-      'Content structure',
+      'Local & e-commerce SEO',
       'Internal linking',
-      'Metadata optimisation',
-      'Structured data',
-      'Performance & crawlability',
-      'Search performance reporting',
+      'Meta tags',
+      'Schema markup',
+      'Speed & crawlability',
+      'Monthly SEO reports',
     ],
     methods: ['Site audits', 'Core Web Vitals', 'Schema.org', 'Search Console'],
     cta: 'Improve Your Visibility',
@@ -190,13 +189,13 @@ export const serviceDetails: ServiceDetail[] = [
   {
     id: 'design',
     number: '06',
-    title: 'UI/UX & Product Design',
-    short: 'Design',
-    positioning: 'Make complex products feel effortless.',
+    title: 'UI/UX & Product Design Services',
+    short: 'UI/UX & Product Design Services',
+    positioning: 'Make complex products feel easy to use.',
     problem:
-      'Products designed feature-by-feature become confusing — users get lost, and every new screen makes it worse.',
+      'Products designed one feature at a time get confusing. Users get lost, and every new screen makes it worse.',
     solution:
-      'We turn requirements into clear flows, structured interfaces and reusable design systems — prototyped early and handed over ready for development.',
+      'We turn your ideas into clear user flows, simple screens and reusable design systems, tested early and handed over ready for the developers.',
     capabilities: [
       'UX research',
       'Information architecture',
@@ -204,7 +203,7 @@ export const serviceDetails: ServiceDetail[] = [
       'Wireframes',
       'Interface design',
       'Design systems',
-      'Prototypes',
+      'Clickable prototypes',
       'Dashboard design',
       'Responsive design',
       'Developer handoff',
@@ -220,23 +219,23 @@ export const serviceDetails: ServiceDetail[] = [
   {
     id: 'brand',
     number: '07',
-    title: 'Branding & Creative Design',
-    short: 'Brand',
-    positioning: 'Give your business a visual identity people remember.',
+    title: 'Branding & Brand Identity Design',
+    short: 'Branding & Brand Identity Design',
+    positioning: 'Give your business a look people remember and trust.',
     problem:
       'An inconsistent look across website, social and sales material makes a serious business feel smaller than it is.',
     solution:
-      'We build complete identity systems — not just a logo — and apply them consistently across digital and marketing touchpoints.',
+      'We build full brand identity systems, not just a logo, and use them the same way across every digital and marketing touchpoint.',
     capabilities: [
       'Brand identity',
-      'Logo development',
-      'Typography systems',
-      'Colour systems',
+      'Logo design',
+      'Typography',
+      'Color palettes',
       'Brand guidelines',
       'Social media design',
-      'Marketing collateral',
+      'Marketing materials',
       'Campaign visuals',
-      'Digital brand systems',
+      'Digital brand kits',
       'Presentation design',
     ],
     methods: [
@@ -250,27 +249,27 @@ export const serviceDetails: ServiceDetail[] = [
   {
     id: 'saas',
     number: '08',
-    title: 'SaaS & E-commerce',
-    short: 'SaaS',
+    title: 'SaaS & E-commerce Development',
+    short: 'SaaS & E-commerce Development',
     positioning:
-      'Digital products built to serve customers and scale operations.',
+      'Software platforms and online stores built to serve and scale.',
     problem:
-      'Off-the-shelf tools stop fitting as a business grows — and spreadsheets start running the operation.',
+      'Off-the-shelf tools stop fitting as you grow, and soon spreadsheets are running the whole business.',
     solution:
-      'We build subscription platforms and commerce experiences around your real requirements: accounts, billing, catalogues, orders and the dashboards that run them.',
+      'We build SaaS platforms and e-commerce websites around your real needs: user accounts, billing, product catalogs, orders and the dashboards that run them.',
     capabilities: [
       'SaaS applications',
       'Subscription platforms',
       'Customer dashboards',
       'Admin panels',
       'E-commerce websites',
-      'Product catalogues',
+      'Shopify & custom stores',
       'Carts & checkout',
       'Payment integrations',
       'Order management',
-      'User authentication',
+      'User login & roles',
     ],
-    methods: ['Next.js', 'Stripe', 'MongoDB', 'AWS', 'Role-based access'],
+    methods: ['Stripe', 'MongoDB', 'AWS', 'Role-based access'],
     cta: 'Build Your Platform',
   },
 ];
@@ -302,7 +301,7 @@ export const objectives: {
     supporting: ['Web Development for dashboards', 'API integrations'],
   },
   {
-    label: 'Introduce AI into operations',
+    label: 'Add AI to daily operations',
     primary: ['ai'],
     supporting: ['UI/UX & Product Design for the interface', 'Web Development'],
   },
@@ -401,75 +400,75 @@ export const deliverySteps = [
   {
     number: '01',
     title: 'Discover',
-    text: 'Understand the business, users, goals, constraints and existing systems.',
+    text: 'Learn your business, users, goals, limits and the systems you already use.',
   },
   {
     number: '02',
     title: 'Define',
-    text: 'Clarify scope, requirements, priorities and success criteria.',
+    text: 'Agree on scope, features, priorities and what success looks like.',
   },
   {
     number: '03',
     title: 'Design',
-    text: 'Develop the experience, interface, architecture or creative direction.',
+    text: 'Shape the user experience, screens, technical plan or creative direction.',
   },
   {
     number: '04',
     title: 'Build',
-    text: 'Implement the agreed solution in visible, reviewable increments.',
+    text: 'Build the agreed solution in small steps you can see and review.',
   },
   {
     number: '05',
     title: 'Validate',
-    text: 'Test functionality, usability, compatibility and integrations.',
+    text: 'Test features, ease of use, devices and every integration.',
   },
   {
     number: '06',
     title: 'Launch',
-    text: 'Prepare and release the solution with care.',
+    text: 'Go live carefully, with tracking and SEO ready.',
   },
   {
     number: '07',
     title: 'Improve',
-    text: 'Where support continues, use feedback and data to refine.',
+    text: 'Use real feedback and data to keep making it better.',
   },
 ];
 
 export const servicesFaq = [
   {
     q: 'What services does BSi Innovation offer?',
-    a: 'Web development, mobile apps, AI agents and automation, digital marketing, SEO, UI/UX and product design, branding and creative design, and SaaS & e-commerce development.',
+    a: 'We offer custom web and app development services, AI agents and automation, digital marketing, SEO, UI/UX design, branding, and SaaS and e-commerce development. You can hire us for one service or all of them.',
   },
   {
     q: 'Can I combine multiple services in one project?',
-    a: 'Yes — that is often where the best results come from. We recommend only the capabilities your goals actually require, and they can be delivered together or in phases.',
+    a: "Yes, and that's often where the best results come from. We only suggest the services your goals need, and we can deliver them together or in phases.",
   },
   {
-    q: 'Can you work with an existing website or application?',
-    a: 'Yes. We can review what you have, then improve, extend, redesign or integrate with it — or recommend a rebuild if that is genuinely the better option.',
+    q: 'Can you work with my existing website or app?',
+    a: "Yes. We review what you have, then improve, extend, redesign or connect to it. If a rebuild is truly the better option, we'll tell you honestly.",
   },
   {
-    q: 'Do you build custom solutions?',
-    a: 'Yes. We build around your requirements and existing systems, and use proven platforms where they serve you better than custom code.',
+    q: 'Do you build custom software?',
+    a: "Yes. We build custom websites, apps and software around your needs and current systems. Where a ready-made platform like Shopify serves you better, we'll use that instead.",
   },
   {
-    q: 'How does the project process work?',
-    a: 'Typically: discover, define, design, build, validate, launch and improve. The depth of each stage adapts to the size and type of the project.',
+    q: 'What services do software and IT companies usually offer?',
+    a: 'Most offer website and app development, UI/UX design and maintenance. Full-service agencies like BSi also add AI automation, SEO, digital marketing and branding, so one team covers everything from build to growth.',
   },
   {
-    q: 'Can you integrate AI and automation into existing workflows?',
-    a: 'In many cases, yes. We first map the workflow and the tools involved — such as your CRM, calendar, inbox or messaging — then design automation where it adds clear value, with human review where needed.',
+    q: 'Can you add AI and automation to the tools we already use?',
+    a: 'In most cases, yes. We first map your workflow and tools, like your CRM, calendar, inbox or WhatsApp, then automate the steps where it clearly saves time, with a person checking where needed.',
   },
   {
     q: 'How is project scope determined?',
-    a: 'Through an initial conversation and discovery: goals, users, required features, integrations and constraints. Scope is agreed in writing before the build begins.',
+    a: 'We start with a call and a short discovery: your goals, users, features, integrations and limits. The scope is agreed in writing before any build work begins.',
   },
   {
     q: 'How can I get a project estimate?',
-    a: 'Share a few details through the project inquiry form. We will follow up to understand your needs before preparing an estimate.',
+    a: "Fill in the short project form. We'll follow up to understand your needs, then send a clear estimate with steps and timelines.",
   },
   {
     q: 'Do you provide ongoing support?',
-    a: 'Ongoing support and improvement can be arranged as part of an engagement. The details are agreed per project.',
+    a: 'Yes. After launch we can keep fixing, improving and growing your product on a monthly plan. The details are agreed for each project.',
   },
 ];

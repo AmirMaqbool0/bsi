@@ -89,8 +89,8 @@ export function AboutCTA() {
           </span>
         </h2>
         <p className="ab-cta__sub">
-          Tell us what you&rsquo;re building, what you&rsquo;re trying to solve,
-          or where you want to go next.
+          Tell us what you&rsquo;re building, the problem you want to solve, or
+          where you want to go next.
         </p>
         <div className="ab-cta__actions">
           <MagneticButton href={startProjectHref({ from: 'about-cta' })}>

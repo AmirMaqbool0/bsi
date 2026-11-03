@@ -51,9 +51,9 @@ export function EcosystemFlow() {
             </RevealText>
           </div>
           <p className="sv2-flow__lede">
-            Strategy, design, engineering, AI and growth work best when they
-            share one plan. Not every project needs every stage — we combine
-            only what moves your objective forward.
+            Strategy, design, development, AI and marketing work best with one
+            shared plan. Not every project needs every service, so we combine
+            only what moves your goal forward.
           </p>
         </div>
 

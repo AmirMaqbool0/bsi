@@ -217,7 +217,12 @@ export function Hero() {
   });
 
   return (
-    <section ref={ref} className="hero" id="top" aria-labelledby="hero-title">
+    <section
+      ref={ref}
+      className="hero"
+      id="top"
+      aria-labelledby="hero-page-title"
+    >
       <div className="hero__bg" aria-hidden="true" data-intro>
         <div className="hero__glow" />
         <div className="hero__grid" />
@@ -245,18 +250,21 @@ export function Hero() {
       <div className="hero__content container">
         <p className="hero__eyebrow eyebrow" data-intro>
           <span className="eyebrow__dot" aria-hidden="true" />
-          <span>BSi Innovation — Turning ideas into innovation</span>
+          <span>Web, App &amp; AI Development Company</span>
         </p>
-        <h1 id="hero-title" className="hero__title" data-intro-text>
+        <h1 id="hero-page-title" className="sr-only">
+          Web, App &amp; AI Development Company
+        </h1>
+        <p className="hero__title" data-intro-text>
           We turn <br />
           ideas into <br />
           digital <br />
           <span className="text-silver">systems.</span>
-        </h1>
+        </p>
         <div className="hero__bottom">
           <p className="hero__copy" data-intro>
-            Websites, apps, AI agents, brands and growth engines — designed and
-            engineered as one system that moves your business forward.
+            We&apos;re a software and digital agency. We build websites, mobile
+            apps and AI agents, then grow them with SEO and smart marketing.
           </p>
           <div className="hero__ctas" data-intro-children>
             <MagneticButton href={startProjectHref({ from: 'home-hero' })}>

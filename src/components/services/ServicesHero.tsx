@@ -122,7 +122,7 @@ export function ServicesHero() {
               Discuss Your Project
             </MagneticButton>
             <MagneticButton href="#capabilities" variant="ghost">
-              Explore Capabilities
+              Explore Services
             </MagneticButton>
           </div>
         </div>

@@ -8,13 +8,16 @@ export const siteConfig = {
   shortName: 'BSi',
   tagline: 'Turning Ideas Into Innovation',
   url: 'https://bsinnovation.com',
-  title: 'BSi Innovation | Digital Solutions, AI, Web & Growth',
+  title: 'Web & App Development Company + AI Agents | BSi Innovation',
   description:
-    'BSi Innovation designs and engineers websites, web apps, mobile products, AI agents, automation, brands and growth systems for ambitious businesses — one partner from idea to digital advantage.',
+    'BSi Innovation is a web and app development company and digital agency. We build websites, mobile apps, custom software and AI agents, then help them grow with SEO and digital marketing.',
   keywords: [
+    'web and app development company',
+    'software development company',
     'website development',
     'web application development',
     'mobile app development',
+    'custom software development',
     'AI agents',
     'AI automation',
     'digital marketing',
@@ -23,12 +26,13 @@ export const siteConfig = {
     'brand identity',
     'SaaS development',
     'e-commerce development',
+    'AI search optimization',
   ],
   contact: {
     email: 'info@bsinnovation.com',
-    phone: '068 5877166' as string, // landline — calls
+    phone: '+92-68-5877166' as string, // landline — calls
     whatsapp: '+971 56 842 8368' as string, // WhatsApp
-    location: '' as string, // TODO: e.g. 'City, Country'
+    location: 'Rahim Yar Khan, Pakistan' as string,
   },
   socials: [
     // TODO: add real profile URLs — entries with an empty url are hidden.

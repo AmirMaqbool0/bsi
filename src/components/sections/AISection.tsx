@@ -33,9 +33,9 @@ export function AISection() {
           </RevealText>
           <div className="ai__lede">
             <p data-reveal>
-              We design AI agents that answer, qualify, book and act — wired
-              into your CRM, inbox, calendar and messaging, with humans in
-              control of every decision that matters.
+              We build AI agents that answer, qualify, book and follow up. They
+              work inside your CRM, inbox, calendar and WhatsApp, and your team
+              stays in control.
             </p>
             <div data-reveal data-reveal-delay="0.1">
               <MagneticButton

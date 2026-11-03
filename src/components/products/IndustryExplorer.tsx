@@ -51,9 +51,8 @@ export function IndustryExplorer() {
             <span className="text-silver">Your AI agent.</span>
           </RevealText>
           <p className="pd-ind__lede" data-reveal>
-            Select an industry to see where AI agents can help. These are
-            examples of what we can build — not a catalogue of finished
-            products.
+            Pick an industry to see where AI agents can help. These are ideas of
+            what we can build, not a list of finished products.
           </p>
         </div>
 

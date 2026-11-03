@@ -4,8 +4,7 @@ import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 
 const words = ['Ideas', 'Products', 'Systems', 'Growth'];
-const statement =
-  "We don't just build digital products. We build business momentum.";
+const statement = "We don't just build software. We build business growth.";
 
 /**
  * Pinned motion graphic: a single word slot morphs IDEAS → PRODUCTS → SYSTEMS → GROWTH,
@@ -112,7 +111,7 @@ export function BrandStatement() {
       <div className="statement__inner container">
         <p className="eyebrow">
           <span className="eyebrow__index">002</span>
-          <span>The shift</span>
+          <span>The Shift</span>
         </p>
         <div className="statement__morph">
           <span className="statement__from">From</span>

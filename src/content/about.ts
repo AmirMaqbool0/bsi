@@ -9,18 +9,19 @@ import type { ServiceVisualKey } from './services';
 
 export const aboutHero = {
   eyebrow: 'About BSi Innovation',
-  title: ['Behind every', 'digital product', 'is an', 'idea.'],
-  copy: 'BSi Innovation is a technology and digital solutions company. We turn ambitious ideas into websites, apps, AI systems, brands and growth engines that create real business outcomes.',
-  transition: 'Technology is only powerful when it solves something real.',
+  heading: 'About BSi Innovation',
+  displayLine: ['Behind every', 'digital product', 'is an', 'idea.'],
+  copy: 'BSi Innovation is a software company and digital agency. We turn bold ideas into websites, mobile apps, AI agents, brands and growth plans that bring real business results.',
+  transition: 'Technology only matters when it solves a real problem.',
 };
 
 export const whoWeAre = {
   statement:
-    'A technology and digital solutions company built for businesses that refuse to stand still.',
+    'A software and digital agency for businesses that refuse to stand still.',
   paragraphs: [
-    'We bring strategy, design, engineering, AI and growth together in one team — so the website, the app, the automation and the marketing are built as one system instead of five disconnected projects.',
-    'Our work starts with the business problem, not the technology. Every product we design and every line of code we ship is measured against one question: does it move the business forward?',
-    'From first idea to launch and beyond, we stay close to the outcome — refining, measuring and improving long after go-live.',
+    'Our team brings strategy, design, engineering, AI and marketing together, so your website, app, automation and marketing are built as one system, not five separate projects.',
+    'We start with the business problem, not the technology. Every design and every line of code is checked against one simple question: does it help your business grow?',
+    'From the first idea to launch and beyond, we stay with you. Our team works from Rahim Yar Khan, Pakistan, with clients in the US, the UAE and worldwide.',
   ],
   disciplines: ['Technology', 'Design', 'AI', 'Growth'],
 };
@@ -31,23 +32,23 @@ export const coreIdea = {
   steps: [
     {
       word: 'Idea',
-      line: 'Every system starts as a question worth answering.',
+      line: 'Every great system starts with a question worth answering.',
     },
     {
       word: 'Design',
-      line: 'We shape it into an experience people understand instantly.',
+      line: 'We shape it into an experience people understand right away.',
     },
     {
       word: 'Technology',
-      line: 'We engineer it into something fast, secure and scalable.',
+      line: 'We build it to be fast, secure and ready to grow.',
     },
     {
       word: 'Intelligence',
-      line: 'We add AI where it removes friction and multiplies output.',
+      line: 'We add AI where it saves time and gets more done.',
     },
     {
       word: 'Growth',
-      line: 'We put it in front of the right people — and keep improving it.',
+      line: 'We put it in front of the right people, then keep improving it.',
     },
   ],
 };
@@ -57,22 +58,22 @@ export const storyChapters = [
   {
     label: 'The beginning',
     title: 'It started with a gap.',
-    text: 'Businesses had ambitious ideas but were forced to hire one agency for design, another for development and a third for marketing. Nothing connected. BSi Innovation was created to close that gap.',
+    text: 'Businesses had big ideas but had to hire one agency for design, another for development and a third for marketing. Nothing worked together. BSi Innovation was started to close that gap.',
   },
   {
     label: 'The evolution',
-    title: 'From building sites to building systems.',
-    text: 'What began with web development grew into apps, platforms, branding and growth — because our clients needed every layer of their digital presence to work together.',
+    title: 'From building websites to building systems.',
+    text: 'We started with web development, then grew into apps, platforms, branding and marketing, because our clients needed every part of their business online to work together.',
   },
   {
     label: 'Today',
     title: 'Technology + design + AI + growth.',
-    text: 'Today we design, engineer and grow complete digital systems: products, automation and intelligent workflows built around how each business actually operates.',
+    text: 'Today we design, build and grow complete digital systems: websites, apps, software and AI workflows built around how each business really works.',
   },
   {
     label: 'The next chapter',
-    title: 'Building around intelligence.',
-    text: 'We are investing in AI agents, automation and product thinking — helping businesses become faster, smarter and ready for what comes next.',
+    title: 'Building around AI.',
+    text: "We're investing in AI agents, automation and smart products, helping businesses work faster, decide better and get ready for what's next.",
   },
 ];
 
@@ -125,32 +126,32 @@ export type PrincipleGlyph =
 export const principles = [
   {
     title: 'Start with the problem',
-    text: 'Before any design or code, we find the real bottleneck — the thing that, once solved, changes the business.',
+    text: 'Before any design or code, we find the real roadblock: the one thing that, once fixed, changes the business.',
     glyph: 'problem' as PrincipleGlyph,
   },
   {
     title: 'Design with purpose',
-    text: 'Every screen, interaction and word earns its place. Beautiful is the minimum; useful is the point.',
+    text: 'Every screen, button and word has a job. Looking good is the minimum. Being useful is the point.',
     glyph: 'purpose' as PrincipleGlyph,
   },
   {
     title: 'Build for scale',
-    text: 'We choose architecture for where the business is going, so success never means a rebuild.',
+    text: 'We build for where your business is going, so growth never means starting over.',
     glyph: 'scale' as PrincipleGlyph,
   },
   {
     title: 'Use AI intelligently',
-    text: 'AI goes where it removes repetitive work or improves decisions — never just because it is trending.',
+    text: "We add AI where it removes repeat work or helps make better decisions, never just because it's trendy.",
     glyph: 'ai' as PrincipleGlyph,
   },
   {
     title: 'Simplify the complex',
-    text: 'Complicated systems behind the scenes, effortless experiences in front of them.',
+    text: 'Complex systems behind the scenes, simple experiences up front.',
     glyph: 'simplify' as PrincipleGlyph,
   },
   {
     title: 'Create for real people',
-    text: 'Customers, teams and operators — we design for the humans who will use the system every day.',
+    text: 'Customers, teams and staff: we design for the real people who will use the system every day.',
     glyph: 'people' as PrincipleGlyph,
   },
 ];
@@ -162,67 +163,67 @@ export const buildCategories: {
 }[] = [
   {
     title: 'Digital products',
-    text: 'Product strategy, UX and interfaces for ideas that need a serious home.',
+    text: 'Product strategy, UX and UI design for ideas that need a serious home.',
     scene: 'design',
   },
   {
-    title: 'Web platforms',
-    text: 'High-performance websites and web applications built to convert and scale.',
+    title: 'Websites & web apps',
+    text: 'Fast custom websites and web apps built to win customers and grow with you.',
     scene: 'web',
   },
   {
-    title: 'Mobile applications',
-    text: 'Native-quality iOS and Android apps with clear product logic.',
+    title: 'Mobile apps',
+    text: 'iPhone and Android apps that are smooth, simple and reliable.',
     scene: 'mobile',
   },
   {
     title: 'AI agents',
-    text: 'Agents that answer, qualify, book and act inside your business systems.',
+    text: 'AI agents that answer, qualify, book and act inside your business tools.',
     scene: 'ai',
   },
   {
     title: 'Automation systems',
-    text: 'Workflows that remove manual handoffs and keep operations moving.',
+    text: 'Workflows that remove manual hand-offs and keep your work moving.',
     scene: 'saas',
   },
   {
     title: 'SaaS products',
-    text: 'Subscription platforms with billing, roles, dashboards and analytics.',
+    text: 'Subscription software with billing, user roles, dashboards and reports.',
     scene: 'saas',
   },
   {
-    title: 'E-commerce experiences',
-    text: 'Storefronts and checkout journeys engineered around conversion.',
+    title: 'E-commerce stores',
+    text: 'Online stores and checkouts designed to turn visitors into buyers.',
     scene: 'marketing',
   },
   {
     title: 'Brand systems',
-    text: 'Identity, typography, colour and assets that make a business recognisable.',
+    text: 'Logos, fonts, colors and brand assets that make your business easy to recognize.',
     scene: 'brand',
   },
   {
     title: 'Growth systems',
-    text: 'SEO, campaigns and analytics connected into one measurable engine.',
+    text: 'SEO, ads and analytics working together as one measurable system.',
     scene: 'seo',
   },
 ];
 
 export const aiPurpose = {
   intro:
-    'AI should never be implemented simply because it is trending. We start with the workflow, find the friction, and add intelligence only where it creates measurable value.',
+    'AI should never be added just because it is popular. We study your workflow, find where time is lost and add AI only where it brings clear, measurable value.',
   shouldDo: [
-    'Remove repetitive work',
-    'Improve customer experience',
-    'Speed up operations',
-    'Qualify leads',
-    'Automate workflows',
-    'Assist teams',
-    'Create measurable business value',
+    'Cut out repeat tasks',
+    'Give customers faster answers',
+    'Speed up daily work',
+    'Find your best leads',
+    'Automate busy work',
+    'Help your team',
+    'Bring results you can measure',
   ],
   flow: [
-    { label: 'Business problem', meta: 'Where time and revenue leak' },
-    { label: 'AI agent', meta: 'Understands, reasons, responds' },
-    { label: 'Automation', meta: 'Acts across tools without handoffs' },
+    { label: 'Business problem', meta: 'Where time and money leak' },
+    { label: 'AI agent', meta: 'Understands, thinks, replies' },
+    { label: 'Automation', meta: 'Works across your tools, no hand-offs' },
     { label: 'Business system', meta: 'CRM, calendar, inbox, analytics' },
     { label: 'Result', meta: 'Faster, smarter, measurable' },
   ],
@@ -240,25 +241,25 @@ export const aboutProcess: {
   {
     number: '01',
     title: 'Discover',
-    text: 'Understand the business, audience, problem and opportunity.',
+    text: 'Learn about your business, customers, problems and opportunities.',
     glyph: 'signals',
   },
   {
     number: '02',
     title: 'Strategize',
-    text: 'Define the direction, scope and technical approach.',
+    text: 'Set the direction, scope and technical plan.',
     glyph: 'architecture',
   },
   {
     number: '03',
     title: 'Design',
-    text: 'Build the visual and product experience — validated early.',
+    text: 'Design the look and product experience, tested early.',
     glyph: 'ui',
   },
   {
     number: '04',
     title: 'Engineer',
-    text: 'Develop the actual system in visible, tested increments.',
+    text: 'Build the real system in small, tested steps you can see.',
     glyph: 'code',
   },
   {
@@ -270,13 +271,13 @@ export const aboutProcess: {
   {
     number: '06',
     title: 'Launch',
-    text: 'Deploy, test and optimise with a controlled release.',
+    text: 'Go live carefully, then test and fine-tune.',
     glyph: 'deploy',
   },
   {
     number: '07',
     title: 'Grow',
-    text: 'Improve continuously based on real-world data.',
+    text: 'Keep improving it using real-world data.',
     glyph: 'growth',
   },
 ];
@@ -315,29 +316,29 @@ export const clientLogos: { name: string; src: string }[] = [];
 
 export const differentiators = [
   {
-    a: 'One team.',
-    b: 'Multiple disciplines.',
-    text: 'Strategy, design, engineering, AI and growth under one roof — one point of accountability.',
+    a: 'One team',
+    b: 'many skills',
+    text: 'Strategy, design, engineering, AI and marketing under one roof, with one team responsible for results.',
   },
   {
     a: 'Design',
     b: 'Engineering',
-    text: 'Designers who understand code and engineers who care about the experience.',
+    text: 'Designers who understand code, and developers who care about the experience.',
   },
   {
     a: 'AI',
     b: 'Automation',
-    text: 'Intelligence that does not stop at answers — it acts across your tools.',
+    text: "AI that doesn't just answer questions. It takes action across your tools.",
   },
   {
     a: 'Business',
     b: 'Technology',
-    text: 'Every technical decision is made against a commercial outcome.',
+    text: 'Every technical choice is made to help your business grow.',
   },
   {
     a: 'Strategy',
     b: 'Execution',
-    text: 'We do not hand over a deck. We build, launch and improve the thing.',
+    text: "We don't just hand you a plan. We build it, launch it and improve it.",
   },
 ];
 
@@ -349,8 +350,8 @@ export const campaign = [
 
 export const vision = {
   statement:
-    'The next generation of businesses will not simply use technology. They will be built around it.',
-  text: 'We are building toward that future — helping ambitious companies design intelligent products, automate how they operate and grow with systems that compound.',
+    "The next generation of businesses won't just use technology. They'll be built around it.",
+  text: "We're building toward that future, helping growing companies design smart products, automate their work and grow with systems that get stronger over time.",
   focus: [
     'AI agents',
     'Automation',
@@ -361,3 +362,22 @@ export const vision = {
     'Global digital solutions',
   ],
 };
+
+export const aboutFaq = [
+  {
+    q: 'What does BSi Innovation do?',
+    a: 'BSi Innovation is a software company and digital agency. We build websites, mobile apps, custom software and AI agents, then help them grow with SEO and digital marketing.',
+  },
+  {
+    q: 'Where is BSi Innovation based?',
+    a: 'Our team is based in Rahim Yar Khan, Pakistan. We work with clients in the United States, the UAE and around the world.',
+  },
+  {
+    q: 'Do you work with businesses in the United States?',
+    a: 'Yes. We work with US businesses, share updates every week and meet on video calls at times that suit your time zone.',
+  },
+  {
+    q: 'What makes BSi Innovation different?',
+    a: 'One team covers strategy, design, development, AI and marketing, so everything is built to work together. You get one partner and one point of contact.',
+  },
+];

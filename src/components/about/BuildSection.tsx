@@ -53,7 +53,7 @@ export function BuildSection() {
               <span className="text-silver">Working systems.</span>
             </>
           }
-          intro="The categories of things we design, engineer and grow — each one built to connect with the rest."
+          intro="Here's what we design, build and grow, and each one is made to connect with the rest."
         />
         <div className="ab-build__body">
           <ol ref={listRef} className="ab-build__list">

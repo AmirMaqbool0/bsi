@@ -86,13 +86,13 @@ export function Work() {
         <div>
           <Eyebrow index="005">Selected work</Eyebrow>
           <RevealText id="work-title" className="h-display">
-            Systems built for{' '}
-            <span className="text-silver">businesses in motion.</span>
+            Real systems for{' '}
+            <span className="text-silver">growing businesses.</span>
           </RevealText>
         </div>
         <p className="work__note">
-          The studies below show the systems we build. Named client case studies
-          are published as clients approve them.
+          Examples of the websites, apps and AI systems we build. Named client
+          case studies go live once clients approve them.
         </p>
       </div>
 
@@ -126,11 +126,22 @@ export function Work() {
                       ))}
                     </ul>
                     <p className="work-panel__summary">{p.summary}</p>
-                    <p className="work-panel__result">
-                      {p.results.length
-                        ? `${p.results[0].value} ${p.results[0].label}`
-                        : 'Results shared with client approval'}
-                    </p>
+                    {p.url ? (
+                      <a
+                        href={p.url}
+                        target="_blank"
+                        rel="nofollow noopener"
+                        className="work-panel__result"
+                      >
+                        Visit live site →
+                      </a>
+                    ) : (
+                      <p className="work-panel__result">
+                        {p.results.length
+                          ? `${p.results[0].value} ${p.results[0].label}`
+                          : 'Results shared with client approval'}
+                      </p>
+                    )}
                   </div>
                 </div>
               </li>
@@ -142,8 +153,8 @@ export function Work() {
                 </p>
                 <h3>Could be yours.</h3>
                 <p>
-                  Tell us what you&rsquo;re building — we&rsquo;ll show you
-                  relevant work in a private call.
+                  Tell us what you&rsquo;re building and we&rsquo;ll show you
+                  similar work on a private call.
                 </p>
                 <div className="work-panel__cta-actions">
                   <MagneticButton

@@ -53,9 +53,9 @@ export function ProductsCTA() {
           </span>
         </h2>
         <p className="pd-cta__sub">
-          Whether you need an AI receptionist, a WhatsApp ordering assistant, a
-          customer support agent, or a completely custom AI solution,
-          let&rsquo;s explore what makes sense for your business.
+          Whether you need an AI receptionist, a WhatsApp ordering agent, an AI
+          customer support agent or a fully custom AI agent, let&rsquo;s find
+          what works best for your business.
         </p>
         <div className="pd-cta__actions">
           <MagneticButton href={customAiHref('products-cta')}>

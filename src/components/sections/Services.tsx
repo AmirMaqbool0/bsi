@@ -97,11 +97,11 @@ export function Services() {
           id="services-title"
           title={
             <>
-              Eight disciplines.{' '}
-              <span className="text-silver">One connected system.</span>
+              Eight services.{' '}
+              <span className="text-silver">One team builds it all.</span>
             </>
           }
-          intro="Strategy, design, engineering, intelligence and growth — delivered by one team, so every layer of your digital presence works together."
+          intro="As a web and app development company, we plan, build and grow it all: custom software, apps, AI agents, SEO and branding."
         />
       </div>
 

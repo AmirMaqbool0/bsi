@@ -15,7 +15,7 @@ interface EcosystemMapProps {
 /** SVG ecosystem: capabilities wired into the business core. Animated by the parent section. */
 export function EcosystemMap({
   nodes: items = ecosystemNodes,
-  description = 'Website, app, AI, automation, analytics, marketing, SEO and brand all connected to your business',
+  description = 'Website, app, AI, automation, analytics, marketing, SEO and brand all connected around your growth',
   idPrefix = 'eco',
 }: EcosystemMapProps = {}) {
   const nodes = items.map((n, i) => {
@@ -83,22 +83,14 @@ export function EcosystemMap({
       <g className="eco-map__core">
         <circle cx={C} cy={C} r={62} className="eco-map__core-ring" />
         <circle cx={C} cy={C} r={50} className="eco-map__core-fill" />
-        <text
-          x={C}
-          y={C - 4}
-          textAnchor="middle"
-          className="eco-map__core-label"
-        >
-          BUSINESS
-        </text>
-        <text
-          x={C}
-          y={C + 16}
-          textAnchor="middle"
-          className="eco-map__core-sub"
-        >
-          your growth
-        </text>
+        <image
+          href="/brand/bsi-mark.png"
+          x={C - 28}
+          y={C - 28}
+          width="56"
+          height="56"
+          preserveAspectRatio="xMidYMid meet"
+        />
       </g>
 
       {nodes.map((n, i) => {

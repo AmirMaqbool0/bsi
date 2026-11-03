@@ -15,7 +15,15 @@ type Data = {
   company: string;
 };
 
-const BUILD = ['Website', 'App', 'AI', 'Marketing', 'Brand', 'Other'];
+const BUILD = [
+  'Website',
+  'App',
+  'AI Agent',
+  'Marketing',
+  'SEO',
+  'Brand',
+  'Other',
+];
 const GOALS = [
   'Launch something new',
   'Grow revenue',
@@ -201,8 +209,8 @@ export function Contact() {
             <span className="text-silver">you&rsquo;re building.</span>
           </h2>
           <p className="contact__lede">
-            Five quick steps. A tailored response from a senior team member —
-            not a sales script.
+            Five quick steps. A real reply from a senior team member, not a
+            sales script.
           </p>
           <ol className="contact__steps" aria-label="Progress">
             {STEPS.map((s, i) => (

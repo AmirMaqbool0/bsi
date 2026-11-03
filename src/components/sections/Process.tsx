@@ -63,8 +63,8 @@ export function Process() {
             <span className="text-silver">compounding growth.</span>
           </RevealText>
           <p className="process__lede">
-            A clear, visible process — so you always know what is happening,
-            what is next and why.
+            A clear process, so you always know what is happening, what comes
+            next and why.
           </p>
         </div>
         <div className="process__track">

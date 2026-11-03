@@ -63,6 +63,10 @@ export function Footer() {
               <br />
               <span className="text-silver">something real.</span>
             </h2>
+            <p className="footer__muted">
+              BSi Innovation is a web and app development company and digital
+              agency in Rahim Yar Khan, Pakistan, serving clients worldwide.
+            </p>
             <MagneticButton href={startProjectHref({ from: 'footer' })}>
               Start a Project
             </MagneticButton>
@@ -175,7 +179,7 @@ export function Footer() {
         </div>
 
         <div className="footer__bottom">
-          <p>Digital solutions · AI · Web · Growth</p>
+          <p>Software · Web · Apps · AI · Growth</p>
           <p>
             © {year} {siteConfig.name}. All rights reserved.
           </p>

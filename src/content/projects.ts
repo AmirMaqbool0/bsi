@@ -20,6 +20,7 @@ export interface Project {
   slug: string;
   title: string;
   client?: string;
+  url?: string;
   industry: string;
   services: string[];
   year?: string;
@@ -37,12 +38,68 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    slug: 'merqury-shipping',
+    title: 'Merqury Shipping LLC',
+    client: 'Merqury Shipping LLC',
+    url: 'https://merquryshipping.com/',
+    industry: 'Logistics · Dubai, UAE',
+    services: ['Web Development', 'UI/UX', 'Web Platform', 'SEO'],
+    summary:
+      'A fast freight site for a Dubai logistics firm, with shipment tracking, quick quotes and a GCC route map.',
+    challenge:
+      'Present freight services clearly while giving prospective customers quick ways to request quotes and track shipments.',
+    approach: [
+      'Structure services and GCC routes around the questions customers ask first.',
+      'Design quick-quote and shipment-tracking journeys for desktop and mobile.',
+      'Build the site with a fast, search-friendly web foundation.',
+    ],
+    deliverables: [
+      'Freight services website',
+      'Shipment tracking journey',
+      'Quick quote experience',
+      'GCC route map',
+    ],
+    stack: ['Next.js', 'TypeScript', 'SEO'],
+    results: [],
+    visual: 'commerce',
+    accent: '#00D1FF',
+    placeholder: false,
+  },
+  {
+    slug: '4-aces-consultancy',
+    title: '4 Aces Consultancy',
+    client: '4 Aces Consultancy FZC',
+    url: 'https://4acesconsultancy.com/',
+    industry: 'Regulatory Compliance · Sharjah, UAE',
+    services: ['Web Development', 'UI/UX', 'Lead Generation', 'SEO'],
+    summary:
+      'A lead-focused site for a UAE compliance consultancy, with clear service pages, enquiry forms and WhatsApp.',
+    challenge:
+      'Make a specialist compliance offering easier to understand and easier for prospective clients to enquire about.',
+    approach: [
+      'Clarify the service structure and lead users to the right next step.',
+      'Design service pages that establish trust and explain complex requirements simply.',
+      'Connect enquiries and WhatsApp to make initial contact straightforward.',
+    ],
+    deliverables: [
+      'Lead-generation website',
+      'Service page system',
+      'Enquiry forms',
+      'WhatsApp contact flow',
+    ],
+    stack: ['Next.js', 'TypeScript', 'SEO'],
+    results: [],
+    visual: 'saas',
+    accent: '#4FFFD0',
+    placeholder: false,
+  },
+  {
     slug: 'ai-receptionist-platform',
     title: 'AI Receptionist Platform',
     industry: 'Professional Services',
     services: ['AI Agents', 'Automation', 'Web Platform'],
     summary:
-      'An always-on AI front desk that answers, qualifies and books — then hands off to people with full context.',
+      'An AI front desk that answers, qualifies and books 24/7, then hands each chat to your team with full notes.',
     challenge:
       'Service businesses lose leads outside office hours and spend staff time on repetitive enquiries that follow predictable patterns.',
     approach: [
@@ -69,7 +126,7 @@ export const projects: Project[] = [
     industry: 'E-commerce',
     services: ['E-commerce', 'SEO', 'Digital Marketing'],
     summary:
-      'A headless storefront, search foundation and campaign engine designed as one revenue system.',
+      'A fast online store, SEO base and ad engine built together as one system that grows sales.',
     challenge:
       'Growing retailers outgrow template storefronts: pages slow down, search visibility stalls and marketing data lives in silos.',
     approach: [
@@ -96,7 +153,7 @@ export const projects: Project[] = [
     industry: 'Healthcare',
     services: ['Web App', 'UI/UX', 'AI Automation'],
     summary:
-      'A calm, accessible portal for appointments, records and follow-ups — with automated reminders behind it.',
+      'A simple, accessible portal for booking, records and follow-ups, with automatic reminders that cut no-shows.',
     challenge:
       'Clinics juggle phone bookings, paper forms and missed appointments, while patients expect the convenience of modern apps.',
     approach: [
@@ -123,7 +180,7 @@ export const projects: Project[] = [
     industry: 'SaaS',
     services: ['SaaS', 'Product Design', 'Web App'],
     summary:
-      'From validated MVP to a subscription platform with billing, roles and real-time operational insight.',
+      'From tested MVP to a full subscription platform with billing, user roles and live business data.',
     challenge:
       'Founders need to prove an idea quickly without building on foundations they will have to throw away at scale.',
     approach: [
@@ -150,7 +207,7 @@ export const projects: Project[] = [
     industry: 'Restaurants',
     services: ['Mobile App', 'Brand', 'Automation'],
     summary:
-      'Direct ordering, loyalty and kitchen flow in one branded experience — no marketplace commission.',
+      'Direct ordering, loyalty rewards and kitchen flow in one branded app. No marketplace fees.',
     challenge:
       'Restaurants depend on third-party platforms that take margin and own the customer relationship.',
     approach: [

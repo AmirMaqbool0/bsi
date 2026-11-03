@@ -55,9 +55,9 @@ export function DeliveryProcess() {
           <span className="text-silver">to launch.</span>
         </RevealText>
         <p className="sv2-process__lede">
-          A clear, collaborative process. A focused landing page moves through
-          it in a few steps; a platform spends longer in discovery and build —
-          the stages stay the same, the depth adapts to the scope.
+          A clear process you can follow. A simple landing page moves through it
+          in a few steps; a full platform spends longer on discovery and build.
+          The steps stay the same, only the depth changes.
         </p>
         <ol className="sv2-steps">
           {deliverySteps.map((s) => (

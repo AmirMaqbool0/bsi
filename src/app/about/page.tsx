@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
+import { aboutFaq } from '@/content/about';
 import { JsonLd } from '@/components/common/JsonLd';
 import { AboutHero } from '@/components/about/AboutHero';
 import { AboutIntro } from '@/components/about/AboutIntro';
@@ -18,11 +19,13 @@ import { ProofSection } from '@/components/about/ProofSection';
 import { WhyBSi } from '@/components/about/WhyBSi';
 import { Campaign } from '@/components/about/Campaign';
 import { VisionSection } from '@/components/about/VisionSection';
+import { ServicesFAQ } from '@/components/services/ServicesFAQ';
 import { AboutCTA } from '@/components/about/AboutCTA';
 
-const title = 'About BSi Innovation | Technology, AI & Digital Solutions';
+const title = 'About BSi Innovation | Software Company & Digital Agency';
 const description =
-  'Meet BSi Innovation — a technology and digital solutions company that turns ambitious ideas into websites, apps, AI agents, automation, brands and growth systems built as one connected system.';
+  'BSi Innovation is a software company and digital agency based in Pakistan, building websites, apps and AI agents for businesses in the US and worldwide.';
+const url = `${siteConfig.url}/about`;
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -30,7 +33,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/about' },
   openGraph: {
     type: 'website',
-    url: `${siteConfig.url}/about`,
+    url,
     siteName: siteConfig.name,
     title,
     description,
@@ -54,25 +57,60 @@ export const metadata: Metadata = {
 const aboutSchema = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
-  '@id': `${siteConfig.url}/about#page`,
-  url: `${siteConfig.url}/about`,
+  '@id': `${url}#webpage`,
+  url,
   name: title,
   description,
+  inLanguage: 'en-US',
   isPartOf: { '@id': `${siteConfig.url}/#website` },
   about: { '@id': `${siteConfig.url}/#organization` },
+  publisher: { '@id': `${siteConfig.url}/#organization` },
   mainEntity: { '@id': `${siteConfig.url}/#organization` },
+  hasPart: { '@id': `${url}#faq` },
+  mentions: [
+    {
+      '@type': 'Organization',
+      name: 'Merqury Shipping',
+      url: 'https://merquryshipping.com/',
+    },
+    {
+      '@type': 'Organization',
+      name: '4 Aces Consultancy',
+      url: 'https://4acesconsultancy.com/',
+    },
+  ],
+  primaryImageOfPage: {
+    '@type': 'ImageObject',
+    url: `${siteConfig.url}/og.jpg`,
+    width: 1200,
+    height: 630,
+  },
+  dateModified: '2026-11-02',
   breadcrumb: {
     '@type': 'BreadcrumbList',
+    '@id': `${url}#breadcrumb`,
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: siteConfig.url },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'About',
-        item: `${siteConfig.url}/about`,
+        item: url,
       },
     ],
   },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': `${url}#faq`,
+  isPartOf: { '@id': `${url}#webpage` },
+  mainEntity: aboutFaq.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
 };
 
 /**
@@ -84,6 +122,7 @@ export default function AboutPage() {
   return (
     <>
       <JsonLd schema={aboutSchema} />
+      <JsonLd schema={faqSchema} />
       <AboutHero />
       <AboutIntro />
       <CoreIdea />
@@ -101,6 +140,7 @@ export default function AboutPage() {
       <WhyBSi />
       <Campaign />
       <VisionSection />
+      <ServicesFAQ items={aboutFaq} index="15" eyebrow="FAQ" />
       <AboutCTA />
     </>
   );

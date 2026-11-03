@@ -3305,6 +3305,12 @@
   position: sticky;
   top: calc(var(--nav-h) + 2rem);
 }
+.sv2-faq__intro {
+  max-width: 28rem;
+  margin: 1.25rem 0 0;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
 .sv2-faq__list {
   border-top: 1px solid var(--border);
 }

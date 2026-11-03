@@ -212,7 +212,6 @@ export async function submitInquiry(
     window.clearTimeout(timer);
   }
 }
-
 export const newIdempotencyKey = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
     ? crypto.randomUUID()

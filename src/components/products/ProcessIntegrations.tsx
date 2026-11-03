@@ -59,12 +59,12 @@ export function ProcessIntegrations() {
       <div className="container">
         <Eyebrow index="05">How custom agents are built</Eyebrow>
         <RevealText id="pd-how-title" className="pd-how__title">
-          From business problem{' '}
-          <span className="text-silver">to working intelligence.</span>
+          From business problems{' '}
+          <span className="text-silver">to working as an AI agent.</span>
         </RevealText>
         <p className="pd-how__lede">
-          Every project is shaped by its workflow, data and integrations — so
-          architecture and timelines differ from one agent to the next.
+          Every AI agent is shaped by its workflow, data and integrations, so
+          the build plan and timeline are different for each project.
         </p>
         <ol className="sv2-steps pd-process">
           {processSteps.map((s) => (
@@ -85,13 +85,14 @@ export function ProcessIntegrations() {
               <span className="text-silver">you already use.</span>
             </h2>
             <p>
-              Agents become genuinely useful when they can read and update the
-              systems behind your work — messaging, calendars, CRM, booking and
-              internal software.
+              AI agents become truly useful when they can read and update the
+              tools behind your work, like messaging apps, calendars, your CRM,
+              booking and in-house software.
             </p>
             <p className="pd-note">
-              Integration availability depends on your existing systems, APIs,
-              permissions and project requirements. No partnerships are implied.
+              What we can connect depends on your current tools, their APIs,
+              access rights and project needs. This doesn&rsquo;t mean
+              we&rsquo;re a partner of any tool.
             </p>
           </div>
           <IntegrationHub

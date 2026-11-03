@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Plus } from 'lucide-react';
 import { servicesFaq } from '@/content/servicesPage';
 import { useReveal } from '@/hooks/useMotionHooks';
@@ -13,9 +13,19 @@ import { Eyebrow, RevealText } from '@/components/ui/Typography';
 export function ServicesFAQ({
   items = servicesFaq,
   index = '06',
+  eyebrow = 'Questions',
+  title = (
+    <>
+      Good to <span className="text-silver">know.</span>
+    </>
+  ),
+  intro,
 }: {
   items?: { q: string; a: string }[];
   index?: string;
+  eyebrow?: string;
+  title?: ReactNode;
+  intro?: string;
 } = {}) {
   const ref = useReveal<HTMLElement>();
   const [open, setOpen] = useState<number | null>(0);
@@ -24,10 +34,11 @@ export function ServicesFAQ({
     <section ref={ref} className="sv2-faq" aria-labelledby="sv2-faq-title">
       <div className="sv2-faq__grid container">
         <div className="sv2-faq__head">
-          <Eyebrow index={index}>Questions</Eyebrow>
+          <Eyebrow index={index}>{eyebrow}</Eyebrow>
           <RevealText id="sv2-faq-title" className="sv2-faq__title">
-            Good to <span className="text-silver">know.</span>
+            {title}
           </RevealText>
+          {intro && <p className="sv2-faq__intro">{intro}</p>}
         </div>
         <div className="sv2-faq__list">
           {items.map((f, i) => {

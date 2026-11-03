@@ -7,19 +7,19 @@ import { useParallax, useReveal } from '@/hooks/useMotionHooks';
 const beliefs = [
   {
     k: 'Who we are',
-    v: 'A digital product and innovation team — strategists, designers, engineers and AI specialists working as one.',
+    v: 'A software development company and digital agency based in Pakistan, serving clients in the US and worldwide.',
   },
   {
     k: 'What we believe',
-    v: 'Technology is only valuable when it moves a business forward. Beautiful is the minimum; useful is the point.',
+    v: 'Tech is only worth it when it helps a business grow. Looking good is the minimum. Being useful is the point.',
   },
   {
     k: 'Why we exist',
-    v: 'Ambitious businesses deserve the same calibre of digital systems as the world’s best brands — without the bureaucracy.',
+    v: "Growing businesses deserve the same quality of software as the world's top brands, without big-agency prices or delays.",
   },
   {
     k: 'How we work',
-    v: 'Small senior teams, clear milestones, weekly visibility and a long-term commitment after launch.',
+    v: 'Small senior teams, clear milestones, weekly updates and real support long after launch day.',
   },
 ];
 

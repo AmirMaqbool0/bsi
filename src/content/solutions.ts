@@ -41,10 +41,15 @@ export const industries: Industry[] = [
   {
     id: 'ecommerce',
     name: 'E-commerce',
-    pitch: 'Headless storefronts, conversion design and growth analytics.',
-    builds: ['Headless stores', 'Checkout optimisation', 'Retention flows'],
+    pitch:
+      'Fast online stores, abandoned cart recovery and ads that bring buyers back.',
+    builds: [
+      'Custom & Shopify stores',
+      'Cart recovery automation',
+      'SEO & paid ads',
+    ],
     ui: {
-      app: 'Store Analytics',
+      app: 'Store OS',
       chart: 'bars',
       metrics: [
         { label: 'Orders', value: '1,284' },
@@ -62,10 +67,14 @@ export const industries: Industry[] = [
     id: 'realestate',
     name: 'Real Estate',
     pitch:
-      'Property platforms, lead qualification and virtual viewing experiences.',
-    builds: ['Listing platforms', 'Lead qualification AI', 'CRM automation'],
+      'Listing websites and AI agents that reply to buyers before competitors do.',
+    builds: [
+      'Property listing sites',
+      'AI lead qualification',
+      'WhatsApp viewing booking',
+    ],
     ui: {
-      app: 'Property Hub',
+      app: 'Property OS',
       chart: 'ring',
       metrics: [
         { label: 'Listings', value: '146' },
@@ -91,10 +100,10 @@ export const industries: Industry[] = [
     id: 'finance',
     name: 'Finance',
     pitch:
-      'Secure client portals, onboarding automation and reporting dashboards.',
-    builds: ['Client portals', 'KYC onboarding', 'Reporting dashboards'],
+      'Secure client portals and onboarding flows that make finance feel simple.',
+    builds: ['Client portals', 'Digital onboarding & KYC', 'Automated reports'],
     ui: {
-      app: 'Advisor Console',
+      app: 'Finance OS',
       chart: 'line',
       metrics: [
         { label: 'Portfolios', value: '412' },
@@ -112,10 +121,14 @@ export const industries: Industry[] = [
     id: 'education',
     name: 'Education',
     pitch:
-      'Learning platforms, admissions funnels and student engagement apps.',
-    builds: ['LMS platforms', 'Admissions funnels', 'Student apps'],
+      'Course platforms, online enrollment and AI help desks for schools and tutors.',
+    builds: [
+      'Course & LMS platforms',
+      'Online enrollment & payments',
+      'AI student support',
+    ],
     ui: {
-      app: 'Campus Portal',
+      app: 'Campus OS',
       chart: 'bars',
       metrics: [
         { label: 'Enrolled', value: '2,140' },
@@ -132,10 +145,11 @@ export const industries: Industry[] = [
   {
     id: 'restaurants',
     name: 'Restaurants',
-    pitch: 'Direct ordering, loyalty, reservations and kitchen workflow.',
-    builds: ['Ordering apps', 'Reservations', 'Loyalty systems'],
+    pitch:
+      'Direct ordering apps, table booking and loyalty that keep guests coming back.',
+    builds: ['Ordering apps & sites', 'Table reservations', 'Loyalty rewards'],
     ui: {
-      app: 'Order Flow',
+      app: 'Kitchen OS',
       chart: 'ring',
       metrics: [
         { label: 'Live orders', value: '24' },
@@ -156,10 +170,15 @@ export const industries: Industry[] = [
   {
     id: 'professional',
     name: 'Professional Services',
-    pitch: 'Authority websites, client intake automation and AI receptionists.',
-    builds: ['Authority websites', 'Client intake', 'AI receptionists'],
+    pitch:
+      'Trust-building websites and AI receptionists for law, accounting and consulting.',
+    builds: [
+      'Authority websites',
+      'AI receptionist',
+      'Client intake automation',
+    ],
     ui: {
-      app: 'Practice Desk',
+      app: 'Practice OS',
       chart: 'line',
       metrics: [
         { label: 'Enquiries', value: '58' },
@@ -180,10 +199,11 @@ export const industries: Industry[] = [
   {
     id: 'startups',
     name: 'Startups',
-    pitch: 'MVPs, investor-ready brands and launch infrastructure — fast.',
-    builds: ['MVP development', 'Pitch-ready brand', 'Launch sites'],
+    pitch:
+      'MVPs, brands and launch marketing to help you go live fast and raise funding.',
+    builds: ['MVP development', 'Brand identity', 'Launch marketing'],
     ui: {
-      app: 'Launch Board',
+      app: 'Launch OS',
       chart: 'bars',
       metrics: [
         { label: 'Sprint', value: '06' },
@@ -205,10 +225,14 @@ export const industries: Industry[] = [
     id: 'saas',
     name: 'SaaS',
     pitch:
-      'Subscription platforms, product-led onboarding and usage analytics.',
-    builds: ['SaaS platforms', 'Billing & plans', 'Usage analytics'],
+      'Product design, engineering and growth for subscription software companies.',
+    builds: [
+      'SaaS product builds',
+      'Billing & subscriptions',
+      'Product-led growth',
+    ],
     ui: {
-      app: 'Product Metrics',
+      app: 'SaaS OS',
       chart: 'line',
       metrics: [
         { label: 'MRR', value: '$48k' },

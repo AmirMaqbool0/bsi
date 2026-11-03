@@ -65,7 +65,7 @@ export function Technology() {
                 <span className="text-silver">Serious engineering.</span>
               </>
             }
-            intro="We choose proven, scalable technology for where your business is going — not what is fashionable this quarter."
+            intro="We pick proven tools that keep working as you grow, not what is trendy this year. Fewer rebuilds, fewer surprises."
           />
           <dl className="tech__groups" data-reveal>
             {groups.map((g) => (

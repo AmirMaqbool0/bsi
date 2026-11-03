@@ -64,8 +64,8 @@ export function ServicesCTA() {
           </span>
         </h2>
         <p className="sv2-cta__sub">
-          Tell us about the product, platform, automation or growth system you
-          want to build. We&rsquo;ll help define the right path forward.
+          Tell us about the website, app, AI agent or growth plan you want to
+          build. We&rsquo;ll help you find the right path forward.
         </p>
         <div className="sv2-cta__actions">
           <MagneticButton href={startProjectHref({ from: 'services-cta' })}>

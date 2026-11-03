@@ -6,10 +6,10 @@ import { EcosystemMap } from '@/components/visuals/EcosystemMap';
 import { Eyebrow } from '@/components/ui/Typography';
 
 const phases = [
-  { title: 'Strategy', text: 'Where you win and how we get there.' },
-  { title: 'Design', text: 'Brand and experience that earn trust.' },
-  { title: 'Technology', text: 'Web, apps, AI and automation that work.' },
-  { title: 'Growth', text: 'Marketing, SEO and data that compound.' },
+  { title: 'Strategy', text: 'What to build and why it will work.' },
+  { title: 'Design', text: 'A brand and design people trust.' },
+  { title: 'Technology', text: 'Websites, apps and AI that just work.' },
+  { title: 'Growth', text: 'SEO, ads and data that keep growing.' },
 ];
 
 export function Ecosystem() {
@@ -118,11 +118,11 @@ export function Ecosystem() {
           <h2 id="eco-title" className="h-display">
             One partner.
             <br />
-            <span className="text-silver">Complete digital ecosystem.</span>
+            <span className="text-silver">Your whole digital setup.</span>
           </h2>
           <p className="eco__lede">
-            Most businesses juggle five vendors who never talk to each other. We
-            connect every layer to one centre: your business.
+            Most businesses hire a web agency, an app team and a marketer who
+            never talk. We do it all, around one goal: your growth.
           </p>
           <ol className="eco__phases">
             {phases.map((p, i) => (

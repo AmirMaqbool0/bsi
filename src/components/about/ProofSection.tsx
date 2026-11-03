@@ -17,8 +17,27 @@ export function ProofSection() {
           Trust is built <span className="text-silver">in delivery.</span>
         </>
       }
-      intro="We only publish what we can verify. These figures update as projects are completed and clients approve publication."
+      intro="We only share numbers we can prove. They update as we finish projects and as clients agree to be featured."
     >
+      <p className="ab-proof__clients">
+        Recent clients include{' '}
+        <a
+          href="https://merquryshipping.com/"
+          target="_blank"
+          rel="nofollow noopener"
+        >
+          Merqury Shipping
+        </a>{' '}
+        (Dubai) and{' '}
+        <a
+          href="https://4acesconsultancy.com/"
+          target="_blank"
+          rel="nofollow noopener"
+        >
+          4 Aces Consultancy
+        </a>{' '}
+        (Sharjah).
+      </p>
       {clientLogos.length > 0 && (
         <ul className="ab-logos" aria-label="Clients and partners">
           {clientLogos.map((l) => (

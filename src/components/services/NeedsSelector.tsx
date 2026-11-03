@@ -52,8 +52,8 @@ export function NeedsSelector() {
           <span className="text-silver">need next?</span>
         </RevealText>
         <p className="sv2-needs__lede" data-reveal>
-          Choose an objective to see where we would usually begin. It&rsquo;s a
-          simple guide — every project is shaped in conversation.
+          Pick a goal to see where we usually start. It&rsquo;s a simple guide,
+          and every project is shaped together with you in conversation.
         </p>
 
         <div className="sv2-needs__grid">

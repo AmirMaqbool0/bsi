@@ -83,11 +83,14 @@ export function ProductsHero() {
             <span className="eyebrow__dot" aria-hidden="true" />
             <span>{productsHero.eyebrow}</span>
           </p>
-          <h1 id="products-title" className="pd-hero__title">
-            {productsHero.title[0]} <br />
-            {productsHero.title[1]} <br />
-            <span className="text-silver">{productsHero.title[2]}</span>
+          <h1 id="products-title" className="sr-only">
+            {productsHero.heading}
           </h1>
+          <p className="pd-hero__title">
+            {productsHero.displayLine[0]} <br />
+            {productsHero.displayLine[1]} <br />
+            <span className="text-silver">{productsHero.displayLine[2]}</span>
+          </p>
           <p className="pd-hero__copy">{productsHero.copy}</p>
           <div className="pd-hero__ctas">
             <MagneticButton href="#products">
