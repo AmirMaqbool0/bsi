@@ -329,3 +329,170 @@
     font-size: 1rem;
   }
 }
+
+/* Articles written in /admin. Inline styles are stripped, so these define their look. */
+.blog-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.article__cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 2.5rem;
+  border-radius: 1.1rem;
+}
+.article__takeaways {
+  margin: 0 0 2.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--border-accent);
+  border-radius: 0.9rem;
+  background: rgba(0, 102, 255, 0.08);
+}
+.article__takeaways-title {
+  margin: 0 0 0.85rem;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.article__takeaways ul {
+  gap: 0.55rem;
+  margin: 0;
+}
+.article__takeaways li {
+  padding-left: 1.7rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.article__takeaways li::before {
+  display: none;
+}
+.article__takeaways svg {
+  position: absolute;
+  left: 0;
+  top: 0.25em;
+  color: var(--accent-mint);
+}
+.article__rich > :first-child {
+  margin-top: 0;
+}
+.article__rich h3 {
+  margin: 2.1rem 0 0.7rem;
+  color: var(--text-primary);
+  font-size: clamp(1.15rem, 1.7vw, 1.4rem);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.article__rich h4,
+.article__rich h5,
+.article__rich h6 {
+  margin: 1.75rem 0 0.6rem;
+  color: var(--text-primary);
+  font-size: 1.08rem;
+  font-weight: 650;
+}
+.article__rich strong,
+.article__rich b {
+  color: var(--text-primary);
+  font-weight: 650;
+}
+.article__rich a {
+  color: var(--accent-cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.article__rich a:hover,
+.article__rich a:focus-visible {
+  color: var(--accent-mint);
+}
+.article__rich ol {
+  counter-reset: article-step;
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.article__rich ol > li {
+  counter-increment: article-step;
+  padding-left: 2rem;
+}
+.article__rich ol > li::before {
+  content: counter(article-step) '.';
+  top: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--accent-cyan);
+  font-weight: 650;
+}
+.article__rich blockquote {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  border-left: 2px solid var(--accent-cyan);
+  border-radius: 0 0.9rem 0.9rem 0;
+  background: rgba(0, 102, 255, 0.08);
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+.article__rich blockquote > :last-child {
+  margin-bottom: 0;
+}
+.article__rich hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border-strong);
+}
+.article__rich figure {
+  margin: 2rem 0;
+}
+.article__rich img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.9rem;
+}
+.article__rich figcaption {
+  margin-top: 0.65rem;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  text-align: center;
+}
+/* Wide tables scroll inside the column instead of widening the page. */
+.article__rich table {
+  display: block;
+  max-width: 100%;
+  margin: 2rem 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.article__rich th,
+.article__rich td {
+  min-width: 8rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  text-align: left;
+  vertical-align: top;
+}
+.article__rich th {
+  background: var(--surface-strong);
+  color: var(--text-primary);
+  font-weight: 650;
+}
+.article__rich code {
+  padding: 0.1em 0.35em;
+  border-radius: 0.3rem;
+  background: var(--surface-strong);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.88em;
+}

@@ -5,7 +5,7 @@ import { siteConfig } from '@/config/site';
 import { organizationSchema, websiteSchema } from '@/lib/schema';
 import { JsonLd } from '@/components/common/JsonLd';
 import { SkipLink } from '@/components/common/SkipLink';
-import { SmoothScroll } from '@/components/layout/SmoothScroll';
+import { SiteChrome } from '@/components/layout/SiteChrome';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { Loader } from '@/components/layout/Loader';
@@ -102,18 +102,24 @@ export default function RootLayout({
       <body>
         <JsonLd schema={organizationSchema} />
         <JsonLd schema={websiteSchema} />
-        <SmoothScroll>
-          <SkipLink />
-          <Loader />
-          <Navbar />
-          <main id="main-content" tabIndex={-1}>
-            {children}
-          </main>
-          <Footer />
-          <ScrollChrome />
-          <CustomCursor />
-        </SmoothScroll>
-        <div className="grain" aria-hidden="true" />
+        <SiteChrome
+          before={
+            <>
+              <SkipLink />
+              <Loader />
+              <Navbar />
+            </>
+          }
+          after={
+            <>
+              <Footer />
+              <ScrollChrome />
+              <CustomCursor />
+            </>
+          }
+        >
+          {children}
+        </SiteChrome>
       </body>
     </html>
   );

@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -10,14 +11,67 @@ import {
   readingMinutes,
   type BlogBlock,
 } from '@/content/blog';
+import {
+  fetchPublishedPost,
+  fetchPublishedPostsForBuild,
+  postPath,
+  type ManagedPost,
+} from '@/lib/managedPosts';
+import { sanitizeArticleHtmlOnServer } from '@/lib/sanitizeArticle.server';
 import { JsonLd } from '@/components/common/JsonLd';
+import { ManagedArticle } from '@/components/blog/ManagedArticle';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { startProjectHref } from '@/content/inquiry';
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return posts.map((p) => ({ slug: p.slug }));
+/** Admin posts published by build time become static pages too, with SEO tags in the HTML. */
+export async function generateStaticParams() {
+  const managed = await fetchPublishedPostsForBuild();
+  return [
+    ...posts.map((p) => ({ slug: p.slug })),
+    ...managed
+      .filter((p) => !getPost(p.slug) && p.slug !== 'view')
+      .map((p) => ({ slug: p.slug })),
+  ];
+}
+
+const getManagedPost = cache(async (slug: string) => {
+  try {
+    return await fetchPublishedPost(slug);
+  } catch (error) {
+    console.warn(`[blog] Could not read "${slug}" at build time:`, error);
+    return null;
+  }
+});
+
+function managedMetadata(p: ManagedPost): Metadata {
+  const url = `${siteConfig.url}${postPath(p.slug)}`;
+  const title = p.metaTitle || `${p.title} | BSi Innovation Blog`;
+  const description = p.metaDescription || p.excerpt;
+  const image =
+    p.image && !p.image.startsWith('data:') ? p.image : '/og.jpg';
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: postPath(p.slug) },
+    openGraph: {
+      type: 'article',
+      url,
+      siteName: siteConfig.name,
+      title,
+      description,
+      publishedTime: p.publishedAt,
+      authors: [p.author.name],
+      images: [{ url: image, alt: p.imageAlt || p.title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [image],
+    },
+  };
 }
 
 export async function generateMetadata({
@@ -27,7 +81,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const p = getPost(slug);
-  if (!p) return {};
+  if (!p) {
+    const managed = await getManagedPost(slug);
+    return managed ? managedMetadata(managed) : {};
+  }
   const url = `${siteConfig.url}/blog/${p.slug}`;
   return {
     title: { absolute: `${p.title} | BSi Innovation Blog` },
@@ -79,7 +136,18 @@ export default async function BlogPostPage({
 }) {
   const { slug } = await params;
   const post = getPost(slug);
-  if (!post) notFound();
+  if (!post) {
+    const managed = await getManagedPost(slug);
+    if (!managed) notFound();
+    return (
+      <ManagedArticle
+        initial={{
+          ...managed,
+          contentHtml: sanitizeArticleHtmlOnServer(managed.contentHtml),
+        }}
+      />
+    );
+  }
 
   const idx = posts.findIndex((p) => p.slug === post.slug);
   const prev = posts[(idx - 1 + posts.length) % posts.length];

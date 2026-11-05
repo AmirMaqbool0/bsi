@@ -32,7 +32,6 @@ export function Button({
     md: 'h-11 px-5 text-[14.5px] rounded-[12px]',
     lg: 'h-12 px-6 text-[16px] rounded-[12px]',
   }[size];
-
   const variantStyles = {
     primary:
       'bg-gradient-to-r from-[#1E5FA8] to-[#2A78BE] text-white shadow-sm hover:shadow-md hover:from-[#17558F] hover:to-[#1E5FA8] active:scale-[0.99]',

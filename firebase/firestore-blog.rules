@@ -1,0 +1,27 @@
+// Firestore rules for the blog admin (project bsinnovation-e5aee).
+// Paste into Firebase Console > Firestore Database > Rules. If the project later stores other
+// collections, merge these matches instead of replacing their rules.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isBlogAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /blog_posts/{slug} {
+      allow get, list: if isBlogAdmin() || resource.data.status == 'published';
+      allow create, update: if isBlogAdmin()
+        && request.resource.data.slug == slug
+        && request.resource.data.status in ['draft', 'published']
+        && request.resource.data.title is string
+        && request.resource.data.body is string;
+      allow delete: if isBlogAdmin();
+    }
+  }
+}

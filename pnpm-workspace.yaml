@@ -1,7 +1,10 @@
 allowBuilds:
+  '@firebase/util': false
+  protobufjs: false
   unrs-resolver: true
 
 # Patch-level security fixes for build-time transitive dependencies (pnpm audit).
 overrides:
+  '@grpc/grpc-js': ^1.13.6
   sharp: ^0.35.5
   source-map-js: ^1.2.2

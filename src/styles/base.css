@@ -33,11 +33,13 @@ main {
   display: block;
   outline: none;
 }
-a {
+/* :where() keeps these from matching inside /admin, whose Tailwind utilities live in a cascade
+   layer and would otherwise lose to any unlayered rule. Specificity is lower, never higher. */
+:where(a:not(.admin-root *)) {
   color: inherit;
   text-decoration: none;
 }
-button {
+:where(button:not(.admin-root *)) {
   font: inherit;
   color: inherit;
   cursor: pointer;

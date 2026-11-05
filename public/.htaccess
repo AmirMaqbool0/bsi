@@ -1,0 +1,8 @@
+# Apache / LiteSpeed only (Vercel uses vercel.json for the same rule).
+# Blog posts published in /admin since the last build have no static file yet: serve them from
+# the /blog/view page, which loads the post by the slug in the address bar.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{DOCUMENT_ROOT}/blog/$1.html !-f
+  RewriteRule ^blog/([a-z0-9-]+)/?$ blog/view.html [L]
+</IfModule>
