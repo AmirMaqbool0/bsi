@@ -115,7 +115,6 @@ export type SubmitResult =
   | { kind: 'rate-limited'; message: string }
   | { kind: 'failed'; message: string }
   | { kind: 'uncertain' };
-
 const FAILED =
   'We couldn’t submit your inquiry just now. Your information is still here. Please try again.';
 

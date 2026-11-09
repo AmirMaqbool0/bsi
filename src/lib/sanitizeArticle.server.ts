@@ -1,6 +1,6 @@
 import createDOMPurify from 'dompurify';
 import { JSDOM } from 'jsdom';
-import { hardenLinks, purifyConfig } from './sanitizeConfig';
+import { hardenLinks, cleanSpansAndHeadings, purifyConfig } from './sanitizeConfig';
 
 /** Build-time sanitizer for articles rendered into static HTML. */
 export function sanitizeArticleHtmlOnServer(html: string): string {
@@ -10,6 +10,7 @@ export function sanitizeArticleHtmlOnServer(html: string): string {
     RETURN_DOM_FRAGMENT: true,
   });
   hardenLinks(fragment);
+  cleanSpansAndHeadings(fragment);
   const holder = window.document.createElement('div');
   holder.append(fragment);
   return holder.innerHTML;

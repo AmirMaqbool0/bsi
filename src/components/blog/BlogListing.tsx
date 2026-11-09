@@ -23,6 +23,7 @@ interface Card {
   thumb: BlogPost['thumb'];
   image: string;
   imageAlt: string;
+  imageFit?: 'cover' | 'contain';
   featured: boolean;
   managed: boolean;
 }
@@ -37,6 +38,7 @@ const fromBuiltIn = (post: BlogPost): Card => ({
   thumb: post.thumb,
   image: '',
   imageAlt: '',
+  imageFit: 'cover',
   featured: false,
   managed: false,
 });
@@ -51,6 +53,7 @@ const fromManaged = (post: ManagedPost): Card => ({
   thumb: thumbForCategory[post.category],
   image: post.image,
   imageAlt: post.imageAlt || post.title,
+  imageFit: post.imageFit || 'cover',
   featured: post.featured,
   managed: true,
 });
@@ -78,18 +81,35 @@ function CardLink({
 }
 
 function CardArt({ card, eager = false }: { card: Card; eager?: boolean }) {
-  return card.image ? (
-    // Firebase and embedded images skip the static-export image loader.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={card.image}
-      alt={card.imageAlt}
-      className="blog-cover"
-      loading={eager ? 'eager' : 'lazy'}
-      decoding="async"
-    />
-  ) : (
-    <BlogThumb thumb={card.thumb} />
+  if (!card.image) {
+    return <BlogThumb thumb={card.thumb} />;
+  }
+
+  const isContain = card.imageFit === 'contain';
+
+  return (
+    <div className={`blog-cover-frame ${isContain ? 'blog-cover-frame--contain' : ''}`}>
+      {isContain && (
+        // Ambient background glow so contained graphics/banners look integrated
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={card.image}
+          alt=""
+          aria-hidden="true"
+          className="blog-cover-ambient"
+          decoding="async"
+        />
+      )}
+      {/* Firebase and embedded images skip the static-export image loader */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={card.image}
+        alt={card.imageAlt}
+        className={`blog-cover ${isContain ? 'blog-cover--contain' : ''}`}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    </div>
   );
 }
 

@@ -35,6 +35,7 @@ export interface ManagedPost {
   /** Cover image URL; empty falls back to the category's illustrated thumbnail. */
   image: string;
   imageAlt: string;
+  imageFit?: 'cover' | 'contain';
   author: { name: string; role: string };
   metaTitle: string;
   metaDescription: string;

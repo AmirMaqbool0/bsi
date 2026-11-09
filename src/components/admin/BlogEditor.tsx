@@ -116,7 +116,27 @@ function convertTabDelimitedToTable(text: string): string {
   return html;
 }
 
-// Clean Word / Docs / Raw pasted HTML while preserving tables, headings, bold, lists, and images
+// Helper to unwrap inner wrappers (span, font, div, b, strong) from heading elements
+function cleanHeadingNode(el: HTMLElement, tag: "h2" | "h3") {
+  el.querySelectorAll("span, font, div, b, strong").forEach((inner) => {
+    inner.replaceWith(...Array.from(inner.childNodes));
+  });
+  el.removeAttribute("class");
+  if (tag === "h2") {
+    el.setAttribute(
+      "style",
+      "font-size: 1.5rem; font-weight: 900; margin-top: 2rem; margin-bottom: 0.75rem; color: #0f172a; line-height: 1.3;"
+    );
+  } else {
+    el.setAttribute(
+      "style",
+      "font-size: 1.25rem; font-weight: 800; margin-top: 1.5rem; margin-bottom: 0.5rem; color: #1e293b; line-height: 1.3;"
+    );
+  }
+}
+
+// Clean Word / Docs / Raw pasted HTML while catching all semantic tags (headings, tables, bold, lists, quotes, images)
+// and strictly stripping/unwrapping all <span> tags so headings render cleanly as <h2> on the website.
 function cleanPastedWordHtml(html: string): string {
   if (typeof window === "undefined") return html;
   
@@ -130,9 +150,9 @@ function cleanPastedWordHtml(html: string): string {
   const removeElements = doc.querySelectorAll("script, style, meta, link, noscript");
   removeElements.forEach((el) => el.remove());
 
-  // Clean custom namespace elements (e.g. <o:p>, <v:shape>)
+  // Clean custom namespace elements (e.g. <o:p>, <v:shape>, <w:...>)
   Array.from(doc.querySelectorAll("*")).forEach((el) => {
-    if (el.tagName.includes(":") || el.tagName.toLowerCase().startsWith("o") && el.tagName.toLowerCase().includes("p")) {
+    if (el.tagName.includes(":") || (el.tagName.toLowerCase().startsWith("o") && el.tagName.toLowerCase().includes("p"))) {
       el.remove();
     }
   });
@@ -149,7 +169,53 @@ function cleanPastedWordHtml(html: string): string {
     }
   });
 
-  // First check tables: convert first row td to th if table has no th
+  // 1. Process inline styled spans and convert them into semantic tags (strong, em, u, s)
+  doc.querySelectorAll("span").forEach((span) => {
+    const styleAttr = (span.getAttribute("style") || "").toLowerCase();
+    const isBold = /font-weight\s*:\s*(bold|[7-9]00)/i.test(styleAttr);
+    const isItalic = /font-style\s*:\s*italic/i.test(styleAttr);
+    const isUnderline = /text-decoration[^;]*underline/i.test(styleAttr);
+    const isStrike = /text-decoration[^;]*line-through/i.test(styleAttr);
+
+    let currentTarget: HTMLElement = span;
+
+    if (isBold) {
+      const strong = doc.createElement("strong");
+      while (currentTarget.firstChild) strong.appendChild(currentTarget.firstChild);
+      currentTarget.appendChild(strong);
+      currentTarget = strong;
+    }
+    if (isItalic) {
+      const em = doc.createElement("em");
+      while (currentTarget.firstChild) em.appendChild(currentTarget.firstChild);
+      currentTarget.appendChild(em);
+      currentTarget = em;
+    }
+    if (isUnderline) {
+      const u = doc.createElement("u");
+      while (currentTarget.firstChild) u.appendChild(currentTarget.firstChild);
+      currentTarget.appendChild(u);
+      currentTarget = u;
+    }
+    if (isStrike) {
+      const s = doc.createElement("s");
+      while (currentTarget.firstChild) s.appendChild(currentTarget.firstChild);
+      currentTarget.appendChild(s);
+    }
+  });
+
+  // 2. Unwrap ALL span elements iteratively so no <span> exists in the document
+  let allSpans = doc.querySelectorAll("span");
+  let loopCount = 0;
+  while (allSpans.length > 0 && loopCount < 10) {
+    allSpans.forEach((span) => {
+      span.replaceWith(...Array.from(span.childNodes));
+    });
+    allSpans = doc.querySelectorAll("span");
+    loopCount++;
+  }
+
+  // 3. Catch tables: ensure header th, structure, and clean styling
   const tables = doc.querySelectorAll("table");
   tables.forEach((table) => {
     table.setAttribute(
@@ -176,15 +242,34 @@ function cleanPastedWordHtml(html: string): string {
     }
   });
 
-  // Clean all elements
+  // 4. Auto-detect standalone bold paragraphs as headings (e.g. Word documents where authors bolded a line instead of using Heading 2)
+  doc.querySelectorAll("p").forEach((p) => {
+    const text = (p.textContent || "").trim();
+    if (text.length >= 3 && text.length <= 130) {
+      const firstChild = p.firstElementChild;
+      const isEntirelyBold =
+        firstChild &&
+        (firstChild.tagName === "STRONG" || firstChild.tagName === "B") &&
+        (firstChild.textContent || "").trim() === text &&
+        p.children.length === 1;
+
+      // Also check if text looks like a heading (e.g. ends with question mark, colon, or no terminal period)
+      const looksLikeHeading = !text.endsWith(".") || text.endsWith("?") || text.endsWith(":");
+      if (isEntirelyBold && looksLikeHeading) {
+        const h2 = doc.createElement("h2");
+        h2.textContent = text;
+        h2.setAttribute(
+          "style",
+          "font-size: 1.5rem; font-weight: 900; margin-top: 2rem; margin-bottom: 0.75rem; color: #0f172a; line-height: 1.3;"
+        );
+        p.replaceWith(h2);
+      }
+    }
+  });
+
+  // 5. Clean and format all elements
   const allElements = doc.querySelectorAll("*");
   allElements.forEach((el) => {
-    // Check if element has style with bold, italic before stripping
-    const styleAttr = el.getAttribute("style") || "";
-    const isBold = /font-weight\s*:\s*(bold|[7-9]00)/i.test(styleAttr);
-    const isItalic = /font-style\s*:\s*italic/i.test(styleAttr);
-
-    // Remove mso- attributes and junk
     el.removeAttribute("class");
     el.removeAttribute("lang");
     el.removeAttribute("dir");
@@ -192,48 +277,29 @@ function cleanPastedWordHtml(html: string): string {
 
     const tag = el.tagName.toLowerCase();
 
-    // Map h1 to h2 so the page maintains a single h1
+    // Map h1 to h2 so the article maintains a single h1 (the post title)
     if (tag === "h1") {
       const h2 = doc.createElement("h2");
       h2.innerHTML = el.innerHTML;
-      h2.setAttribute(
-        "style",
-        "font-size: 1.6rem; font-weight: 900; margin-top: 2rem; margin-bottom: 0.75rem; color: #0f172a; line-height: 1.3;"
-      );
       el.replaceWith(h2);
+      cleanHeadingNode(h2, "h2");
       return;
     }
 
-    if (tag === "h2") {
-      el.setAttribute(
-        "style",
-        "font-size: 1.5rem; font-weight: 900; margin-top: 2rem; margin-bottom: 0.75rem; color: #0f172a; line-height: 1.3;"
-      );
-    } else if (tag === "h3") {
-      el.setAttribute(
-        "style",
-        "font-size: 1.25rem; font-weight: 800; margin-top: 1.5rem; margin-bottom: 0.5rem; color: #1e293b; line-height: 1.3;"
-      );
+    if (tag === "h2" || tag === "h3" || tag === "h4" || tag === "h5" || tag === "h6") {
+      cleanHeadingNode(el as HTMLElement, tag === "h3" ? "h3" : "h2");
     } else if (tag === "p") {
-      el.setAttribute(
-        "style",
-        "margin: 1rem 0; line-height: 1.75; color: #000000;"
-      );
+      // Unwrap any lingering div, font, or span inside p
+      el.querySelectorAll("div, font, span").forEach((inner) => {
+        inner.replaceWith(...Array.from(inner.childNodes));
+      });
+      el.setAttribute("style", "margin: 1rem 0; line-height: 1.75; color: #000000;");
     } else if (tag === "ul") {
-      el.setAttribute(
-        "style",
-        "margin: 1rem 0; padding-left: 1.5rem; list-style-type: disc; color: #000000;"
-      );
+      el.setAttribute("style", "margin: 1rem 0; padding-left: 1.5rem; list-style-type: disc; color: #000000;");
     } else if (tag === "ol") {
-      el.setAttribute(
-        "style",
-        "margin: 1rem 0; padding-left: 1.5rem; list-style-type: decimal; color: #000000;"
-      );
+      el.setAttribute("style", "margin: 1rem 0; padding-left: 1.5rem; list-style-type: decimal; color: #000000;");
     } else if (tag === "li") {
-      el.setAttribute(
-        "style",
-        "margin: 0.35rem 0; color: #000000; line-height: 1.6;"
-      );
+      el.setAttribute("style", "margin: 0.35rem 0; color: #000000; line-height: 1.6;");
     } else if (tag === "code") {
       el.setAttribute(
         "style",
@@ -269,6 +335,9 @@ function cleanPastedWordHtml(html: string): string {
         );
       }
     } else if (tag === "blockquote") {
+      el.querySelectorAll("div, font, span").forEach((inner) => {
+        inner.replaceWith(...Array.from(inner.childNodes));
+      });
       el.setAttribute(
         "style",
         "margin: 1.25rem 0; border-left: 4px solid #0066ff; background-color: #f8fafc; padding: 1rem 1.25rem; font-style: italic; font-weight: 600; color: #000000; border-radius: 0 12px 12px 0;"
@@ -276,18 +345,26 @@ function cleanPastedWordHtml(html: string): string {
     } else if (tag === "img") {
       el.setAttribute(
         "style",
-        "border-radius: 16px; margin: 1.5rem 0; max-width: 100%; height: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.08);"
+        "border-radius: 16px; margin: 1.5rem 0; max-width: 100%; height: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.08); cursor: pointer;"
       );
-    } else {
-      // Keep basic bold/italic if it was inline styled outside tables
-      const isInsideTableBody = el.closest("tbody") || el.closest("td");
-      if (isBold && tag !== "strong" && tag !== "b" && tag !== "h2" && tag !== "h3" && tag !== "th" && !isInsideTableBody) {
-        el.setAttribute("style", isItalic ? "font-weight: bold; font-style: italic;" : "font-weight: bold;");
-      } else if (isItalic && tag !== "em" && tag !== "i") {
-        el.setAttribute("style", "font-style: italic;");
+      const currentAlt = el.getAttribute("alt");
+      if (!currentAlt || !currentAlt.trim()) {
+        const figcaption = el.closest("figure")?.querySelector("figcaption")?.textContent?.trim();
+        if (figcaption) {
+          el.setAttribute("alt", figcaption);
+          el.setAttribute("title", figcaption);
+        }
+      }
+    } else if (tag === "strong" || tag === "b") {
+      if (el.closest("h1, h2, h3, h4, h5, h6")) {
+        el.replaceWith(...Array.from(el.childNodes));
       } else {
         el.removeAttribute("style");
       }
+    } else if (tag === "em" || tag === "i" || tag === "u" || tag === "s" || tag === "a") {
+      el.removeAttribute("style");
+    } else if (tag === "font") {
+      el.replaceWith(...Array.from(el.childNodes));
     }
   });
 
@@ -355,6 +432,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
   const [isRenamingImage, setIsRenamingImage] = useState(false);
   const [renameSuccessMsg, setRenameSuccessMsg] = useState<string | null>(null);
   const [imageAlt, setImageAlt] = useState(initialPost?.imageAlt || initialPost?.title || "");
+  const [imageFit, setImageFit] = useState<"cover" | "contain">(initialPost?.imageFit || "cover");
   const [imageLoadError, setImageLoadError] = useState(false);
   const isPresetImage = PRESET_IMAGES.some((p) => p.url === image);
 
@@ -387,8 +465,23 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
   const [imageModalTab, setImageModalTab] = useState<"upload" | "presets" | "url">("upload");
   const [customInsertUrl, setCustomInsertUrl] = useState("");
   const [customInsertCaption, setCustomInsertCaption] = useState("");
+  const [customInsertAlt, setCustomInsertAlt] = useState("");
   const [isUploadingCoverImage, setIsUploadingCoverImage] = useState(false);
   const [isUploadingModalImage, setIsUploadingModalImage] = useState(false);
+
+  // In-content Image Alt Text & Editing State
+  const [editImageModalOpen, setEditImageModalOpen] = useState(false);
+  const [editImageSrc, setEditImageSrc] = useState("");
+  const [editImageAlt, setEditImageAlt] = useState("");
+  const [editImageCaption, setEditImageCaption] = useState("");
+  const [editImageSuccessMsg, setEditImageSuccessMsg] = useState<string | null>(null);
+  const selectedImgElementRef = useRef<HTMLImageElement | null>(null);
+
+  // All Article Images Alt Text Manager State
+  const [allImagesModalOpen, setAllImagesModalOpen] = useState(false);
+  const [articleImagesList, setArticleImagesList] = useState<
+    { index: number; src: string; alt: string; caption: string }[]
+  >([]);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [selectedLinkText, setSelectedLinkText] = useState("");
@@ -404,6 +497,25 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const coverImageFileInputRef = useRef<HTMLInputElement>(null);
   const modalImageFileInputRef = useRef<HTMLInputElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const [headerHeight, setHeaderHeight] = useState(80);
+
+  // Measure top action bar height dynamically so toolbar sticks seamlessly beneath it
+  useEffect(() => {
+    if (!headerRef.current) return;
+    const el = headerRef.current;
+    const update = () => {
+      if (el) setHeaderHeight(el.offsetHeight);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener("resize", update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   // Pre-load mammoth script in background so Word doc parsing is instant
   useEffect(() => {
@@ -426,7 +538,42 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
       const arrayBuffer = await file.arrayBuffer();
       const mammoth = await getMammoth();
       if (mammoth && typeof mammoth.convertToHtml === "function") {
-        const result = await mammoth.convertToHtml({ arrayBuffer });
+        const mammothOptions: any = {
+          styleMap: [
+            "p[style-name='Title'] => h1:fresh",
+            "p[style-name='Subtitle'] => h2:fresh",
+            "p[style-name='Heading 1'] => h2:fresh",
+            "p[style-name='Heading 2'] => h2:fresh",
+            "p[style-name='Heading 3'] => h3:fresh",
+            "p[style-name='Heading 4'] => h4:fresh",
+            "p[style-name='Heading 5'] => h5:fresh",
+            "p[style-name='Heading 6'] => h6:fresh",
+            "p[style-name='Header'] => h2:fresh",
+            "p[style-name='Subheader'] => h3:fresh",
+            "p[style-name='Quote'] => blockquote:fresh",
+            "p[style-name='Intense Quote'] => blockquote:fresh",
+            "r[style-name='Strong'] => strong",
+            "r[style-name='Emphasis'] => em",
+            "u => u",
+            "strike => s",
+            "table => table",
+            "tr => tr",
+            "th => th",
+            "td => td",
+          ],
+        };
+
+        if (mammoth.images && typeof mammoth.images.imgElement === "function") {
+          mammothOptions.convertImage = mammoth.images.imgElement((image: any) => {
+            return image.read("base64").then((imageBuffer: string) => {
+              return {
+                src: `data:${image.contentType};base64,${imageBuffer}`,
+              };
+            });
+          });
+        }
+
+        const result = await mammoth.convertToHtml({ arrayBuffer }, mammothOptions);
         rawHtml = result.value || "";
       }
 
@@ -439,9 +586,9 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
 
       // Auto-extract title from first heading or document filename
       let extractedTitle = "";
-      const hMatch = rawHtml.match(/<h[1-2][^>]*>([^<]+)<\/h[1-2]>/i);
+      const hMatch = rawHtml.match(/<h[1-2][^>]*>([\s\S]*?)<\/h[1-2]>/i);
       if (hMatch && hMatch[1]) {
-        extractedTitle = hMatch[1].trim();
+        extractedTitle = hMatch[1].replace(/<[^>]+>/g, "").trim();
       } else {
         const cleanFileName = file.name.replace(/\.docx$/i, "").replace(/[-_]+/g, " ");
         extractedTitle = cleanFileName.charAt(0).toUpperCase() + cleanFileName.slice(1);
@@ -460,10 +607,28 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
         setMetaTitle(`${extractedTitle} | BSi Innovation`);
       }
 
-      setContentHtml(cleanedHtml);
+      // Auto-assign descriptive fallback alt to any docx image missing alt
+      let finalHtml = cleanedHtml;
+      if (typeof window !== "undefined") {
+        const parser = new DOMParser();
+        const docxDoc = parser.parseFromString(cleanedHtml, "text/html");
+        const docxImgs = docxDoc.querySelectorAll("img");
+        if (docxImgs.length > 0) {
+          docxImgs.forEach((img, idx) => {
+            if (!img.getAttribute("alt") || !img.getAttribute("alt")?.trim()) {
+              const fallbackAlt = `${extractedTitle || "Article illustration"} - Diagram ${idx + 1}`;
+              img.setAttribute("alt", fallbackAlt);
+              img.setAttribute("title", fallbackAlt);
+            }
+          });
+          finalHtml = docxDoc.body.innerHTML;
+        }
+      }
+
+      setContentHtml(finalHtml);
       setIsCodeView(false);
       if (editorRef.current) {
-        editorRef.current.innerHTML = cleanedHtml;
+        editorRef.current.innerHTML = finalHtml;
       }
 
       setDocxSuccessMessage(`Successfully imported "${file.name}" with tables, headings, and formatting!`);
@@ -584,7 +749,12 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
     const sel = window.getSelection();
     if (!sel || sel.rangeCount === 0) {
       document.execCommand("formatBlock", false, `<${tag}>`);
-      if (editorRef.current) setContentHtml(editorRef.current.innerHTML);
+      if (editorRef.current) {
+        editorRef.current.querySelectorAll("h1 span, h2 span, h3 span, h4 span, h5 span, h6 span").forEach((s) => {
+          s.replaceWith(...Array.from(s.childNodes));
+        });
+        setContentHtml(editorRef.current.innerHTML);
+      }
       return;
     }
 
@@ -610,6 +780,13 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
           const selectedContent = range.extractContents();
           const newElem = document.createElement(tag);
           newElem.appendChild(selectedContent);
+          if (tag === "h2" || tag === "h3") {
+            cleanHeadingNode(newElem, tag);
+          } else {
+            newElem.querySelectorAll("div, font, span").forEach((s) => s.replaceWith(...Array.from(s.childNodes)));
+            newElem.removeAttribute("class");
+            newElem.setAttribute("style", "margin: 1rem 0; line-height: 1.75; color: #000000;");
+          }
           range.insertNode(newElem);
 
           // Place cursor after new heading
@@ -632,6 +809,13 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
         while (blockNode.firstChild) {
           newElem.appendChild(blockNode.firstChild);
         }
+        if (tag === "h2" || tag === "h3") {
+          cleanHeadingNode(newElem, tag);
+        } else {
+          newElem.querySelectorAll("div, font, span").forEach((s) => s.replaceWith(...Array.from(s.childNodes)));
+          newElem.removeAttribute("class");
+          newElem.setAttribute("style", "margin: 1rem 0; line-height: 1.75; color: #000000;");
+        }
         blockNode.parentNode.replaceChild(newElem, blockNode);
 
         // Reselect contents
@@ -652,10 +836,18 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
       document.execCommand("formatBlock", false, `<${tag}>`);
     }
 
-    saveCurrentSelection();
+    // Clean any spans or redundant wrappers inside any headings throughout editorRef
     if (editorRef.current) {
+      editorRef.current.querySelectorAll("h1 span, h2 span, h3 span, h4 span, h5 span, h6 span").forEach((s) => {
+        s.replaceWith(...Array.from(s.childNodes));
+      });
+      editorRef.current.querySelectorAll("h1 strong, h1 b, h2 strong, h2 b, h3 strong, h3 b").forEach((b) => {
+        b.replaceWith(...Array.from(b.childNodes));
+      });
       setContentHtml(editorRef.current.innerHTML);
     }
+
+    saveCurrentSelection();
   }
 
   // W3C Standards Compliant HTML Inserter at Active Cursor / Saved Range (Never jumps to top)
@@ -1102,17 +1294,19 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
   }
 
   // Handle Document In-Body Image upload from drive/computer
-  async function handleModalImageUpload(file: File, caption?: string) {
+  async function handleModalImageUpload(file: File, altText?: string, caption?: string) {
     if (!file) return;
     setIsUploadingModalImage(true);
     setErrorMessage(null);
     try {
       const { url: uploadedUrl } = await uploadBlogImage(file);
       const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ");
-      const displayCaption = caption?.trim() || cleanName;
-      handleInsertImage(uploadedUrl, displayCaption);
+      const displayAlt = altText?.trim() || cleanName;
+      const displayCaption = caption?.trim() || "";
+      handleInsertImage(uploadedUrl, displayAlt, displayCaption);
       setImageModalOpen(false);
       setCustomInsertCaption("");
+      setCustomInsertAlt("");
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Failed to upload image into document.");
     } finally {
@@ -1121,16 +1315,124 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
   }
 
   // Insert an Image into the Visual Canvas at current cursor position
-  function handleInsertImage(url: string, label: string) {
+  function handleInsertImage(url: string, altText: string, caption?: string) {
     setImageModalOpen(false);
-    const safeLabel = escapeHtml(label);
+    const cleanAlt = altText.trim() || caption?.trim() || title.trim() || "Blog article image";
+    const safeAlt = escapeHtml(cleanAlt);
+    const safeCaption = caption?.trim() ? escapeHtml(caption.trim()) : "";
     const imgHtml = `
       <figure style="margin: 1.5rem 0;">
-        <img src="${escapeHtml(url)}" alt="${safeLabel}" style="border-radius: 16px; width: 100%; height: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: block;" />
-        ${label ? `<figcaption style="font-size: 0.75rem; color: #64748b; font-style: italic; margin-top: 0.5rem; text-align: center;">${safeLabel}</figcaption>` : ""}
+        <img src="${escapeHtml(url)}" alt="${safeAlt}" title="${safeAlt}" style="border-radius: 16px; width: 100%; height: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: block; cursor: pointer;" />
+        ${safeCaption ? `<figcaption style="font-size: 0.75rem; color: #64748b; font-style: italic; margin-top: 0.5rem; text-align: center;">${safeCaption}</figcaption>` : ""}
       </figure>
     `;
     insertHtmlAtCursor(imgHtml);
+  }
+
+  // Open Single Image Alt Text Editor
+  function handleOpenImageEdit(imgEl: HTMLImageElement) {
+    selectedImgElementRef.current = imgEl;
+    const currentAlt = imgEl.getAttribute("alt") || "";
+    const parentFigure = imgEl.closest("figure");
+    const currentCaption = parentFigure?.querySelector("figcaption")?.textContent || "";
+    setEditImageSrc(imgEl.getAttribute("src") || "");
+    setEditImageAlt(currentAlt);
+    setEditImageCaption(currentCaption);
+    setEditImageSuccessMsg(null);
+    setEditImageModalOpen(true);
+  }
+
+  // Save updated Alt Text & Caption for selected image
+  function handleSaveImageAlt() {
+    if (!selectedImgElementRef.current) return;
+    const imgEl = selectedImgElementRef.current;
+    const cleanAlt = editImageAlt.trim();
+    imgEl.setAttribute("alt", cleanAlt);
+    imgEl.setAttribute("title", cleanAlt);
+
+    let parentFigure = imgEl.closest("figure");
+    const cleanCaption = editImageCaption.trim();
+    if (cleanCaption) {
+      if (!parentFigure) {
+        parentFigure = document.createElement("figure");
+        parentFigure.setAttribute("style", "margin: 1.5rem 0;");
+        imgEl.parentNode?.insertBefore(parentFigure, imgEl);
+        parentFigure.appendChild(imgEl);
+      }
+      let figcaption = parentFigure.querySelector("figcaption");
+      if (!figcaption) {
+        figcaption = document.createElement("figcaption");
+        figcaption.setAttribute(
+          "style",
+          "font-size: 0.75rem; color: #64748b; font-style: italic; margin-top: 0.5rem; text-align: center;"
+        );
+        parentFigure.appendChild(figcaption);
+      }
+      figcaption.textContent = cleanCaption;
+    } else if (parentFigure) {
+      const figcaption = parentFigure.querySelector("figcaption");
+      if (figcaption) figcaption.remove();
+    }
+
+    if (editorRef.current) {
+      setContentHtml(editorRef.current.innerHTML);
+    }
+    setEditImageSuccessMsg("✓ Alt text saved successfully!");
+    setTimeout(() => {
+      setEditImageModalOpen(false);
+      setEditImageSuccessMsg(null);
+    }, 900);
+  }
+
+  // Delete selected image from article canvas
+  function handleDeleteSelectedImage() {
+    if (!selectedImgElementRef.current) return;
+    const imgEl = selectedImgElementRef.current;
+    const parentFigure = imgEl.closest("figure");
+    if (parentFigure) {
+      parentFigure.remove();
+    } else {
+      imgEl.remove();
+    }
+    if (editorRef.current) {
+      setContentHtml(editorRef.current.innerHTML);
+    }
+    setEditImageModalOpen(false);
+  }
+
+  // Open Manager for All Article Images
+  function handleOpenAllImagesModal() {
+    const root = editorRef.current || document.createElement("div");
+    if (!editorRef.current) root.innerHTML = contentHtml;
+
+    const imgs = root.querySelectorAll("img");
+    const list: { index: number; src: string; alt: string; caption: string }[] = [];
+    imgs.forEach((img, idx) => {
+      const parentFigure = img.closest("figure");
+      const caption = parentFigure?.querySelector("figcaption")?.textContent || "";
+      list.push({
+        index: idx,
+        src: img.getAttribute("src") || "",
+        alt: img.getAttribute("alt") || "",
+        caption,
+      });
+    });
+    setArticleImagesList(list);
+    setAllImagesModalOpen(true);
+  }
+
+  // Save All Images Alt Texts
+  function handleSaveAllImagesAlt() {
+    if (!editorRef.current) return;
+    const imgs = editorRef.current.querySelectorAll("img");
+    articleImagesList.forEach((item) => {
+      if (imgs[item.index]) {
+        imgs[item.index].setAttribute("alt", item.alt.trim());
+        imgs[item.index].setAttribute("title", item.alt.trim());
+      }
+    });
+    setContentHtml(editorRef.current.innerHTML);
+    setAllImagesModalOpen(false);
   }
 
   // Insert Callout Box at current cursor position
@@ -1259,8 +1561,11 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
       ? contentHtml
       : editorRef.current?.innerHTML || contentHtml;
 
+    // Clean any lingering Word spans, redundant markup, or messy spans before saving
+    const sanitizedHtml = cleanPastedWordHtml(currentHtml);
+
     const tempDiv = document.createElement("div");
-    tempDiv.innerHTML = currentHtml;
+    tempDiv.innerHTML = sanitizedHtml;
     const plainText = (tempDiv.textContent || "").replace(/\s+/g, " ").trim();
     if (!plainText && !tempDiv.querySelector("img, table")) {
       setErrorMessage("Please write or paste your article content in the canvas.");
@@ -1292,16 +1597,22 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
       featured,
       image: image.trim(),
       imageAlt: imageAlt.trim() || title.trim(),
+      imageFit,
       author: { name: authorName.trim() || DEFAULT_AUTHOR, role: authorRole.trim() },
       metaTitle: metaTitle.trim() || `${title.trim()} | BSi Innovation`,
       metaDescription: metaDescription.trim() || autoExcerpt,
       focusKeyword: focusKeyword.trim(),
       keyTakeaways: keyTakeaways.map((t) => t.trim()).filter(Boolean),
-      contentHtml: currentHtml,
+      contentHtml: sanitizedHtml,
       schemaType: schemaType || "BlogPosting",
       customSchema: isCustomSchemaActive ? customSchema.trim() : "",
       status,
     };
+
+    setContentHtml(sanitizedHtml);
+    if (editorRef.current && !isCodeView) {
+      editorRef.current.innerHTML = sanitizedHtml;
+    }
 
     setIsSaving(true);
     setSavingStatus(status);
@@ -1339,7 +1650,10 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
   return (
     <div className="space-y-6 text-slate-800">
       {/* Top Action Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-white border border-slate-100 p-5 sm:p-6 shadow-[0_4px_24px_rgba(0,0,0,0.02)] sticky top-4 z-40">
+      <div
+        ref={headerRef}
+        className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-white border border-slate-100 p-4 sm:p-5 shadow-[0_4px_24px_rgba(0,0,0,0.02)] sticky top-3 z-40"
+      >
         <div className="flex items-center gap-3">
           <button
             onClick={onCancel}
@@ -1480,10 +1794,10 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
 
           {/* TAB 1: HEAVY-LEVEL VISUAL WYSIWYG EDITOR */}
           {activeTab === "visual" && (
-            <div className="rounded-[28px] bg-white border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] overflow-hidden">
+            <div className="rounded-[28px] bg-white border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)]">
               
               {/* Document Header: Title & Slug */}
-              <div className="p-6 sm:p-8 border-b border-slate-100 space-y-4">
+              <div className="p-6 sm:p-8 border-b border-slate-100 space-y-4 rounded-t-[28px]">
                 <input
                   type="text"
                   value={title}
@@ -1518,8 +1832,13 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                 </div>
               </div>
 
-              {/* Heavy-Level Visual WYSIWYG Formatting Toolbar */}
-              <div className="bg-slate-50/95 border-b border-slate-200/80 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold sticky top-[80px] z-30 backdrop-blur-xs">
+              {/* Sticky Formatting Toolbar & Workspace Banner */}
+              <div
+                style={{ top: `${headerHeight + 16}px` }}
+                className="sticky z-30 bg-slate-50/98 backdrop-blur-md border-y border-slate-200/90 shadow-xs transition-[top] duration-100"
+              >
+                {/* Heavy-Level Visual WYSIWYG Formatting Toolbar */}
+                <div className="px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold border-b border-slate-200/60">
                 
                 {/* Left Formatting Trays */}
                 <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 text-slate-700">
@@ -1709,6 +2028,16 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
 
                   <button
                     type="button"
+                    onClick={handleOpenAllImagesModal}
+                    className="flex items-center gap-1 rounded-lg bg-blue-50 text-[#0066ff] border border-blue-200 px-2.5 py-1.5 hover:bg-blue-100 cursor-pointer text-xs font-bold"
+                    title="Review & Edit Alt Text for All Images in Article"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-[#0066ff]" />
+                    <span>Alt Texts</span>
+                  </button>
+
+                  <button
+                    type="button"
                     onMouseDown={(e) => { e.preventDefault(); saveCurrentSelection(); }}
                     onClick={handleInsertCallout}
                     className="flex items-center gap-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1.5 hover:bg-amber-100 cursor-pointer"
@@ -1804,20 +2133,21 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
               </div>
 
               {/* Helpful Paste & Writing Banner */}
-              <div className="bg-blue-50/40 border-b border-blue-100/50 px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-3.5 w-3.5 text-[#0066ff] shrink-0" />
-                  <span>
-                    <strong>Document Workspace:</strong> Type directly below, or copy any document from <strong>Microsoft Word / Google Docs</strong> and press <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-mono text-slate-800">Ctrl + V</kbd>.
+              <div className="bg-blue-50/50 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-3.5 w-3.5 text-[#0066ff] shrink-0" />
+                    <span>
+                      <strong>Document Workspace:</strong> Type directly below, or copy any document from <strong>Microsoft Word / Google Docs</strong> and press <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-mono text-slate-800">Ctrl + V</kbd>.
+                    </span>
+                  </div>
+                  <span className="hidden lg:inline-block text-[11px] font-bold text-slate-400">
+                    Tables, bold headings, lists &amp; callouts format automatically
                   </span>
                 </div>
-                <span className="hidden lg:inline-block text-[11px] font-bold text-slate-400">
-                  Tables, bold headings, lists &amp; callouts format automatically
-                </span>
               </div>
 
               {/* Editable Visual Canvas (contentEditable) & Persistent HTML Source */}
-              <div className="p-6 sm:p-10 min-h-[550px]">
+              <div className="p-6 sm:p-10 min-h-[550px] rounded-b-[28px]">
                 {/* HTML Source Mode (Textarea) */}
                 <div className={isCodeView ? "block space-y-2" : "hidden"}>
                   <div className="flex items-center justify-between text-xs text-slate-500 font-bold mb-1">
@@ -1845,6 +2175,14 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                     ref={editorRef}
                     contentEditable
                     suppressContentEditableWarning
+                    onClick={(e) => {
+                      const target = e.target as HTMLElement;
+                      if (target && target.tagName.toLowerCase() === "img") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleOpenImageEdit(target as HTMLImageElement);
+                      }
+                    }}
                     onPaste={handleVisualPaste}
                     onMouseUp={saveCurrentSelection}
                     onKeyUp={saveCurrentSelection}
@@ -2470,6 +2808,39 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                 Configures the HTML <code className="text-slate-600">&lt;img alt=&quot;...&quot;&gt;</code> attribute on the frontend.
               </p>
             </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                Thumbnail Fit on Blog Cards:
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setImageFit("cover")}
+                  className={`rounded-xl border p-2 text-xs font-bold transition-all cursor-pointer ${
+                    imageFit === "cover"
+                      ? "border-[#0066ff] bg-blue-50/80 text-[#0066ff] shadow-xs"
+                      : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  Cover (Full-Bleed)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImageFit("contain")}
+                  className={`rounded-xl border p-2 text-xs font-bold transition-all cursor-pointer ${
+                    imageFit === "contain"
+                      ? "border-[#0066ff] bg-blue-50/80 text-[#0066ff] shadow-xs"
+                      : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  Contain (Show Entire Graphic)
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-400 mt-1">
+                Choose <strong>Contain</strong> if your thumbnail has text or diagrams that shouldn&apos;t get cropped.
+              </p>
+            </div>
           </div>
 
         </div>
@@ -2538,7 +2909,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
-                    if (file) handleModalImageUpload(file, customInsertCaption);
+                    if (file) handleModalImageUpload(file, customInsertAlt, customInsertCaption);
                     e.target.value = "";
                   }}
                 />
@@ -2549,7 +2920,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                   onDrop={(e) => {
                     e.preventDefault();
                     const file = e.dataTransfer.files?.[0];
-                    if (file) handleModalImageUpload(file, customInsertCaption);
+                    if (file) handleModalImageUpload(file, customInsertAlt, customInsertCaption);
                   }}
                   className="group cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#0066ff] hover:bg-slate-50/50 p-8 text-center transition-all"
                 >
@@ -2557,7 +2928,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                     <UploadCloud className="h-6 w-6" />
                   </div>
                   <p className="text-sm font-bold text-slate-800">
-                    Click or Drag & Drop Image File
+                    Click or Drag &amp; Drop Image File
                   </p>
                   <p className="text-xs text-slate-500 mt-1">
                     Select any photo from your computer, hard drive, or Google Drive folder (PNG, JPG, WebP)
@@ -2573,13 +2944,26 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    Image Alt Text (SEO &amp; Accessibility):
+                  </label>
+                  <input
+                    type="text"
+                    value={customInsertAlt}
+                    onChange={(e) => setCustomInsertAlt(e.target.value)}
+                    placeholder="Describe what this image shows for Google SEO..."
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0066ff]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
                     Optional Caption:
                   </label>
                   <input
                     type="text"
                     value={customInsertCaption}
                     onChange={(e) => setCustomInsertCaption(e.target.value)}
-                    placeholder="Describe the image"
+                    placeholder="Describe the image caption underneath"
                     className="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0066ff]"
                   />
                 </div>
@@ -2627,13 +3011,25 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    Caption:
+                    Image Alt Text (SEO &amp; Accessibility):
+                  </label>
+                  <input
+                    type="text"
+                    value={customInsertAlt}
+                    onChange={(e) => setCustomInsertAlt(e.target.value)}
+                    placeholder="Describe what this image shows..."
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0066ff]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    Caption (Optional):
                   </label>
                   <input
                     type="text"
                     value={customInsertCaption}
                     onChange={(e) => setCustomInsertCaption(e.target.value)}
-                    placeholder="Describe the image"
+                    placeholder="Describe the image caption underneath"
                     className="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0066ff]"
                   />
                 </div>
@@ -2643,8 +3039,9 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                     disabled={!customInsertUrl.trim()}
                     onClick={() => {
                       if (customInsertUrl.trim()) {
-                        handleInsertImage(customInsertUrl.trim(), customInsertCaption.trim());
+                        handleInsertImage(customInsertUrl.trim(), customInsertAlt.trim(), customInsertCaption.trim());
                         setCustomInsertUrl("");
+                        setCustomInsertAlt("");
                         setCustomInsertCaption("");
                       }
                     }}
@@ -2655,6 +3052,233 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Edit In-Content Image Alt Text & Caption Modal */}
+      {editImageModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+          <div className="relative w-full max-w-lg rounded-[28px] bg-white p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
+                <ImageIcon className="h-4 w-4 text-[#0066ff]" />
+                Edit Image Alt Text &amp; Caption
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditImageModalOpen(false)}
+                className="text-slate-400 hover:text-slate-700 font-bold p-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Image Preview */}
+            {editImageSrc && (
+              <div className="relative rounded-2xl overflow-hidden bg-slate-950 max-h-52 flex items-center justify-center border border-slate-200">
+                <img
+                  src={editImageSrc}
+                  alt={editImageAlt || "Article image preview"}
+                  className="max-h-52 w-auto object-contain mx-auto"
+                />
+              </div>
+            )}
+
+            <div className="bg-blue-50/70 border border-blue-100 rounded-xl p-3 text-xs text-blue-900 flex items-start gap-2">
+              <Sparkles className="h-4 w-4 text-[#0066ff] shrink-0 mt-0.5" />
+              <div>
+                <strong>Google Image SEO &amp; Accessibility:</strong>
+                <p className="text-[11px] text-blue-700 mt-0.5 leading-relaxed">
+                  Alt text tells Google, AI search engines, and screen-reader users what this graphic shows.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Image Alt Text: <span className="text-[#0066ff]">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={editImageAlt}
+                  onChange={(e) => setEditImageAlt(e.target.value)}
+                  placeholder="e.g. Multi-agent coordination architecture diagram"
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50/50 p-3 text-xs text-slate-800 font-medium focus:bg-white focus:outline-none focus:border-[#0066ff] focus:ring-2 focus:ring-[#0066ff]/20"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Visible Caption (Optional):
+                </label>
+                <input
+                  type="text"
+                  value={editImageCaption}
+                  onChange={(e) => setEditImageCaption(e.target.value)}
+                  placeholder="e.g. Figure 1: Three-stage multi-agent coordination pipeline"
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50/50 p-3 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-[#0066ff]"
+                />
+              </div>
+            </div>
+
+            {editImageSuccessMsg && (
+              <p className="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-xl p-2 text-center">
+                {editImageSuccessMsg}
+              </p>
+            )}
+
+            <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={handleDeleteSelectedImage}
+                className="flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-xl transition-all cursor-pointer"
+                title="Remove this image from document"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Remove Image</span>
+              </button>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditImageModalOpen(false)}
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveImageAlt}
+                  className="rounded-xl bg-[#0066ff] hover:bg-[#0052cc] text-white px-5 py-2 text-xs font-bold shadow-xs cursor-pointer"
+                >
+                  Save Alt Text
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Review All Article Images Alt Text Modal */}
+      {allImagesModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+          <div className="relative w-full max-w-2xl rounded-[28px] bg-white p-6 sm:p-7 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-xl bg-blue-50 text-[#0066ff] flex items-center justify-center">
+                  <Sparkles className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-slate-900">
+                    Article Images Alt Text Manager
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Audit and optimize alt text for all images in this article
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAllImagesModalOpen(false)}
+                className="text-slate-400 hover:text-slate-700 font-bold p-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="overflow-y-auto py-4 flex-1 space-y-4 pr-1">
+              {articleImagesList.length === 0 ? (
+                <div className="text-center py-12 text-slate-500 space-y-2">
+                  <ImageIcon className="h-10 w-10 text-slate-300 mx-auto" />
+                  <p className="text-sm font-bold text-slate-700">No images found in article</p>
+                  <p className="text-xs text-slate-400 max-w-xs mx-auto">
+                    Insert an image from the toolbar, upload a .docx file, or paste content to add graphics with SEO alt text.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                    <span className="font-bold text-slate-700">
+                      Total Images: <strong className="text-[#0066ff]">{articleImagesList.length}</strong>
+                    </span>
+                    {articleImagesList.filter((item) => !item.alt.trim()).length > 0 ? (
+                      <span className="font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md text-[11px]">
+                        ⚠️ {articleImagesList.filter((item) => !item.alt.trim()).length} image(s) missing Alt Text
+                      </span>
+                    ) : (
+                      <span className="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md text-[11px]">
+                        ✓ All images have Alt Text
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="space-y-3">
+                    {articleImagesList.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 transition-colors"
+                      >
+                        <div className="h-16 w-20 shrink-0 rounded-xl overflow-hidden bg-slate-900 border border-slate-200 flex items-center justify-center">
+                          {item.src ? (
+                            <img
+                              src={item.src}
+                              alt={item.alt || `Image ${idx + 1}`}
+                              className="h-full w-full object-contain"
+                            />
+                          ) : (
+                            <ImageIcon className="h-6 w-6 text-slate-400" />
+                          )}
+                        </div>
+
+                        <div className="flex-1 w-full space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-slate-800">
+                              Image #{idx + 1}
+                            </span>
+                            {!item.alt.trim() && (
+                              <span className="text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
+                                Missing Alt Text
+                              </span>
+                            )}
+                          </div>
+                          <input
+                            type="text"
+                            value={item.alt}
+                            onChange={(e) => {
+                              const newAlt = e.target.value;
+                              setArticleImagesList((prev) =>
+                                prev.map((img, i) => (i === idx ? { ...img, alt: newAlt } : img))
+                              );
+                            }}
+                            placeholder="Enter descriptive alt text for this image..."
+                            className="w-full rounded-xl border border-slate-300 bg-slate-50/50 p-2 text-xs text-slate-800 font-medium focus:bg-white focus:outline-none focus:border-[#0066ff]"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setAllImagesModalOpen(false)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveAllImagesAlt}
+                className="rounded-xl bg-[#0066ff] hover:bg-[#0052cc] text-white px-5 py-2 text-xs font-bold shadow-xs cursor-pointer"
+              >
+                Save All Alt Texts
+              </button>
+            </div>
           </div>
         </div>
       )}

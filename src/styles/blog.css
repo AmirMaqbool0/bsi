@@ -53,9 +53,11 @@
   gap: 0.6rem;
 }
 .blog-feature__art {
-  aspect-ratio: 16 / 11;
+  position: relative;
+  aspect-ratio: 16 / 9;
   border-radius: 1.1rem;
   overflow: hidden;
+  background: #040d1a;
 }
 .blog-feature__body {
   display: grid;
@@ -108,10 +110,12 @@
   border-color: var(--border-accent);
 }
 .blog-card__thumb {
+  position: relative;
   display: block;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   border-radius: 0.9rem;
   overflow: hidden;
+  background: #040d1a;
 }
 .blog-card .blog-meta:first-of-type {
   padding: 0 0.25rem;
@@ -331,11 +335,43 @@
 }
 
 /* Articles written in /admin. Inline styles are stripped, so these define their look. */
+.blog-cover-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #040d1a;
+}
+.blog-cover-ambient {
+  position: absolute;
+  inset: -15%;
+  width: 130%;
+  height: 130%;
+  object-fit: cover;
+  filter: blur(28px) saturate(1.4);
+  opacity: 0.35;
+  pointer-events: none;
+}
 .blog-cover {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
+  transition: transform 0.4s var(--ease-out);
+}
+.blog-cover--contain {
+  object-fit: contain;
+}
+.blog-feature:hover .blog-cover,
+.blog-card:hover .blog-cover {
+  transform: scale(1.02);
 }
 .article__cover {
   display: block;
@@ -495,4 +531,15 @@
   background: var(--surface-strong);
   font-family: var(--font-mono, monospace);
   font-size: 0.88em;
+}
+
+/* In-editor interactive image hover */
+.admin-canvas img {
+  cursor: pointer;
+  transition: outline 0.15s ease, box-shadow 0.15s ease;
+}
+.admin-canvas img:hover {
+  outline: 3px solid #0066ff !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(0, 102, 255, 0.15);
 }
