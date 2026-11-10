@@ -1619,9 +1619,26 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
     setErrorMessage(null);
     try {
       await saveManagedPost(payload, initialPost?.slug ?? null);
+
+      // Automatically sync published post to llms.txt on the live server
+      try {
+        await fetch("/api/update-llms", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: payload.title,
+            slug: payload.slug,
+            excerpt: payload.excerpt || payload.metaDescription,
+            action: status === "published" ? "publish" : "delete",
+          }),
+        });
+      } catch {
+        // Non-blocking: build script also synchronizes llms.txt
+      }
+
       setSaveSuccess(true);
       setTimeout(() => {
-        onSaved(status === "published" ? "Article published to the website." : "Draft saved. It isn't visible on the website.");
+        onSaved(status === "published" ? "Article published to the website & synced to llms.txt." : "Draft saved. It isn't visible on the website.");
       }, 800);
     } catch (err) {
       console.error("Failed to save blog post:", err);
@@ -1637,6 +1654,21 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
       setIsSaving(true);
       try {
         await deleteManagedPost(initialPost.slug);
+
+        // Remove from live llms.txt if present
+        try {
+          await fetch("/api/update-llms", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              slug: initialPost.slug,
+              action: "delete",
+            }),
+          });
+        } catch {
+          // Non-blocking
+        }
+
         onSaved("Article deleted.");
       } catch (err) {
         console.error("Delete failed:", err);

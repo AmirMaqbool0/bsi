@@ -5,6 +5,7 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^project-inquiries/?$ project-inquiries.php [L,QSA]
+  RewriteRule ^update-llms/?$ update-llms.php [L,QSA]
 </IfModule>
 
 <IfModule mod_headers.c>

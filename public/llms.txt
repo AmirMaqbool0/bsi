@@ -1,0 +1,52 @@
+# BSi Innovation
+
+> BSi Innovation is a software company and digital agency. We build websites, mobile apps, custom software and AI agents, then help them grow with SEO and digital marketing. Our team is based in Rahim Yar Khan, Pakistan, and works with startups and small to mid-size businesses in the United States, the UAE and worldwide.
+
+Key facts:
+- One team covers strategy, UI/UX design, web and app development, AI agents and automation, SEO, digital marketing and branding.
+- AI products: BSi AI Receptionist, BSi WhatsApp Order Agent and BSi AI Customer Support Agent. We also build custom AI agents.
+- Tech we use: Next.js, React, TypeScript, Node.js, React Native, Firebase, Stripe, AWS, OpenAI.
+- Recent clients include Merqury Shipping LLC (Dubai) and 4 Aces Consultancy FZC (Sharjah).
+- Contact: info@bsinnovation.com · +92 68 5877166 · WhatsApp +971 56 842 8368
+- Start a project: https://bsinnovation.com/start-project
+
+## Main pages
+
+- [Home](https://bsinnovation.com/): Web and app development company and digital agency for startups and growing businesses.
+- [Services](https://bsinnovation.com/services): Custom web and app development services, plus AI agents, SEO, digital marketing, UI/UX and branding.
+- [AI Products](https://bsinnovation.com/products): AI receptionist, WhatsApp ordering agent for restaurants, AI customer support agent and custom AI agents.
+- [About](https://bsinnovation.com/about): Who we are, how we work, where we're based and the clients we serve.
+- [Start a Project](https://bsinnovation.com/start-project): Tell us about your project and get a quote.
+
+## Services
+
+- [Custom Website Development](https://bsinnovation.com/services#web): Fast business websites, landing pages, web apps, customer portals and dashboards.
+- [Custom Mobile App Development](https://bsinnovation.com/services#mobile): iPhone, Android and cross-platform apps, from plan to App Store and Google Play.
+- [AI Agents & Business Automation](https://bsinnovation.com/services#ai): AI agents and workflows that work inside your CRM, calendar, inbox and WhatsApp.
+- [Digital Marketing Services](https://bsinnovation.com/services#marketing): Social media marketing, Google and Meta ads, landing pages and tracking.
+- [Small Business SEO Services](https://bsinnovation.com/services#seo): Technical SEO, on-page SEO, schema and content for Google and AI search.
+- [UI/UX & Product Design](https://bsinnovation.com/services#design): User flows, interface design, design systems and clickable prototypes.
+- [Branding & Brand Identity Design](https://bsinnovation.com/services#brand): Logos, brand guidelines and brand assets.
+- [SaaS & E-commerce Development](https://bsinnovation.com/services#saas): SaaS platforms, subscription billing, Shopify and custom online stores.
+
+## AI products
+
+- [BSi AI Receptionist](https://bsinnovation.com/products#ai-receptionist): Answers business calls, books appointments and sends summaries to your team.
+- [BSi WhatsApp Order Agent](https://bsinnovation.com/products#whatsapp-order-agent): Takes restaurant orders on WhatsApp and sends them to staff.
+- [BSi AI Customer Support Agent](https://bsinnovation.com/products#customer-support-agent): Answers common questions from approved information and hands off to a person.
+- [Custom AI Agents](https://bsinnovation.com/products#custom-ai): AI agents built around one business workflow, in any industry.
+
+## Blog
+
+- [Where AI agents create real value — and where they don’t](https://bsinnovation.com/blog/where-ai-agents-create-real-value): AI agents are most useful when they take on a clear, repeated task inside a real workflow. Here is how to tell a strong use case from an expensive experiment.
+- [Choosing a web stack you won’t have to rebuild in two years](https://bsinnovation.com/blog/choosing-a-web-stack-you-wont-rebuild): The right technology choice is the one your business can maintain, extend and hire for. A practical way to think about frameworks, content and hosting.
+- [SEO is architecture, not an afterthought](https://bsinnovation.com/blog/seo-is-architecture): Search visibility is shaped by how a site is structured, built and written — long before anyone adds keywords. What to get right at the foundation.
+- [Why premium design is a conversion strategy](https://bsinnovation.com/blog/premium-design-is-a-conversion-strategy): Good design is not decoration. Clarity, consistency and attention to detail shape whether a visitor trusts you enough to take the next step.
+- [Single Agent vs Multi-Agent Systems: When More Is Worse](https://bsinnovation.com/blog/single-agent-vs-multi-agent-systems): Google tested 180 agent setups. On step by step work, every multi-agent design lost to a single agent. Here is how to choose, and when to add more agents.
+
+## Optional
+
+- [Blog](https://bsinnovation.com/blog): All articles on AI, web development, design and growth.
+- [LinkedIn](https://www.linkedin.com/company/bsinnovation)
+- [Sitemap](https://bsinnovation.com/sitemap.xml)
+

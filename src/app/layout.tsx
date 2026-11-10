@@ -97,6 +97,12 @@ export default function RootLayout({
           name="msvalidate.01"
           content="47C245EF6D7E9B17074197D55584F33B"
         />
+        <link
+          rel="alternate"
+          type="text/markdown"
+          title="LLMs.txt"
+          href="/llms.txt"
+        />
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body>
