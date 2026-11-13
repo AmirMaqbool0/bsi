@@ -497,25 +497,6 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const coverImageFileInputRef = useRef<HTMLInputElement>(null);
   const modalImageFileInputRef = useRef<HTMLInputElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const [headerHeight, setHeaderHeight] = useState(80);
-
-  // Measure top action bar height dynamically so toolbar sticks seamlessly beneath it
-  useEffect(() => {
-    if (!headerRef.current) return;
-    const el = headerRef.current;
-    const update = () => {
-      if (el) setHeaderHeight(el.offsetHeight);
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    window.addEventListener("resize", update);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", update);
-    };
-  }, []);
 
   // Pre-load mammoth script in background so Word doc parsing is instant
   useEffect(() => {
@@ -995,6 +976,109 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
     setContentHtml(editorRef.current.innerHTML);
   }
 
+  // Paste HTML exactly at the caret (splits the current paragraph if needed, no extra blank lines)
+  function pasteHtmlAtCursor(html: string) {
+    const editor = editorRef.current;
+    if (!editor) return;
+
+    // Prefer the live selection at paste time; fall back to the saved range
+    const sel = window.getSelection();
+    let range: Range | null = null;
+    if (sel && sel.rangeCount > 0) {
+      const r = sel.getRangeAt(0);
+      if (editor.contains(r.commonAncestorContainer)) range = r;
+    }
+    if (
+      !range &&
+      savedRangeRef.current &&
+      savedRangeRef.current.commonAncestorContainer.isConnected &&
+      editor.contains(savedRangeRef.current.commonAncestorContainer)
+    ) {
+      range = savedRangeRef.current;
+    }
+    if (!range) {
+      insertHtmlAtCursor(html);
+      return;
+    }
+
+    // Parse pasted HTML and trim whitespace-only text nodes at the edges
+    const tpl = document.createElement("template");
+    tpl.innerHTML = html.trim();
+    const frag = tpl.content;
+    const isBlank = (n: Node | null) => !!n && n.nodeType === Node.TEXT_NODE && !n.textContent?.trim();
+    while (isBlank(frag.firstChild)) frag.removeChild(frag.firstChild!);
+    while (isBlank(frag.lastChild)) frag.removeChild(frag.lastChild!);
+    if (!frag.firstChild) return;
+
+    const BLOCK_TAGS = /^(P|DIV|H[1-6]|UL|OL|LI|TABLE|FIGURE|BLOCKQUOTE|HR|PRE|SECTION|ARTICLE|HEADER|FOOTER)$/;
+    const isBlockNode = (n: Node) => n.nodeType === Node.ELEMENT_NODE && BLOCK_TAGS.test(n.nodeName.toUpperCase());
+
+    // A single pasted paragraph is inserted inline (just its contents) so no new line is created
+    if (
+      frag.childNodes.length === 1 &&
+      ["P", "DIV"].includes(frag.firstChild.nodeName.toUpperCase()) &&
+      !Array.from(frag.firstChild.childNodes).some(isBlockNode)
+    ) {
+      const only = frag.firstChild;
+      while (only.firstChild) frag.insertBefore(only.firstChild, only);
+      frag.removeChild(only);
+    }
+
+    const hasBlocks = Array.from(frag.childNodes).some(isBlockNode);
+    const lastNode = frag.lastChild;
+
+    range.deleteContents();
+
+    if (hasBlocks) {
+      // Find the paragraph / heading that contains the caret
+      let block: Node | null = range.startContainer;
+      while (block && block !== editor && !/^(P|H[1-6]|PRE)$/.test(block.nodeName.toUpperCase())) {
+        block = block.parentNode;
+      }
+
+      if (block && block !== editor && block.parentNode) {
+        // Split that block at the caret: [head] + pasted blocks + [tail]
+        const tailRange = document.createRange();
+        tailRange.setStart(range.startContainer, range.startOffset);
+        tailRange.setEnd(block, block.childNodes.length);
+        const tailContent = tailRange.extractContents();
+        const tail = (block as Element).cloneNode(false) as Element;
+        tail.appendChild(tailContent);
+
+        const parent = block.parentNode;
+        const after = block.nextSibling;
+        parent.insertBefore(frag, after);
+        if (tail.textContent?.trim() || tail.querySelector("img, iframe, video, br")) {
+          parent.insertBefore(tail, lastNode ? lastNode.nextSibling : after);
+        }
+        if (!block.textContent?.trim() && !(block as Element).querySelector("img, iframe, video")) {
+          parent.removeChild(block);
+        }
+      } else {
+        range.insertNode(frag);
+      }
+    } else {
+      range.insertNode(frag);
+    }
+
+    // Place caret right after the pasted content
+    if (lastNode && lastNode.isConnected && sel) {
+      const newRange = document.createRange();
+      if (lastNode.nodeType === Node.ELEMENT_NODE && isBlockNode(lastNode)) {
+        newRange.selectNodeContents(lastNode);
+        newRange.collapse(false);
+      } else {
+        newRange.setStartAfter(lastNode);
+        newRange.collapse(true);
+      }
+      sel.removeAllRanges();
+      sel.addRange(newRange);
+      savedRangeRef.current = newRange.cloneRange();
+    }
+
+    setContentHtml(editor.innerHTML);
+  }
+
   // Handle Direct Canvas Paste (Ctrl+V / Cmd+V)
   function handleVisualPaste(e: React.ClipboardEvent<HTMLDivElement>) {
     const html = e.clipboardData.getData("text/html");
@@ -1029,7 +1113,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
         const match = plain.match(/<h1[^>]*>([^<]+)<\/h1>/i);
         if (match && match[1]) setTitle(match[1].trim());
       }
-      insertHtmlAtCursor(insertData);
+      pasteHtmlAtCursor(insertData);
     }
   }
 
@@ -1683,8 +1767,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
     <div className="space-y-6 text-slate-800">
       {/* Top Action Header Bar */}
       <div
-        ref={headerRef}
-        className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-white border border-slate-100 p-4 sm:p-5 shadow-[0_4px_24px_rgba(0,0,0,0.02)] sticky top-3 z-40"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-white border border-slate-100 p-4 sm:p-5 shadow-[0_4px_24px_rgba(0,0,0,0.02)]"
       >
         <div className="flex items-center gap-3">
           <button
@@ -1866,8 +1949,8 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
 
               {/* Sticky Formatting Toolbar & Workspace Banner */}
               <div
-                style={{ top: `${headerHeight + 16}px` }}
-                className="sticky z-30 bg-slate-50/98 backdrop-blur-md border-y border-slate-200/90 shadow-xs transition-[top] duration-100"
+                style={{ position: "sticky", top: 0, zIndex: 30 }}
+                className="sticky top-0 z-30 bg-slate-50 border-y border-slate-200/90 shadow-sm"
               >
                 {/* Heavy-Level Visual WYSIWYG Formatting Toolbar */}
                 <div className="px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold border-b border-slate-200/60">

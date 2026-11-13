@@ -325,9 +325,9 @@ export function ProjectInquiry() {
                             data.phone && `Phone: ${data.phone}`,
                             data.companyName && `Company: ${data.companyName}`,
                             data.services.length > 0 &&
-                              `Services: ${data.services.join(', ')}`,
+                            `Services: ${data.services.join(', ')}`,
                             data.projectDescription &&
-                              `Description: ${data.projectDescription}`,
+                            `Description: ${data.projectDescription}`,
                             data.budgetRange && `Budget: ${data.budgetRange}`,
                             data.timeline && `Timeline: ${data.timeline}`,
                           ]
