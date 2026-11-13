@@ -42,7 +42,16 @@ export function cleanSpansAndHeadings(root: { querySelectorAll: Element['querySe
     b.replaceWith(...Array.from(b.childNodes));
   });
 
-  // 4. Unwrap legacy font tags
+  // 4. Headings inside table cells become paragraphs (older posts saved them that way)
+  root
+    .querySelectorAll('td h1, td h2, td h3, td h4, td h5, td h6, th h1, th h2, th h3, th h4, th h5, th h6')
+    .forEach((heading) => {
+      const p = heading.ownerDocument.createElement('p');
+      p.append(...Array.from(heading.childNodes));
+      heading.replaceWith(p);
+    });
+
+  // 5. Unwrap legacy font tags
   root.querySelectorAll('font').forEach((f) => {
     f.replaceWith(...Array.from(f.childNodes));
   });

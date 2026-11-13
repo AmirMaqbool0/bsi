@@ -137,7 +137,9 @@ function cleanHeadingNode(el: HTMLElement, tag: "h2" | "h3") {
 
 // Clean Word / Docs / Raw pasted HTML while catching all semantic tags (headings, tables, bold, lists, quotes, images)
 // and strictly stripping/unwrapping all <span> tags so headings render cleanly as <h2> on the website.
-function cleanPastedWordHtml(html: string): string {
+// `detectHeadings` turns standalone bold lines into <h2>. It suits pasted or imported Word
+// content, but not saving: there it would undo a line the author set back to a paragraph.
+function cleanPastedWordHtml(html: string, { detectHeadings = true }: { detectHeadings?: boolean } = {}): string {
   if (typeof window === "undefined") return html;
   
   // Remove XML comments and conditional comments like <!--[if ...]>...<![endif]-->
@@ -243,7 +245,9 @@ function cleanPastedWordHtml(html: string): string {
   });
 
   // 4. Auto-detect standalone bold paragraphs as headings (e.g. Word documents where authors bolded a line instead of using Heading 2)
-  doc.querySelectorAll("p").forEach((p) => {
+  // Table cells, list items and quotes are never section headings.
+  if (detectHeadings) doc.querySelectorAll("p").forEach((p) => {
+    if (p.closest("table, li, blockquote")) return;
     const text = (p.textContent || "").trim();
     if (text.length >= 3 && text.length <= 130) {
       const firstChild = p.firstElementChild;
@@ -265,6 +269,13 @@ function cleanPastedWordHtml(html: string): string {
         p.replaceWith(h2);
       }
     }
+  });
+
+  // 4b. Headings don't belong inside table cells: keep the text, as a paragraph.
+  doc.querySelectorAll("td h1, td h2, td h3, td h4, td h5, td h6, th h1, th h2, th h3, th h4, th h5, th h6").forEach((heading) => {
+    const p = doc.createElement("p");
+    p.innerHTML = heading.innerHTML;
+    heading.replaceWith(p);
   });
 
   // 5. Clean and format all elements
@@ -1646,7 +1657,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
       : editorRef.current?.innerHTML || contentHtml;
 
     // Clean any lingering Word spans, redundant markup, or messy spans before saving
-    const sanitizedHtml = cleanPastedWordHtml(currentHtml);
+    const sanitizedHtml = cleanPastedWordHtml(currentHtml, { detectHeadings: false });
 
     const tempDiv = document.createElement("div");
     tempDiv.innerHTML = sanitizedHtml;
