@@ -57,17 +57,6 @@ export function InquiryAside({ step, done }: { step: number; done: boolean }) {
           WhatsApp {siteConfig.contact.whatsapp}
         </a>
       </p>
-      <p className="iq-aside__direct">
-        UAE: <a href={phoneHref(siteConfig.contact.uae)}>Call {siteConfig.contact.uae}</a>{' '}
-        or{' '}
-        <a
-          href={whatsappHref(siteConfig.contact.uae)}
-          target="_blank"
-          rel="noreferrer"
-        >
-          WhatsApp
-        </a>
-      </p>
     </aside>
   );
 }

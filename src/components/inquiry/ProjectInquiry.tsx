@@ -344,20 +344,7 @@ export function ProjectInquiry() {
                     <a href={phoneHref()}>{siteConfig.contact.phone}</a> ·{' '}
                     <a href={whatsappHref()} target="_blank" rel="noreferrer">
                       WhatsApp {siteConfig.contact.whatsapp}
-                    </a>{' '}
-                    ·{' '}
-                    <a href={phoneHref(siteConfig.contact.uae)}>
-                      {siteConfig.contact.uae}
-                    </a>{' '}
-                    (
-                    <a
-                      href={whatsappHref(siteConfig.contact.uae)}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      WhatsApp
                     </a>
-                    )
                   </p>
                 </div>
               )}

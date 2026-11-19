@@ -186,20 +186,6 @@ export function Navbar() {
               WhatsApp {siteConfig.contact.whatsapp}
             </a>
           )}
-          {siteConfig.contact.uae && (
-            <a href={phoneHref(siteConfig.contact.uae)}>
-              Call {siteConfig.contact.uae}
-            </a>
-          )}
-          {siteConfig.contact.uae && (
-            <a
-              href={whatsappHref(siteConfig.contact.uae)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              WhatsApp {siteConfig.contact.uae}
-            </a>
-          )}
           {activeSocials.map((s) => (
             <a key={s.label} href={s.url} target="_blank" rel="noreferrer">
               {s.label}

@@ -31,8 +31,7 @@ export const siteConfig = {
   contact: {
     email: 'info@bsinnovation.com',
     phone: '+92-68-5877166' as string, // landline — calls
-    whatsapp: '+971 56 842 8368' as string, // WhatsApp
-    uae: '+971 55 406 5212' as string, // UAE mobile — calls + WhatsApp
+    whatsapp: '+971 55 406 5212' as string, // UAE mobile — calls + WhatsApp
     location: 'Punjab, Pakistan' as string,
   },
   socials: [

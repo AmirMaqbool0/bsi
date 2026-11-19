@@ -50,7 +50,7 @@ function SocialIcon({ label }: { label: string }) {
 
 export function Footer() {
   const year = new Date().getFullYear();
-  const { email, phone, whatsapp, uae, location } = siteConfig.contact;
+  const { email, phone, whatsapp, location } = siteConfig.contact;
   return (
     <footer className="footer" aria-labelledby="footer-title">
       <div className="container">
@@ -153,30 +153,6 @@ export function Footer() {
                       </span>
                       {whatsapp}{' '}
                       <span className="footer__muted">(WhatsApp)</span>
-                    </a>
-                  </li>
-                )}
-                {uae && (
-                  <li>
-                    <a
-                      href={phoneHref(uae)}
-                      className="footer__link footer__contact-link"
-                      data-cursor="link"
-                    >
-                      <span className="footer__contact-icon" aria-hidden="true">
-                        <Phone />
-                      </span>
-                      <span className="sr-only">Call </span>
-                      {uae}
-                    </a>{' '}
-                    <a
-                      href={whatsappHref(uae)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="footer__link footer__muted"
-                      data-cursor="link"
-                    >
-                      (Call / WhatsApp)
                     </a>
                   </li>
                 )}
