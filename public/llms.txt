@@ -7,7 +7,7 @@ Key facts:
 - AI products: BSi AI Receptionist, BSi WhatsApp Order Agent and BSi AI Customer Support Agent. We also build custom AI agents.
 - Tech we use: Next.js, React, TypeScript, Node.js, React Native, Firebase, Stripe, AWS, OpenAI.
 - Recent clients include Merqury Shipping LLC (Dubai) and 4 Aces Consultancy FZC (Sharjah).
-- Contact: info@bsinnovation.com · +92 68 5877166 · WhatsApp +971 56 842 8368
+- Contact: info@bsinnovation.com · +92 68 5877166 · WhatsApp +971 56 842 8368 · +971 55 406 5212 (call & WhatsApp)
 - Start a project: https://bsinnovation.com/start-project
 
 ## Main pages

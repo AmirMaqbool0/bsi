@@ -13,16 +13,29 @@ export const organizationSchema = {
   description: siteConfig.description,
   email: siteConfig.contact.email,
   ...(siteConfig.contact.phone ? { telephone: siteConfig.contact.phone } : {}),
-  ...(siteConfig.contact.whatsapp
-    ? {
-        contactPoint: {
-          '@type': 'ContactPoint',
-          contactType: 'customer service',
-          telephone: siteConfig.contact.whatsapp,
-          description: 'WhatsApp',
-        },
-      }
-    : {}),
+  contactPoint: [
+    ...(siteConfig.contact.whatsapp
+      ? [
+          {
+            '@type': 'ContactPoint',
+            contactType: 'customer service',
+            telephone: siteConfig.contact.whatsapp,
+            description: 'WhatsApp',
+          },
+        ]
+      : []),
+    ...(siteConfig.contact.uae
+      ? [
+          {
+            '@type': 'ContactPoint',
+            contactType: 'customer service',
+            telephone: siteConfig.contact.uae,
+            areaServed: 'AE',
+            description: 'Phone and WhatsApp',
+          },
+        ]
+      : []),
+  ],
   ...(activeSocials.length ? { sameAs: activeSocials.map((s) => s.url) } : {}),
   knowsAbout: siteConfig.keywords,
 };

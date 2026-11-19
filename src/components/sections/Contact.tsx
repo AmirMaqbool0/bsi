@@ -238,6 +238,20 @@ export function Contact() {
               WhatsApp {siteConfig.contact.whatsapp}
             </a>
           </p>
+          <p className="contact__direct">
+            UAE: call{' '}
+            <a href={phoneHref(siteConfig.contact.uae)}>
+              {siteConfig.contact.uae}
+            </a>{' '}
+            or{' '}
+            <a
+              href={whatsappHref(siteConfig.contact.uae)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              WhatsApp
+            </a>
+          </p>
         </div>
 
         <form className="inquiry" onSubmit={submit} noValidate>
