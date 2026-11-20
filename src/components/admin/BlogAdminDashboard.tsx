@@ -450,10 +450,12 @@ export function BlogAdminDashboard() {
                 ))}
               </div>
             </div>
-            <p className="mt-4 text-xs text-slate-500">
-              The website also shows {builtInPosts.length} built-in articles that
-              live in the site code, so they aren&rsquo;t listed or editable here.
-            </p>
+            {builtInPosts.length > 0 && (
+              <p className="mt-4 text-xs text-slate-500">
+                The website also shows {builtInPosts.length} built-in articles that
+                live in the site code, so they aren&rsquo;t listed or editable here.
+              </p>
+            )}
           </>
         )}
       </div>

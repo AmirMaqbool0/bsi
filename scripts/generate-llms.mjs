@@ -6,28 +6,7 @@ const FIRESTORE_URL = `https://firestore.googleapis.com/v1/projects/bsinnovation
 const LLMS_PATH = join(process.cwd(), 'public', 'llms.txt');
 
 // Hardcoded built-in posts fallback in case offline or module not loaded
-const BUILT_IN_POSTS = [
-  {
-    title: 'Where AI agents create real value — and where they don’t',
-    slug: 'where-ai-agents-create-real-value',
-    excerpt: 'AI agents are most useful when they take on a clear, repeated task inside a real workflow. Here is how to tell a strong use case from an expensive experiment.',
-  },
-  {
-    title: 'Choosing a web stack you won’t have to rebuild in two years',
-    slug: 'choosing-a-web-stack-you-wont-rebuild',
-    excerpt: 'The right technology choice is the one your business can maintain, extend and hire for. A practical way to think about frameworks, content and hosting.',
-  },
-  {
-    title: 'SEO is architecture, not an afterthought',
-    slug: 'seo-is-architecture',
-    excerpt: 'Search visibility is shaped by how a site is structured, built and written — long before anyone adds keywords. What to get right at the foundation.',
-  },
-  {
-    title: 'Why premium design is a conversion strategy',
-    slug: 'premium-design-is-a-conversion-strategy',
-    excerpt: 'Good design is not decoration. Clarity, consistency and attention to detail shape whether a visitor trusts you enough to take the next step.',
-  },
-];
+const BUILT_IN_POSTS = [];
 
 async function fetchFirestorePosts() {
   try {

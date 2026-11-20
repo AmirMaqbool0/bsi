@@ -157,6 +157,12 @@ export function BlogListing({
     return [lead, cards.filter((card) => card !== lead)] as const;
   }, [builtIn, managed]);
 
+  if (!featured) {
+    return (
+      <p className="page__lede">New articles are on the way. Check back soon.</p>
+    );
+  }
+
   return (
     <>
       <CardLink card={featured} className="blog-feature">
