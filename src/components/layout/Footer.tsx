@@ -157,11 +157,20 @@ export function Footer() {
                   </li>
                 )}
                 {location && (
-                  <li className="footer__contact-location footer__muted">
-                    <span className="footer__contact-icon" aria-hidden="true">
-                      <MapPin />
-                    </span>
-                    {location}
+                  <li>
+                    <a
+                      href={siteConfig.googleBusiness.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="footer__link footer__contact-link"
+                      data-cursor="link"
+                    >
+                      <span className="footer__contact-icon" aria-hidden="true">
+                        <MapPin />
+                      </span>
+                      {location}{' '}
+                      <span className="footer__muted">(Google Maps)</span>
+                    </a>
                   </li>
                 )}
               </ul>

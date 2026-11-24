@@ -23,7 +23,12 @@ export const organizationSchema = {
         },
       }
     : {}),
-  ...(activeSocials.length ? { sameAs: activeSocials.map((s) => s.url) } : {}),
+  hasMap: siteConfig.googleBusiness.mapsUrl,
+  sameAs: [
+    ...activeSocials.map((s) => s.url),
+    siteConfig.googleBusiness.mapsUrl,
+    siteConfig.googleBusiness.url,
+  ],
   knowsAbout: siteConfig.keywords,
 };
 

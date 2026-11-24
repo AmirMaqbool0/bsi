@@ -34,6 +34,15 @@ export const siteConfig = {
     whatsapp: '+971 55 406 5212' as string, // UAE mobile — calls + WhatsApp
     location: 'Punjab, Pakistan' as string,
   },
+  /**
+   * Google Business Profile (BS Innovation). Linked from the footer and listed in
+   * the Organization schema (sameAs/hasMap) so Google ties the site to the listing.
+   * Keep name, phone and address on the site identical to the GBP listing.
+   */
+  googleBusiness: {
+    url: 'https://share.google/wyia5CUNebkO4mGgA',
+    mapsUrl: 'https://www.google.com/maps?kgmid=/g/11p2twbdv9',
+  },
   socials: [
     // TODO: add real profile URLs — entries with an empty url are hidden.
     { label: 'LinkedIn', url: 'https://www.linkedin.com/company/bsinnovation' },
