@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
-import { blogIntro, posts } from '@/content/blog';
+import { pageMetadata } from '@/lib/content/pageMetadata';
+import { PageContent } from '@/components/common/PageContent';
+import { posts } from '@/content/blog';
 import { getManagedPosts } from '@/lib/blogData.server';
 import { postPath } from '@/lib/managedPosts';
 import { JsonLd } from '@/components/common/JsonLd';
+import { BlogIntroText } from '@/components/blog/BlogIntroText';
 import { BlogCta } from '@/components/blog/BlogCta';
 import { BlogListing } from '@/components/blog/BlogListing';
 import { RevealSection } from '@/components/ui/RevealSection';
@@ -11,31 +14,8 @@ import { RevealSection } from '@/components/ui/RevealSection';
 /** Refreshed when /admin publishes or deletes a post, and at least every 5 minutes. */
 export const revalidate = 300;
 
-const title = 'Blog | BSi Innovation — AI, Digital Products, Design & Growth';
-const description =
-  'Practical articles from BSi Innovation on AI agents, web development, SEO, design and building digital systems that grow with your business.';
-
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  alternates: { canonical: '/blog' },
-  openGraph: {
-    type: 'website',
-    url: `${siteConfig.url}/blog`,
-    siteName: siteConfig.name,
-    title,
-    description,
-    images: [
-      { url: '/og.jpg', width: 1200, height: 630, alt: 'BSi Innovation' },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-    images: ['/og.jpg'],
-  },
-};
+export const generateMetadata = (): Promise<Metadata> =>
+  pageMetadata('seo.blog', '/blog');
 
 /** The blog index: a featured post, then the rest of the archive (see BlogListing). */
 export default async function BlogPage() {
@@ -63,29 +43,33 @@ export default async function BlogPage() {
     ],
   };
   return (
-    <div className="page blog">
-      <JsonLd schema={schema} />
-      <header className="page__hero container">
-        <p className="eyebrow">
-          <span className="eyebrow__dot" aria-hidden="true" />
-          <span>{blogIntro.eyebrow}</span>
-        </p>
-        <h1 className="page__title">
-          {blogIntro.title[0]}{' '}
-          <span className="text-silver">{blogIntro.title[1]}</span>
-        </h1>
-        <p className="page__lede">{blogIntro.copy}</p>
-      </header>
+    <PageContent scope="blog">
+      <div className="page blog">
+        <JsonLd schema={schema} />
+        <header className="page__hero container">
+          <p className="eyebrow">
+            <span className="eyebrow__dot" aria-hidden="true" />
+            <span>
+              <BlogIntroText part="eyebrow" />
+            </span>
+          </p>
+          <h1 className="page__title">
+            <BlogIntroText part="title" />{' '}
+            <span className="text-silver">
+              <BlogIntroText part="accent" />
+            </span>
+          </h1>
+          <p className="page__lede">
+            <BlogIntroText part="copy" />
+          </p>
+        </header>
 
-      <RevealSection className="container">
-        <BlogListing builtIn={posts} managed={managed} />
+        <RevealSection className="container">
+          <BlogListing builtIn={posts} managed={managed} />
 
-        <BlogCta
-          title="Have a project in mind?"
-          copy="Tell us what you’re building and we’ll help work out the right next step."
-          reveal
-        />
-      </RevealSection>
-    </div>
+          <BlogCta place="blog" reveal />
+        </RevealSection>
+      </div>
+    </PageContent>
   );
 }

@@ -7,6 +7,12 @@
 import { siteConfig } from '@/config/site';
 import type { BlogPost } from '@/content/blog';
 import { firebaseConfig } from './firebaseConfig';
+import {
+  FIRESTORE_ROOT,
+  fromFields,
+  requestInit,
+  type Fields,
+} from './firestoreRest';
 
 /** A blog category. Posts refer to it by name; the slug is its /blog/category/<slug> page. */
 export interface BlogCategory {
@@ -107,7 +113,9 @@ export function normalizePost(
     excerpt: isString(data.excerpt) ? data.excerpt : '',
     category: category || FALLBACK_CATEGORY,
     readTime: isString(data.readTime) ? data.readTime : '',
-    publishedAt: isString(data.publishedAt) ? data.publishedAt.slice(0, 10) : '',
+    publishedAt: isString(data.publishedAt)
+      ? data.publishedAt.slice(0, 10)
+      : '',
     featured: data.featured === true,
     image: /^(https:\/\/|\/|data:image\/)/.test(image) ? image : '',
     imageAlt: isString(data.imageAlt) ? data.imageAlt : '',
@@ -226,8 +234,6 @@ export function articleSchemaFor(post: ManagedPost): object {
 
 /* ---------- Firestore REST ---------- */
 
-const API_ROOT = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
-
 /** Fields the blog index needs: leaves out the article body to keep the response small. */
 const LIST_FIELDS = [
   'slug',
@@ -244,37 +250,10 @@ const LIST_FIELDS = [
   'author',
 ];
 
-function fromValue(value: Record<string, unknown>): unknown {
-  if ('stringValue' in value) return value.stringValue;
-  if ('booleanValue' in value) return value.booleanValue;
-  if ('integerValue' in value) return Number(value.integerValue);
-  if ('doubleValue' in value) return value.doubleValue;
-  if ('timestampValue' in value) return value.timestampValue;
-  if ('arrayValue' in value) {
-    const { values = [] } = value.arrayValue as {
-      values?: Record<string, unknown>[];
-    };
-    return values.map(fromValue);
-  }
-  if ('mapValue' in value) {
-    const { fields = {} } = value.mapValue as {
-      fields?: Record<string, Record<string, unknown>>;
-    };
-    return fromFields(fields);
-  }
-  return null;
-}
-
-function fromFields(fields: Record<string, Record<string, unknown>>) {
-  return Object.fromEntries(
-    Object.entries(fields).map(([key, value]) => [key, fromValue(value)])
-  );
-}
-
 const decode = (document: {
   name: string;
   updateTime?: string;
-  fields?: Record<string, Record<string, unknown>>;
+  fields?: Fields;
 }): ManagedPost => ({
   ...normalizePost(
     fromFields(document.fields ?? {}),
@@ -283,19 +262,13 @@ const decode = (document: {
   updatedAt: document.updateTime,
 });
 
-/** Always fresh: blogData.server.ts does the caching. */
-const requestInit = (): RequestInit => ({
-  signal: AbortSignal.timeout(10_000),
-  cache: 'no-store',
-});
-
 const newestFirst = (a: ManagedPost, b: ManagedPost) =>
   b.publishedAt.localeCompare(a.publishedAt);
 
 /** Published posts without their bodies. Throws when Firestore can't be reached. */
 export async function fetchPublishedPosts(): Promise<ManagedPost[]> {
   const response = await fetch(
-    `${API_ROOT}:runQuery?key=${firebaseConfig.apiKey}`,
+    `${FIRESTORE_ROOT}:runQuery?key=${firebaseConfig.apiKey}`,
     {
       ...requestInit(),
       method: 'POST',
@@ -334,7 +307,7 @@ export async function fetchPublishedPost(
 ): Promise<ManagedPost | null> {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null;
   const response = await fetch(
-    `${API_ROOT}/blog_posts/${slug}?key=${firebaseConfig.apiKey}`,
+    `${FIRESTORE_ROOT}/blog_posts/${slug}?key=${firebaseConfig.apiKey}`,
     requestInit()
   );
   if (response.status === 403 || response.status === 404) return null;
@@ -346,7 +319,7 @@ export async function fetchPublishedPost(
 /** The category list from /admin, or the defaults when none has been saved. */
 export async function fetchCategories(): Promise<BlogCategory[]> {
   const response = await fetch(
-    `${API_ROOT}/blog_settings/categories?key=${firebaseConfig.apiKey}`,
+    `${FIRESTORE_ROOT}/blog_settings/categories?key=${firebaseConfig.apiKey}`,
     requestInit()
   );
   if (response.status === 403 || response.status === 404) {

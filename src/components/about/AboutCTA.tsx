@@ -1,7 +1,9 @@
 'use client';
 
+import { aboutCtaCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
 import { useRef } from 'react';
-import { coreIdea } from '@/content/about';
+import { coreIdea as coreIdeaDefault } from '@/content/about';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { HeroVisual } from '@/components/visuals/HeroVisual';
@@ -12,6 +14,8 @@ import { MagneticButton } from '@/components/ui/MagneticButton';
  * and the pipeline (Idea → … → Growth) resolves into the next idea.
  */
 export function AboutCTA() {
+  const coreIdea = useContent('about.coreIdea', coreIdeaDefault);
+  const copy = useContent('copy.about.aboutCta', aboutCtaCopy);
   const sphereProgress = useRef(0);
 
   const ref = useGsap<HTMLElement>((_ctx, root) => {
@@ -74,29 +78,26 @@ export function AboutCTA() {
           {coreIdea.steps.map((s) => (
             <li key={s.word}>{s.word}</li>
           ))}
-          <li className="is-next">Next idea</li>
+          <li className="is-next">{copy.text}</li>
         </ol>
         <h2 id="ab-cta-title" className="ab-cta__title">
           <span className="ab-cta__mask">
-            <span className="ab-cta__row">Have an idea?</span>
+            <span className="ab-cta__row">{copy.heading}</span>
           </span>
           <span className="ab-cta__mask">
-            <span className="ab-cta__row">Let&rsquo;s turn it into</span>
+            <span className="ab-cta__row">{copy.heading2}</span>
           </span>
           <span className="ab-cta__mask">
-            <span className="ab-cta__row text-silver">something real.</span>
+            <span className="ab-cta__row text-silver">
+              {copy.headingAccent}
+            </span>
           </span>
         </h2>
-        <p className="ab-cta__sub">
-          Tell us what you&rsquo;re building, the problem you want to solve, or
-          where you want to go next.
-        </p>
+        <p className="ab-cta__sub">{copy.text2}</p>
         <div className="ab-cta__actions">
-          <MagneticButton href="/start-project">
-            Start a Project
-          </MagneticButton>
+          <MagneticButton href="/start-project">{copy.button}</MagneticButton>
           <MagneticButton href="/services" variant="ghost">
-            Explore Our Services
+            {copy.button2}
           </MagneticButton>
         </div>
       </div>

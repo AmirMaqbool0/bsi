@@ -1,6 +1,8 @@
 'use client';
 
-import { companyStats } from '@/content/company';
+import { impactCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
+import { companyStats as companyStatsDefault } from '@/content/company';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import type { ReactNode } from 'react';
@@ -18,17 +20,14 @@ interface ImpactProps {
 /** Counters animate from zero when a verified value is set in content/company.ts. */
 export function Impact({
   index = '011',
-  eyebrow = 'Impact',
-  title = (
-    <>
-      Measured in outcomes,{' '}
-      <span className="text-silver">not deliverables.</span>
-    </>
-  ),
-  intro = 'We judge every project by what it changes for your business: more leads, faster work and fewer hours lost to admin. These are the numbers we track.',
+  eyebrow,
+  title,
+  intro,
   className = '',
   children,
 }: ImpactProps = {}) {
+  const copy = useContent('copy.home.impact', impactCopy);
+  const companyStats = useContent('company.companyStats', companyStatsDefault);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -79,10 +78,17 @@ export function Impact({
       <div className="container">
         <SectionHeading
           index={index}
-          eyebrow={eyebrow}
+          eyebrow={eyebrow ?? copy.smallLabel}
           id="impact-title"
-          title={title}
-          intro={intro}
+          title={
+            title ?? (
+              <>
+                {copy.heading}{' '}
+                <span className="text-silver">{copy.headingAccent}</span>
+              </>
+            )
+          }
+          intro={intro ?? copy.introText}
         />
         <dl className="impact__grid">
           {companyStats.map((s) => (
@@ -93,7 +99,7 @@ export function Impact({
               <dt className="stat__label">{s.label}</dt>
               <dd className="stat__value">
                 {s.value === null ? (
-                  <span title="Placeholder — set a verified value in src/content/company.ts">
+                  <span title="Placeholder — set a value in /admin">
                     {s.placeholder}
                   </span>
                 ) : (

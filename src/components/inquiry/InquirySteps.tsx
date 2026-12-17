@@ -1,10 +1,12 @@
 'use client';
 
+import { inquiryStepsCopy } from '@/content/copy/start';
+import { useContent } from '@/components/common/ContentProvider';
 import { Pencil } from 'lucide-react';
 import {
   inquiryLimits as L,
-  inquiryOptions as O,
-  inquirySteps,
+  inquiryOptions,
+  inquirySteps as inquiryStepsDefault,
   labelOf,
   type StepKey,
 } from '@/content/inquiry';
@@ -27,12 +29,14 @@ export function InquiryStepFields({
   errors: FieldErrors;
   onEdit: (step: number) => void;
 }) {
+  const copy = useContent('copy.start.inquirySteps', inquiryStepsCopy);
+  const O = useContent('inquiry.inquiryOptions', inquiryOptions);
   switch (step) {
     case 'services':
       return (
         <ChoiceGroup
           name="services"
-          legend="Services"
+          legend={copy.question}
           options={O.services}
           value={data.services}
           onChange={(v) => set('services', v as string[])}
@@ -46,28 +50,28 @@ export function InquiryStepFields({
         <>
           <TextField
             name="projectDescription"
-            label="Project description"
+            label={copy.fieldLabel}
             value={data.projectDescription}
             onChange={(v) => set('projectDescription', v)}
             required
             multiline
             counter
             maxLength={L.projectDescription}
-            placeholder="Tell us what you want to build, what problem you’re solving, or what you’d like to improve..."
+            placeholder={copy.placeholder}
             error={errors.projectDescription}
           />
           <TextField
             name="projectName"
-            label="Project name"
+            label={copy.fieldLabel2}
             value={data.projectName}
             onChange={(v) => set('projectName', v)}
             maxLength={L.projectName}
-            placeholder="A working title, if you have one"
+            placeholder={copy.placeholder2}
             error={errors.projectName}
           />
           <ChoiceGroup
             name="projectTypes"
-            legend="Project type"
+            legend={copy.question2}
             options={O.projectTypes}
             value={data.projectTypes}
             onChange={(v) => set('projectTypes', v as string[])}
@@ -79,7 +83,7 @@ export function InquiryStepFields({
       return (
         <ChoiceGroup
           name="goals"
-          legend="Business goals"
+          legend={copy.question3}
           options={O.goals}
           value={data.goals}
           onChange={(v) => set('goals', v as string[])}
@@ -92,8 +96,8 @@ export function InquiryStepFields({
         <>
           <ChoiceGroup
             name="budgetRange"
-            legend="Budget range"
-            hint="A rough range for context — not a quote or a published price."
+            legend={copy.question4}
+            hint={copy.hint}
             options={O.budgets}
             value={data.budgetRange}
             onChange={(v) => set('budgetRange', v as string)}
@@ -101,7 +105,7 @@ export function InquiryStepFields({
           />
           <ChoiceGroup
             name="timeline"
-            legend="Preferred timeline"
+            legend={copy.question5}
             options={O.timelines}
             value={data.timeline}
             onChange={(v) => set('timeline', v as string)}
@@ -109,7 +113,7 @@ export function InquiryStepFields({
           />
           <ChoiceGroup
             name="priority"
-            legend="What matters most to you?"
+            legend={copy.question6}
             options={O.priorities}
             value={data.priority}
             onChange={(v) => set('priority', v as string)}
@@ -123,7 +127,7 @@ export function InquiryStepFields({
           <div className="iq-row">
             <TextField
               name="fullName"
-              label="Full name"
+              label={copy.fieldLabel3}
               value={data.fullName}
               onChange={(v) => set('fullName', v)}
               required
@@ -133,7 +137,7 @@ export function InquiryStepFields({
             />
             <TextField
               name="email"
-              label="Business email"
+              label={copy.fieldLabel4}
               type="email"
               inputMode="email"
               value={data.email}
@@ -141,14 +145,14 @@ export function InquiryStepFields({
               required
               autoComplete="email"
               maxLength={L.email}
-              placeholder="you@company.com"
+              placeholder={copy.placeholder3}
               error={errors.email}
             />
           </div>
           <div className="iq-row">
             <TextField
               name="companyName"
-              label="Company name"
+              label={copy.fieldLabel5}
               value={data.companyName}
               onChange={(v) => set('companyName', v)}
               autoComplete="organization"
@@ -157,21 +161,21 @@ export function InquiryStepFields({
             />
             <TextField
               name="website"
-              label="Website"
+              label={copy.fieldLabel6}
               type="url"
               inputMode="url"
               value={data.website}
               onChange={(v) => set('website', v)}
               autoComplete="url"
               maxLength={L.website}
-              placeholder="example.com"
+              placeholder={copy.placeholder4}
               error={errors.website}
             />
           </div>
           <div className="iq-row">
             <TextField
               name="phone"
-              label="Phone number"
+              label={copy.fieldLabel7}
               type="tel"
               inputMode="tel"
               value={data.phone}
@@ -183,7 +187,7 @@ export function InquiryStepFields({
             />
             <TextField
               name="country"
-              label="Country or region"
+              label={copy.fieldLabel8}
               value={data.country}
               onChange={(v) => set('country', v)}
               autoComplete="country-name"
@@ -193,7 +197,7 @@ export function InquiryStepFields({
           </div>
           <ChoiceGroup
             name="preferredContact"
-            legend="Preferred contact method"
+            legend={copy.question7}
             options={O.contactMethods}
             value={data.preferredContact}
             onChange={(v) => set('preferredContact', v as string)}
@@ -212,37 +216,46 @@ function InquiryReview({
   data: InquiryData;
   onEdit: (step: number) => void;
 }) {
+  const inquirySteps = useContent('inquiry.inquirySteps', inquiryStepsDefault);
+  const copy = useContent('copy.start.inquirySteps', inquiryStepsCopy);
+  const O = useContent('inquiry.inquiryOptions', inquiryOptions);
   const list = (ids: string[], opts: { id: string; label: string }[]) =>
     ids.map((id) => labelOf(opts, id)).join(', ');
   const sections: { step: number; items: [string, string][] }[] = [
-    { step: 0, items: [['Services', list(data.services, O.services)]] },
+    {
+      step: 0,
+      items: [[copy.reviewServices, list(data.services, O.services)]],
+    },
     {
       step: 1,
       items: [
-        ['Project', data.projectName],
-        ['Description', data.projectDescription],
-        ['Project type', list(data.projectTypes, O.projectTypes)],
+        [copy.reviewProject, data.projectName],
+        [copy.reviewDescription, data.projectDescription],
+        [copy.reviewProjectType, list(data.projectTypes, O.projectTypes)],
       ],
     },
-    { step: 2, items: [['Goals', list(data.goals, O.goals)]] },
+    { step: 2, items: [[copy.reviewGoals, list(data.goals, O.goals)]] },
     {
       step: 3,
       items: [
-        ['Budget', labelOf(O.budgets, data.budgetRange)],
-        ['Timeline', labelOf(O.timelines, data.timeline)],
-        ['Priority', labelOf(O.priorities, data.priority)],
+        [copy.reviewBudget, labelOf(O.budgets, data.budgetRange)],
+        [copy.reviewTimeline, labelOf(O.timelines, data.timeline)],
+        [copy.reviewPriority, labelOf(O.priorities, data.priority)],
       ],
     },
     {
       step: 4,
       items: [
-        ['Name', data.fullName],
-        ['Email', data.email],
-        ['Company', data.companyName],
-        ['Website', data.website],
-        ['Phone', data.phone],
-        ['Country', data.country],
-        ['Contact by', labelOf(O.contactMethods, data.preferredContact)],
+        [copy.reviewName, data.fullName],
+        [copy.reviewEmail, data.email],
+        [copy.reviewCompany, data.companyName],
+        [copy.reviewWebsite, data.website],
+        [copy.reviewPhone, data.phone],
+        [copy.reviewCountry, data.country],
+        [
+          copy.reviewContactBy,
+          labelOf(O.contactMethods, data.preferredContact),
+        ],
       ],
     },
   ];
@@ -259,15 +272,19 @@ function InquiryReview({
               data-cursor="link"
             >
               <Pencil size={13} aria-hidden="true" />
-              Edit<span className="sr-only"> {inquirySteps[s.step].label}</span>
+              {copy.button}
+              <span className="sr-only"> {inquirySteps[s.step].label}</span>
             </button>
           </header>
           <dl>
-            {s.items.map(([k, v]) => (
-              <div key={k} className={k === 'Description' ? 'is-long' : ''}>
+            {s.items.map(([k, v], i) => (
+              <div
+                key={i}
+                className={k === copy.reviewDescription ? 'is-long' : ''}
+              >
                 <dt>{k}</dt>
                 <dd>
-                  {v || <span className="iq-review__empty">Not provided</span>}
+                  {v || <span className="iq-review__empty">{copy.text}</span>}
                 </dd>
               </div>
             ))}

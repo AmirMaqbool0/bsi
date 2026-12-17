@@ -1,5 +1,7 @@
 'use client';
 
+import { inquiryControlsCopy } from '@/content/copy/start';
+import { useContent } from '@/components/common/ContentProvider';
 import type { ReactNode } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import type { Option } from '@/content/inquiry';
@@ -32,6 +34,7 @@ export function ChoiceGroup({
   error?: string;
   columns?: 2 | 3;
 }) {
+  const copy = useContent('copy.start.inquiryControls', inquiryControlsCopy);
   const selected = Array.isArray(value) ? value : value ? [value] : [];
   const errId = `iq-${name}-error`;
   const hintId = `iq-${name}-hint`;
@@ -57,9 +60,7 @@ export function ChoiceGroup({
     >
       <legend className="iq-group__legend">
         {legend}
-        {multiple && (
-          <span className="iq-group__meta">Select all that apply</span>
-        )}
+        {multiple && <span className="iq-group__meta">{copy.columnLabel}</span>}
       </legend>
       {hint && (
         <p className="iq-group__hint" id={hintId}>
@@ -101,7 +102,7 @@ export function ChoiceGroup({
           onClick={() => onChange('')}
           data-cursor="link"
         >
-          Clear selection
+          {copy.button}
         </button>
       )}
       <FieldError id={errId} message={error} />
@@ -140,6 +141,7 @@ export function TextField({
   multiline?: boolean;
   counter?: boolean;
 }) {
+  const copy = useContent('copy.start.inquiryControls', inquiryControlsCopy);
   const id = `iq-${name}`;
   const describedBy =
     [hint && `${id}-hint`, counter && `${id}-count`, error && `${id}-error`]
@@ -164,7 +166,7 @@ export function TextField({
           {required ? (
             <>
               <span aria-hidden="true">*</span>
-              <span className="sr-only"> (required)</span>
+              <span className="sr-only"> {copy.fieldLabel}</span>
             </>
           ) : (
             'Optional'

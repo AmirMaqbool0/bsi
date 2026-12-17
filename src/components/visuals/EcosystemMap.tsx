@@ -1,4 +1,7 @@
-import { ecosystemNodes } from '@/content/solutions';
+'use client';
+
+import { useContent } from '@/components/common/ContentProvider';
+import { ecosystemNodes as ecosystemNodesDefault } from '@/content/solutions';
 
 const C = 300;
 const R = 215;
@@ -14,10 +17,15 @@ interface EcosystemMapProps {
 
 /** SVG ecosystem: capabilities wired into the business core. Animated by the parent section. */
 export function EcosystemMap({
-  nodes: items = ecosystemNodes,
+  nodes: given,
   description = 'Website, app, AI, automation, analytics, marketing, SEO and brand all connected around your growth',
   idPrefix = 'eco',
 }: EcosystemMapProps = {}) {
+  const ecosystemNodes = useContent(
+    'solutions.ecosystemNodes',
+    ecosystemNodesDefault
+  );
+  const items = given ?? ecosystemNodes;
   const nodes = items.map((n, i) => {
     const a = (i / items.length) * Math.PI * 2 - Math.PI / 2;
     return { ...n, x: C + Math.cos(a) * R, y: C + Math.sin(a) * R, a };

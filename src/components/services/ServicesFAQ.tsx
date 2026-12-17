@@ -1,32 +1,29 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useContent } from '@/components/common/ContentProvider';
+import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { servicesFaq } from '@/content/servicesPage';
+import type { FaqSection } from '@/content/faqs';
 import { useReveal } from '@/hooks/useMotionHooks';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 
 /**
- * SERVICES · 09 — FAQ. Accessible disclosure accordion (button + region).
- * Also used by /products with its own items; the defaults render the Services FAQ unchanged.
+ * The FAQ section of the home, services, products and about pages. Accessible disclosure
+ * accordion (button + region). The page passes its own questions (see content/faqs.ts).
  */
 export function ServicesFAQ({
-  items = servicesFaq,
+  section,
+  fallback,
   index = '06',
-  eyebrow = 'Questions',
-  title = (
-    <>
-      Good to <span className="text-silver">know.</span>
-    </>
-  ),
-  intro,
 }: {
-  items?: { q: string; a: string }[];
+  section: 'faqs.home' | 'faqs.services' | 'faqs.products' | 'faqs.about';
+  fallback: FaqSection;
   index?: string;
-  eyebrow?: string;
-  title?: ReactNode;
-  intro?: string;
-} = {}) {
+}) {
+  const { eyebrow, title, titleAccent, intro, items } = useContent(
+    section,
+    fallback
+  );
   const ref = useReveal<HTMLElement>();
   const [open, setOpen] = useState<number | null>(0);
 
@@ -37,6 +34,12 @@ export function ServicesFAQ({
           <Eyebrow index={index}>{eyebrow}</Eyebrow>
           <RevealText id="sv2-faq-title" className="sv2-faq__title">
             {title}
+            {titleAccent && (
+              <>
+                {' '}
+                <span className="text-silver">{titleAccent}</span>
+              </>
+            )}
           </RevealText>
           {intro && <p className="sv2-faq__intro">{intro}</p>}
         </div>

@@ -463,3 +463,28 @@ export const servicesFaq = [
     a: 'Yes. After launch we can keep fixing, improving and growing your product on a monthly plan. The details are agreed for each project.',
   },
 ];
+
+/** "In practice": which projects to show, with wording made for this page. */
+export const proof = [
+  {
+    project: 'ai-receptionist-platform',
+    title: 'AI Receptionist & Booking Agent',
+    summary:
+      'An AI front desk that answers, qualifies and books 24/7, then hands each chat to your team with full notes.',
+    services: ['AI Agents', 'Automation', 'CRM Integration'],
+  },
+  {
+    project: 'commerce-growth-system',
+    title: 'Headless E-commerce Store',
+    summary:
+      'A fast online store, SEO base and ad engine built together as one system that grows sales.',
+    services: ['E-commerce', 'Ecommerce SEO', 'Digital Marketing'],
+  },
+  {
+    project: 'patient-experience-portal',
+    title: 'Patient Portal Web App',
+    summary:
+      'A simple, accessible portal for booking, records and follow-ups, with automatic reminders that cut no-shows.',
+    services: ['Web App', 'UI/UX', 'AI Automation'],
+  },
+];

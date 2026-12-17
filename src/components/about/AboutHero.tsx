@@ -1,19 +1,25 @@
 'use client';
 
+import { aboutHeroCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
 import { useRef } from 'react';
 import { gsap, motion, mq, SplitText } from '@/lib/gsap';
 import { onIntroReady } from '@/lib/intro';
 import { useGsap } from '@/hooks/useGsap';
-import { aboutHero } from '@/content/about';
+import {
+  aboutHero as aboutHeroDefault,
+  heroTags as heroTagsDefault,
+} from '@/content/about';
 import { MarkParticles } from '@/components/visuals/MarkParticles';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 
-const heroTags = [
-  { label: 'Strategy', x: '12%', y: '16%', depth: 1.4 },
-  { label: 'Design', x: '74%', y: '8%', depth: 0.8 },
-  { label: 'Technology', x: '86%', y: '52%', depth: 1.2 },
-  { label: 'AI', x: '18%', y: '80%', depth: 1 },
-  { label: 'Growth', x: '6%', y: '54%', depth: 1.6 },
+/** Where each floating word sits (the words are in content/about.ts). */
+const tagPlaces = [
+  { x: '12%', y: '16%', depth: 1.4 },
+  { x: '74%', y: '8%', depth: 0.8 },
+  { x: '86%', y: '52%', depth: 1.2 },
+  { x: '18%', y: '80%', depth: 1 },
+  { x: '6%', y: '54%', depth: 1.6 },
 ];
 
 /**
@@ -22,6 +28,9 @@ const heroTags = [
  * disperses and the transition statement takes the stage.
  */
 export function AboutHero() {
+  const heroTags = useContent('about.heroTags', heroTagsDefault);
+  const aboutHero = useContent('about.aboutHero', aboutHeroDefault);
+  const copy = useContent('copy.about.aboutHero', aboutHeroCopy);
   const progress = useRef(0);
 
   const ref = useGsap<HTMLElement>((_ctx, root) => {
@@ -175,15 +184,15 @@ export function AboutHero() {
       <div className="ab-hero__visual" aria-hidden="true">
         <MarkParticles progress={progress} />
         <ul className="ab-hero__tags">
-          {heroTags.map((t) => (
+          {tagPlaces.map((t, i) => (
             <li
-              key={t.label}
+              key={i}
               className="ab-hero__tag"
               data-depth={t.depth}
               style={{ left: t.x, top: t.y } as React.CSSProperties}
             >
               <i />
-              {t.label}
+              {heroTags[i]}
             </li>
           ))}
         </ul>
@@ -212,11 +221,9 @@ export function AboutHero() {
         <div className="ab-hero__bottom">
           <p className="ab-hero__copy">{aboutHero.copy}</p>
           <div className="ab-hero__ctas">
-            <MagneticButton href="/start-project">
-              Start a Project
-            </MagneticButton>
+            <MagneticButton href="/start-project">{copy.button}</MagneticButton>
             <MagneticButton href="/services" variant="ghost">
-              Explore Our Services
+              {copy.button2}
             </MagneticButton>
           </div>
         </div>
@@ -227,10 +234,10 @@ export function AboutHero() {
       </p>
 
       <div className="ab-hero__meta container" aria-hidden="true">
-        <span>N° 002 — The story</span>
+        <span>{copy.text}</span>
         <span className="ab-hero__scroll">
           <span className="hero__scroll-line" />
-          Scroll to discover
+          {copy.text2}
         </span>
       </div>
     </section>

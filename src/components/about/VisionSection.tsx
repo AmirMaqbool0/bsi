@@ -1,12 +1,17 @@
 'use client';
 
+import { visionSectionCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
 import Image from 'next/image';
-import { vision } from '@/content/about';
+import { aboutImages, vision as visionDefault } from '@/content/about';
 import { useParallax, useReveal } from '@/hooks/useMotionHooks';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 
 /** ABOUT · 17 — What's next. Where BSi is heading, without unrealistic claims. */
 export function VisionSection() {
+  const images = useContent('about.aboutImages', aboutImages);
+  const copy = useContent('copy.about.visionSection', visionSectionCopy);
+  const vision = useContent('about.vision', visionDefault);
   const parallaxRef = useParallax<HTMLElement>();
   const revealRef = useReveal<HTMLDivElement>();
   return (
@@ -17,12 +22,7 @@ export function VisionSection() {
     >
       <div className="ab-vision__media" aria-hidden="true">
         <div className="ab-vision__img" data-parallax="0.25">
-          <Image
-            src="/images/optimized/ai-orchestration"
-            alt=""
-            fill
-            sizes="100vw"
-          />
+          <Image src={images.vision} alt="" fill sizes="100vw" />
         </div>
       </div>
       <svg
@@ -51,10 +51,10 @@ export function VisionSection() {
         <circle cx="300" cy="300" r="10" className="ab-vision__core" />
       </svg>
       <div ref={revealRef} className="ab-vision__inner container">
-        <Eyebrow index="14">What&rsquo;s next</Eyebrow>
+        <Eyebrow index="14">{copy.smallLabel}</Eyebrow>
         <RevealText id="ab-vision-title" className="ab-vision__title">
-          Building toward{' '}
-          <span className="text-silver">what&rsquo;s next.</span>
+          {copy.heading}{' '}
+          <span className="text-silver">{copy.headingAccent}</span>
         </RevealText>
         <blockquote className="ab-vision__quote" data-reveal>
           {vision.statement}

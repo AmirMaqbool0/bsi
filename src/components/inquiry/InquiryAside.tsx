@@ -1,13 +1,22 @@
 'use client';
 
-import { inquiryIntro, inquirySteps } from '@/content/inquiry';
-import { phoneHref, siteConfig, whatsappHref } from '@/config/site';
+import { inquiryAsideCopy } from '@/content/copy/start';
+import { useContent } from '@/components/common/ContentProvider';
+import {
+  inquiryIntro as inquiryIntroDefault,
+  inquirySteps as inquiryStepsDefault,
+} from '@/content/inquiry';
+import { phoneHref, siteDetails, whatsappHref } from '@/config/site';
 
 /**
  * Left column: the invitation, the current step's guidance, and a quiet visual — a line of
  * nodes that connects as the visitor progresses (an idea becoming a system).
  */
 export function InquiryAside({ step, done }: { step: number; done: boolean }) {
+  const inquirySteps = useContent('inquiry.inquirySteps', inquiryStepsDefault);
+  const inquiryIntro = useContent('inquiry.inquiryIntro', inquiryIntroDefault);
+  const copy = useContent('copy.start.inquiryAside', inquiryAsideCopy);
+  const { contact } = useContent('site.details', siteDetails);
   const current = inquirySteps[step];
   const lit = done ? inquirySteps.length - 1 : step;
   return (
@@ -44,19 +53,32 @@ export function InquiryAside({ step, done }: { step: number; done: boolean }) {
       {!done && (
         <div className="iq-aside__guide" key={current.key}>
           <p className="iq-aside__k">
-            Step {String(step + 1).padStart(2, '0')} — {current.label}
+            {copy.text} {String(step + 1).padStart(2, '0')} — {current.label}
           </p>
           <p>{current.guide}</p>
         </div>
       )}
       <p className="iq-aside__statement">{inquiryIntro.statement}</p>
-      <p className="iq-aside__direct">
-        Prefer to talk?{' '}
-        <a href={phoneHref()}>Call {siteConfig.contact.phone}</a> or{' '}
-        <a href={whatsappHref()} target="_blank" rel="noreferrer">
-          WhatsApp {siteConfig.contact.whatsapp}
-        </a>
-      </p>
+      {(contact.phone || contact.whatsapp) && (
+        <p className="iq-aside__direct">
+          {copy.text2}{' '}
+          {contact.phone && (
+            <a href={phoneHref(contact.phone)}>
+              {copy.button} {contact.phone}
+            </a>
+          )}
+          {contact.phone && contact.whatsapp && <> {copy.text3} </>}
+          {contact.whatsapp && (
+            <a
+              href={whatsappHref(contact.whatsapp)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {copy.button2} {contact.whatsapp}
+            </a>
+          )}
+        </p>
+      )}
     </aside>
   );
 }

@@ -1,11 +1,7 @@
 import { siteConfig } from '@/config/site';
 import { posts } from '@/content/blog';
-import {
-  llmsIntro,
-  llmsOfferings,
-  llmsOptional,
-  llmsPages,
-} from '@/content/llms';
+import { llmsOptional, llmsPages } from '@/content/llms';
+import { getContent } from '@/lib/content/siteContent.server';
 import { getManagedPosts } from '@/lib/blogData.server';
 import { postPath } from '@/lib/managedPosts';
 import { sitePages } from '@/lib/sitePages';
@@ -22,7 +18,12 @@ const link = (title: string, path: string, description: string) => {
 };
 
 export async function GET() {
-  const managed = await getManagedPosts();
+  const [managed, { contact }, { intro, offerings }] = await Promise.all([
+    getManagedPosts(),
+    getContent('site.details'),
+    getContent('site.llms'),
+  ]);
+  const readable = (number: string) => number.replace(/-/g, ' ');
   const pages = sitePages
     .filter(({ path }) => path !== '/blog') // listed under Optional
     .map((page) => ({
@@ -33,10 +34,13 @@ export async function GET() {
       }),
     }));
   const body = [
-    llmsIntro,
+    intro
+      .replace('{email}', contact.email)
+      .replace('{phone}', readable(contact.phone))
+      .replace('{whatsapp}', readable(contact.whatsapp)),
     '## Main pages',
     pages.map((p) => link(p.title, p.path, p.description)).join('\n'),
-    llmsOfferings,
+    offerings,
     '## Blog',
     [...managed, ...posts]
       .map((p) => link(p.title, postPath(p.slug), p.excerpt))

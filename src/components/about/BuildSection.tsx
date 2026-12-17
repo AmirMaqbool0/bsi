@@ -1,7 +1,9 @@
 'use client';
 
+import { buildSectionCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
 import { useEffect, useRef, useState } from 'react';
-import { buildCategories } from '@/content/about';
+import { buildCategories as buildCategoriesDefault } from '@/content/about';
 import { ServiceVisual } from '@/components/visuals/ServiceVisual';
 import { SectionHeading } from '@/components/ui/Typography';
 import { useReveal } from '@/hooks/useMotionHooks';
@@ -13,6 +15,11 @@ import { useReveal } from '@/hooks/useMotionHooks';
  * Visuals reuse the Home service scenes — no fabricated project imagery.
  */
 export function BuildSection() {
+  const buildCategories = useContent(
+    'about.buildCategories',
+    buildCategoriesDefault
+  );
+  const copy = useContent('copy.about.buildSection', buildSectionCopy);
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLOListElement>(null);
   const revealRef = useReveal<HTMLElement>();
@@ -45,15 +52,15 @@ export function BuildSection() {
       <div className="container">
         <SectionHeading
           index="08"
-          eyebrow="What we build"
+          eyebrow={copy.smallLabel}
           id="ab-build-title"
           title={
             <>
-              Not deliverables.{' '}
-              <span className="text-silver">Working systems.</span>
+              {copy.heading}{' '}
+              <span className="text-silver">{copy.headingAccent}</span>
             </>
           }
-          intro="Here's what we design, build and grow, and each one is made to connect with the rest."
+          intro={copy.introText}
         />
         <div className="ab-build__body">
           <ol ref={listRef} className="ab-build__list">

@@ -1,8 +1,10 @@
 'use client';
 
+import { deliveryProcessCopy } from '@/content/copy/services';
+import { useContent } from '@/components/common/ContentProvider';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
-import { deliverySteps } from '@/content/servicesPage';
+import { deliverySteps as deliveryStepsDefault } from '@/content/servicesPage';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 
 /**
@@ -10,6 +12,11 @@ import { Eyebrow, RevealText } from '@/components/ui/Typography';
  * each stage brightens when the line reaches it. Depth adapts to scope.
  */
 export function DeliveryProcess() {
+  const copy = useContent('copy.services.deliveryProcess', deliveryProcessCopy);
+  const deliverySteps = useContent(
+    'servicesPage.deliverySteps',
+    deliveryStepsDefault
+  );
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -49,16 +56,12 @@ export function DeliveryProcess() {
       aria-labelledby="sv2-process-title"
     >
       <div className="container">
-        <Eyebrow index="04">Delivery</Eyebrow>
+        <Eyebrow index="04">{copy.smallLabel}</Eyebrow>
         <RevealText id="sv2-process-title" className="sv2-process__title">
-          From first conversation{' '}
-          <span className="text-silver">to launch.</span>
+          {copy.heading}{' '}
+          <span className="text-silver">{copy.headingAccent}</span>
         </RevealText>
-        <p className="sv2-process__lede">
-          A clear process you can follow. A simple landing page moves through it
-          in a few steps; a full platform spends longer on discovery and build.
-          The steps stay the same, only the depth changes.
-        </p>
+        <p className="sv2-process__lede">{copy.text}</p>
         <ol className="sv2-steps">
           {deliverySteps.map((s) => (
             <li key={s.number}>

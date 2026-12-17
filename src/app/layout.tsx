@@ -3,6 +3,9 @@ import './globals.css';
 import { fontSans, fontMono } from '@/lib/fonts';
 import { siteConfig } from '@/config/site';
 import { organizationSchema, websiteSchema } from '@/lib/schema';
+import { ContentPreview } from '@/components/common/ContentProvider';
+import { PageContent } from '@/components/common/PageContent';
+import { getContent } from '@/lib/content/siteContent.server';
 import { JsonLd } from '@/components/common/JsonLd';
 import { SkipLink } from '@/components/common/SkipLink';
 import { SiteChrome } from '@/components/layout/SiteChrome';
@@ -11,6 +14,9 @@ import { Footer } from '@/components/layout/Footer';
 import { Loader } from '@/components/layout/Loader';
 import { ScrollChrome } from '@/components/layout/ScrollChrome';
 import { CustomCursor } from '@/components/ui/CustomCursor';
+
+/** Pages are cached, refreshed when /admin saves, and at least every 5 minutes. */
+export const revalidate = 300;
 
 export const viewport: Viewport = {
   themeColor: '#020812',
@@ -79,9 +85,10 @@ export const metadata: Metadata = {
  */
 const introScript = `(function(){try{var d=document.documentElement;d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&location.pathname==='/'&&!location.hash){d.classList.add('intro-pending');setTimeout(function(){d.classList.remove('intro-pending')},4000)}}catch(e){}if(typeof window!=='undefined'){window.addEventListener('unhandledrejection',function(e){if(e&&e.reason&&(e.reason.name==='InvalidStateError'||(typeof e.reason.message==='string'&&(e.reason.message.indexOf('Transition was aborted')!==-1||e.reason.message.indexOf('message channel closed')!==-1||e.reason.message.indexOf('listener indicated an asynchronous response')!==-1)))){e.preventDefault();}});}})();`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const site = await getContent('site.details');
   return (
     <html
       lang="en"
@@ -93,10 +100,7 @@ export default function RootLayout({
           name="google-site-verification"
           content="kYx0yN6ELZBifxQjiVhMx7aGrVE8xN4W7rdo2-l9MUw"
         />
-        <meta
-          name="msvalidate.01"
-          content="47C245EF6D7E9B17074197D55584F33B"
-        />
+        <meta name="msvalidate.01" content="47C245EF6D7E9B17074197D55584F33B" />
         <link
           rel="alternate"
           type="text/markdown"
@@ -106,26 +110,30 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body>
-        <JsonLd schema={organizationSchema} />
+        <JsonLd schema={organizationSchema(site)} />
         <JsonLd schema={websiteSchema} />
-        <SiteChrome
-          before={
-            <>
-              <SkipLink />
-              <Loader />
-              <Navbar />
-            </>
-          }
-          after={
-            <>
-              <Footer />
-              <ScrollChrome />
-              <CustomCursor />
-            </>
-          }
-        >
-          {children}
-        </SiteChrome>
+        <PageContent scope="every">
+          <ContentPreview>
+            <SiteChrome
+              before={
+                <>
+                  <SkipLink />
+                  <Loader />
+                  <Navbar />
+                </>
+              }
+              after={
+                <>
+                  <Footer />
+                  <ScrollChrome />
+                  <CustomCursor />
+                </>
+              }
+            >
+              {children}
+            </SiteChrome>
+          </ContentPreview>
+        </PageContent>
       </body>
     </html>
   );

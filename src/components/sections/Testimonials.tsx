@@ -1,13 +1,17 @@
 'use client';
 
+import { testimonialsCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Quote } from 'lucide-react';
-import { testimonials } from '@/content/company';
+import { testimonials as testimonialsDefault } from '@/content/company';
 import { SectionHeading } from '@/components/ui/Typography';
 import { useReveal } from '@/hooks/useMotionHooks';
 
 /** Horizontal testimonial rail: drag / swipe / arrow keys; the card nearest centre becomes active. */
 export function Testimonials() {
+  const testimonials = useContent('company.testimonials', testimonialsDefault);
+  const copy = useContent('copy.home.testimonials', testimonialsCopy);
   const ref = useReveal<HTMLElement>();
   const rail = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
@@ -86,11 +90,12 @@ export function Testimonials() {
       <div className="testimonials__head container">
         <SectionHeading
           index="012"
-          eyebrow="Reviews"
+          eyebrow={copy.smallLabel}
           id="testimonials-title"
           title={
             <>
-              In their <span className="text-silver">own words.</span>
+              {copy.heading}{' '}
+              <span className="text-silver">{copy.headingAccent}</span>
             </>
           }
         />

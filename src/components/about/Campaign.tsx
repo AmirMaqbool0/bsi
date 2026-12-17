@@ -1,6 +1,8 @@
 'use client';
 
-import { campaign } from '@/content/about';
+import { campaignCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
+import { campaign as campaignDefault } from '@/content/about';
 import { usePinnedSteps } from '@/hooks/usePinnedSteps';
 import { BrandMark } from '@/components/ui/BrandMark';
 
@@ -9,6 +11,8 @@ import { BrandMark } from '@/components/ui/BrandMark';
  * WE DESIGN THE EXPERIENCE. / WE ENGINEER THE SYSTEM. / WE BUILD THE FUTURE.
  */
 export function Campaign() {
+  const campaign = useContent('about.campaign', campaignDefault);
+  const copy = useContent('copy.about.campaign', campaignCopy);
   const { ref, active } = usePinnedSteps<HTMLElement>(campaign.length, {
     perStep: 0.7,
   });
@@ -26,7 +30,7 @@ export function Campaign() {
             key={c.verb}
             className={`ab-campaign__line ${i === active ? 'is-active' : ''} ${i < active ? 'is-past' : ''}`}
           >
-            <span className="ab-campaign__we">We</span>
+            <span className="ab-campaign__we">{copy.text}</span>
             <span className="ab-campaign__verb text-gradient">{c.verb}</span>
             <span className="ab-campaign__rest">{c.rest}</span>
           </p>

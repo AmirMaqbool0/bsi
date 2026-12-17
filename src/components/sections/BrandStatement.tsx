@@ -1,16 +1,21 @@
 'use client';
 
+import { brandStatementCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
+import { brandStatement } from '@/content/home';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
-
-const words = ['Ideas', 'Products', 'Systems', 'Growth'];
-const statement = "We don't just build software. We build business growth.";
 
 /**
  * Pinned motion graphic: a single word slot morphs IDEAS → PRODUCTS → SYSTEMS → GROWTH,
  * then the positioning statement lights up word by word.
  */
 export function BrandStatement() {
+  const { words, statement } = useContent(
+    'home.brandStatement',
+    brandStatement
+  );
+  const copy = useContent('copy.home.brandStatement', brandStatementCopy);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -111,10 +116,10 @@ export function BrandStatement() {
       <div className="statement__inner container">
         <p className="eyebrow">
           <span className="eyebrow__index">002</span>
-          <span>The Shift</span>
+          <span>{copy.smallLabel}</span>
         </p>
         <div className="statement__morph">
-          <span className="statement__from">From</span>
+          <span className="statement__from">{copy.text}</span>
           <div className="statement__slot">
             {words.map((w, i) => (
               <span

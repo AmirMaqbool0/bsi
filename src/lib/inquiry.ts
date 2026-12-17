@@ -3,10 +3,11 @@
  * Client validation exists for usability only; the PHP endpoint re-validates everything.
  */
 import {
-  INQUIRY_ENDPOINT,
+  inquiryEndpoint,
   inquiryLimits as L,
   type StepKey,
 } from '@/content/inquiry';
+import { saveEnquiry } from './enquiries';
 
 export interface InquiryData {
   services: string[];
@@ -128,13 +129,40 @@ export async function submitInquiry(
     idempotencyKey: string;
     elapsedMs: number;
     companyFax: string;
+    /** Where the inquiry is emailed. */
+    inbox: string;
   }
 ): Promise<SubmitResult> {
+  if (!meta.companyFax) {
+    void saveEnquiry(
+      'Start a Project form',
+      {
+        name: data.fullName,
+        email: data.email,
+        phone: data.phone,
+        company: data.companyName,
+        website: data.website,
+        country: data.country,
+        services: data.services.join(', '),
+        projectName: data.projectName,
+        description: data.projectDescription,
+        projectTypes: data.projectTypes.join(', '),
+        goals: data.goals.join(', '),
+        budget: data.budgetRange,
+        timeline: data.timeline,
+        priority: data.priority,
+        contactBy: data.preferredContact,
+        page: meta.sourcePage ?? '',
+        campaign: meta.utmCampaign ?? '',
+      },
+      meta.idempotencyKey
+    );
+  }
   const ctrl = new AbortController();
   const timer = window.setTimeout(() => ctrl.abort(), 20000);
   try {
-    const { companyFax, ...attribution } = meta;
-    const res = await fetch(INQUIRY_ENDPOINT, {
+    const { companyFax, inbox, ...attribution } = meta;
+    const res = await fetch(inquiryEndpoint(inbox), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -215,9 +243,9 @@ export const newIdempotencyKey = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
     ? crypto.randomUUID()
     : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-      const r = (Math.random() * 16) | 0;
-      return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-    });
+        const r = (Math.random() * 16) | 0;
+        return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+      });
 
 /**
  * Privacy-safe funnel events. The site has no analytics provider today; events are pushed

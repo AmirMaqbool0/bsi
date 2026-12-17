@@ -1,16 +1,23 @@
 'use client';
 
-import { servicesIntro } from '@/content/servicesPage';
+import { servicesIntroCopy } from '@/content/copy/services';
+import { useContent } from '@/components/common/ContentProvider';
+import { servicesIntro as servicesIntroDefault } from '@/content/servicesPage';
 import { useReveal } from '@/hooks/useMotionHooks';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 
 /** SERVICES · 02 — Intro: services as one connected system. */
 export function ServicesIntro() {
+  const copy = useContent('copy.services.servicesIntro', servicesIntroCopy);
+  const servicesIntro = useContent(
+    'servicesPage.servicesIntro',
+    servicesIntroDefault
+  );
   const ref = useReveal<HTMLElement>();
   return (
     <section ref={ref} className="sv2-intro" aria-labelledby="sv2-intro-title">
       <div className="container">
-        <Eyebrow index="01">How we work</Eyebrow>
+        <Eyebrow index="01">{copy.smallLabel}</Eyebrow>
         <div className="sv2-intro__grid">
           <RevealText id="sv2-intro-title" className="sv2-intro__statement">
             {servicesIntro.statement[0]}{' '}

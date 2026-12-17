@@ -1,6 +1,8 @@
 'use client';
 
-import { principles } from '@/content/about';
+import { philosophySectionCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
+import { principles as principlesDefault } from '@/content/about';
 import { usePinnedSteps } from '@/hooks/usePinnedSteps';
 import { PrincipleArt } from '@/components/visuals/AboutGlyphs';
 import { Eyebrow } from '@/components/ui/Typography';
@@ -11,6 +13,11 @@ import { Eyebrow } from '@/components/ui/Typography';
  * Mobile / reduced motion: the principles read as a vertical editorial list.
  */
 export function PhilosophySection() {
+  const principles = useContent('about.principles', principlesDefault);
+  const copy = useContent(
+    'copy.about.philosophySection',
+    philosophySectionCopy
+  );
   const { ref, active } = usePinnedSteps<HTMLElement>(principles.length, {
     perStep: 0.65,
   });
@@ -19,10 +26,10 @@ export function PhilosophySection() {
     <section ref={ref} className="ab-think" aria-labelledby="ab-think-title">
       <div className="ab-think__inner container">
         <header className="ab-think__head">
-          <Eyebrow index="07">How we think</Eyebrow>
+          <Eyebrow index="07">{copy.smallLabel}</Eyebrow>
           <h2 id="ab-think-title" className="ab-think__heading">
-            Six principles behind{' '}
-            <span className="text-silver">every system we build.</span>
+            {copy.heading}{' '}
+            <span className="text-silver">{copy.headingAccent}</span>
           </h2>
           <div className="ab-think__counter" aria-hidden="true">
             <span key={active}>{String(active + 1).padStart(2, '0')}</span> /{' '}

@@ -1,6 +1,8 @@
 'use client';
 
-import { siteConfig } from '@/config/site';
+import { servicesCtaCopy } from '@/content/copy/services';
+import { useContent } from '@/components/common/ContentProvider';
+import { siteDetails } from '@/config/site';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { BrandMark } from '@/components/ui/BrandMark';
@@ -8,6 +10,8 @@ import { MagneticButton } from '@/components/ui/MagneticButton';
 
 /** SERVICES · 10 — Final CTA. */
 export function ServicesCTA() {
+  const { contact } = useContent('site.details', siteDetails);
+  const copy = useContent('copy.services.servicesCta', servicesCtaCopy);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -56,25 +60,19 @@ export function ServicesCTA() {
       <div className="sv2-cta__inner container">
         <h2 id="sv2-cta-title" className="sv2-cta__title">
           <span className="sv2-cta__mask">
-            <span className="sv2-cta__row">Your next idea</span>
+            <span className="sv2-cta__row">{copy.heading}</span>
           </span>
           <span className="sv2-cta__mask">
-            <span className="sv2-cta__row text-silver">starts here.</span>
+            <span className="sv2-cta__row text-silver">
+              {copy.headingAccent}
+            </span>
           </span>
         </h2>
-        <p className="sv2-cta__sub">
-          Tell us about the website, app, AI agent or growth plan you want to
-          build. We&rsquo;ll help you find the right path forward.
-        </p>
+        <p className="sv2-cta__sub">{copy.text}</p>
         <div className="sv2-cta__actions">
-          <MagneticButton href="/start-project">
-            Start a Project
-          </MagneticButton>
-          <MagneticButton
-            href={`mailto:${siteConfig.contact.email}`}
-            variant="ghost"
-          >
-            Talk to Our Team
+          <MagneticButton href="/start-project">{copy.button}</MagneticButton>
+          <MagneticButton href={`mailto:${contact.email}`} variant="ghost">
+            {copy.button2}
           </MagneticButton>
         </div>
       </div>

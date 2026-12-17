@@ -1,9 +1,11 @@
 'use client';
 
+import { servicesHeroCopy } from '@/content/copy/services';
+import { useContent } from '@/components/common/ContentProvider';
 import { gsap, motion, mq, SplitText } from '@/lib/gsap';
 import { onIntroReady } from '@/lib/intro';
 import { useGsap } from '@/hooks/useGsap';
-import { servicesHero } from '@/content/servicesPage';
+import { servicesHero as servicesHeroDefault } from '@/content/servicesPage';
 import { ServicesSystem } from '@/components/visuals/ServicesSystem';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 
@@ -13,6 +15,11 @@ import { MagneticButton } from '@/components/ui/MagneticButton';
  * visual simply drifts as the page scrolls on.
  */
 export function ServicesHero() {
+  const servicesHero = useContent(
+    'servicesPage.servicesHero',
+    servicesHeroDefault
+  );
+  const copy = useContent('copy.services.servicesHero', servicesHeroCopy);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -117,21 +124,19 @@ export function ServicesHero() {
         <div className="sv2-hero__bottom">
           <p className="sv2-hero__copy">{servicesHero.copy}</p>
           <div className="sv2-hero__ctas">
-            <MagneticButton href="/start-project">
-              Discuss Your Project
-            </MagneticButton>
+            <MagneticButton href="/start-project">{copy.button}</MagneticButton>
             <MagneticButton href="#capabilities" variant="ghost">
-              Explore Services
+              {copy.button2}
             </MagneticButton>
           </div>
         </div>
       </div>
 
       <div className="sv2-hero__meta container" aria-hidden="true">
-        <span>N° 003 — Capabilities</span>
+        <span>{copy.text}</span>
         <span className="sv2-hero__scroll">
           <span className="hero__scroll-line" />
-          Scroll to explore
+          {copy.text2}
         </span>
       </div>
     </section>

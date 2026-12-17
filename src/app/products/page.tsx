@@ -1,6 +1,12 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
-import { products, productsFaq } from '@/content/products';
+import type { PageSeo } from '@/content/seo';
+import { imageSchema, pageMetadata } from '@/lib/content/pageMetadata';
+import { getContent } from '@/lib/content/siteContent.server';
+import { PageContent } from '@/components/common/PageContent';
+import { faqs } from '@/content/faqs';
+import type { Product } from '@/content/products';
+import { faqSchema } from '@/lib/schema';
 import { JsonLd } from '@/components/common/JsonLd';
 import { ProductsHero } from '@/components/products/ProductsHero';
 import { ProductCatalog } from '@/components/products/ProductCatalog';
@@ -10,39 +16,12 @@ import { WhyBsi } from '@/components/products/WhyBsi';
 import { ServicesFAQ } from '@/components/services/ServicesFAQ';
 import { ProductsCTA } from '@/components/products/ProductsCTA';
 
-const title = 'AI Receptionist & AI Agents for Business | BSi Innovation';
-const description =
-  'Our AI receptionist, WhatsApp order agent and AI support agent work 24/7. We also build custom AI agents around how your business works. Request a demo.';
 const url = `${siteConfig.url}/products`;
 
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  alternates: { canonical: '/products' },
-  openGraph: {
-    type: 'website',
-    url,
-    siteName: siteConfig.name,
-    title,
-    description,
-    images: [
-      {
-        url: '/og.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'BSi Innovation — AI Receptionist & AI Agents for Business',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-    images: ['/og.jpg'],
-  },
-};
+export const generateMetadata = (): Promise<Metadata> =>
+  pageMetadata('seo.products', '/products');
 
-const pageSchema = {
+const pageSchema = ({ title, description, image }: PageSeo) => ({
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
   '@id': `${url}#webpage`,
@@ -55,12 +34,7 @@ const pageSchema = {
   publisher: { '@id': `${siteConfig.url}/#organization` },
   mainEntity: { '@id': `${url}#products` },
   hasPart: { '@id': `${url}#faq` },
-  primaryImageOfPage: {
-    '@type': 'ImageObject',
-    url: `${siteConfig.url}/og.jpg`,
-    width: 1200,
-    height: 630,
-  },
+  primaryImageOfPage: imageSchema(image),
   dateModified: '2026-11-02',
   breadcrumb: {
     '@type': 'BreadcrumbList',
@@ -70,11 +44,11 @@ const pageSchema = {
       { '@type': 'ListItem', position: 2, name: 'Products', item: url },
     ],
   },
-};
+});
 
 /** Described as services the organisation provides — no prices, ratings or availability claims. */
 const productSchemaDetails: Record<
-  (typeof products)[number]['id'],
+  Product['id'],
   { alternateName: string; serviceType: string; audienceType: string }
 > = {
   'ai-receptionist': {
@@ -97,7 +71,7 @@ const productSchemaDetails: Record<
   },
 };
 
-const offeringsSchema = {
+const offeringsSchema = (products: Product[]) => ({
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   '@id': `${url}#products`,
@@ -162,42 +136,34 @@ const offeringsSchema = {
       },
     },
   ],
-};
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  '@id': `${url}#faq`,
-  isPartOf: { '@id': `${url}#webpage` },
-  mainEntity: productsFaq.map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-};
+});
 
 /**
  * Products & AI Solutions: HERO → WHAT WE OFFER + PRODUCT INDEX → THREE PRODUCTS →
  * CUSTOM AI → INDUSTRY EXPLORER → AGENT BUILDER → PROCESS & INTEGRATIONS → WHY BSi → FAQ → CTA
  */
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const [seo, faq, products] = await Promise.all([
+    getContent('seo.products'),
+    getContent('faqs.products'),
+    getContent('products.products'),
+  ]);
   return (
-    <>
-      <JsonLd schema={pageSchema} />
-      <JsonLd schema={offeringsSchema} />
-      <JsonLd schema={faqSchema} />
+    <PageContent scope="products">
+      <JsonLd schema={pageSchema(seo)} />
+      <JsonLd schema={offeringsSchema(products)} />
+      <JsonLd schema={faqSchema(url, faq.items)} />
       <ProductsHero />
       <ProductCatalog />
       <AgentBuilder />
       <ProcessIntegrations />
       <WhyBsi />
       <ServicesFAQ
-        items={productsFaq}
+        section="faqs.products"
+        fallback={faqs.products}
         index="08"
-        eyebrow="FAQ"
-        title="Frequently Asked Questions"
       />
       <ProductsCTA />
-    </>
+    </PageContent>
   );
 }

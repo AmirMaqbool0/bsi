@@ -1,8 +1,13 @@
 'use client';
 
+import { ecosystemSectionCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
 import { Fragment } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { aboutEcosystemNodes, ecosystemFlow } from '@/content/about';
+import {
+  aboutEcosystemNodes as aboutEcosystemNodesDefault,
+  ecosystemFlow as ecosystemFlowDefault,
+} from '@/content/about';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { EcosystemMap } from '@/components/visuals/EcosystemMap';
@@ -14,6 +19,12 @@ import { SectionHeading } from '@/components/ui/Typography';
  * service provider: Idea → Strategy → … → Growth.
  */
 export function EcosystemSection() {
+  const copy = useContent('copy.about.ecosystemSection', ecosystemSectionCopy);
+  const aboutEcosystemNodes = useContent(
+    'about.aboutEcosystemNodes',
+    aboutEcosystemNodesDefault
+  );
+  const ecosystemFlow = useContent('about.ecosystemFlow', ecosystemFlowDefault);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -84,15 +95,15 @@ export function EcosystemSection() {
       <div className="container">
         <SectionHeading
           index="05"
-          eyebrow="The BSi ecosystem"
+          eyebrow={copy.smallLabel}
           id="ab-eco-title"
           title={
             <>
-              More than a service.{' '}
-              <span className="text-silver">A connected system.</span>
+              {copy.heading}{' '}
+              <span className="text-silver">{copy.headingAccent}</span>
             </>
           }
-          intro="Most businesses hire a different partner for each job and spend their time connecting the pieces. We build every piece to fit together from day one, around one center: your business."
+          intro={copy.introText}
         />
         <div className="ab-eco__map">
           <EcosystemMap

@@ -1,10 +1,12 @@
 'use client';
 
+import { needsSelectorCopy } from '@/content/copy/services';
+import { useContent } from '@/components/common/ContentProvider';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import {
-  objectives,
-  serviceDetails,
+  objectives as objectivesDefault,
+  serviceDetails as serviceDetailsDefault,
 } from '@/content/servicesPage';
 import { useReveal } from '@/hooks/useMotionHooks';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
@@ -16,6 +18,12 @@ import { MagneticButton } from '@/components/ui/MagneticButton';
  * point. Implemented as an ARIA radiogroup with roving tabindex (arrow keys, Home/End).
  */
 export function NeedsSelector() {
+  const objectives = useContent('servicesPage.objectives', objectivesDefault);
+  const serviceDetails = useContent(
+    'servicesPage.serviceDetails',
+    serviceDetailsDefault
+  );
+  const copy = useContent('copy.services.needsSelector', needsSelectorCopy);
   const ref = useReveal<HTMLElement>();
   const [sel, setSel] = useState(0);
   const btns = useRef<(HTMLButtonElement | null)[]>([]);
@@ -45,14 +53,13 @@ export function NeedsSelector() {
   return (
     <section ref={ref} className="sv2-needs" aria-labelledby="sv2-needs-title">
       <div className="container">
-        <Eyebrow index="02">Find your starting point</Eyebrow>
+        <Eyebrow index="02">{copy.smallLabel}</Eyebrow>
         <RevealText id="sv2-needs-title" className="sv2-needs__title">
-          What does your business{' '}
-          <span className="text-silver">need next?</span>
+          {copy.heading}{' '}
+          <span className="text-silver">{copy.headingAccent}</span>
         </RevealText>
         <p className="sv2-needs__lede" data-reveal>
-          Pick a goal to see where we usually start. It&rsquo;s a simple guide,
-          and every project is shaped together with you in conversation.
+          {copy.text}
         </p>
 
         <div className="sv2-needs__grid">
@@ -90,7 +97,7 @@ export function NeedsSelector() {
             data-reveal-delay="0.1"
           >
             <div key={sel} className="sv2-needs__result-in">
-              <p className="sv2-needs__k">Recommended starting point</p>
+              <p className="sv2-needs__k">{copy.text2}</p>
               <p className="sv2-needs__goal">{o.label}</p>
               <ul className="sv2-needs__primary">
                 {primary.map((s) => (
@@ -103,17 +110,15 @@ export function NeedsSelector() {
                   </li>
                 ))}
               </ul>
-              <p className="sv2-needs__k">Often supported by</p>
+              <p className="sv2-needs__k">{copy.text3}</p>
               <ul className="sv2-needs__support">
                 {o.supporting.map((t) => (
                   <li key={t}>{t}</li>
                 ))}
               </ul>
               <div className="sv2-needs__cta">
-                <MagneticButton
-                  href="/start-project"
-                >
-                  Discuss Your Requirements
+                <MagneticButton href="/start-project">
+                  {copy.button}
                 </MagneticButton>
               </div>
             </div>

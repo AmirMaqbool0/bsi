@@ -1,14 +1,18 @@
 'use client';
 
-import { principles } from '@/content/company';
+import { whyUsCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
+import { whyPillars } from '@/content/home';
+import { principles as principlesDefault } from '@/content/company';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { Eyebrow } from '@/components/ui/Typography';
 
-const pillars = ['Strategy', 'Design', 'Code', 'AI', 'Growth'];
-
 /** Five disciplines fill in one after another, resolving into ONE TEAM. */
 export function WhyUs() {
+  const pillars = useContent('home.whyPillars', whyPillars);
+  const copy = useContent('copy.home.whyUs', whyUsCopy);
+  const principles = useContent('company.principles', principlesDefault);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -52,9 +56,9 @@ export function WhyUs() {
   return (
     <section ref={ref} className="why" aria-labelledby="why-title">
       <div className="container">
-        <Eyebrow index="010">Why BSi Innovation</Eyebrow>
+        <Eyebrow index="010">{copy.smallLabel}</Eyebrow>
         <h2 id="why-title" className="sr-only">
-          Strategy, design, code, AI and growth. All in one team.
+          {copy.heading}
         </h2>
         <div className="why__stack" aria-hidden="true">
           {pillars.map((p) => (
@@ -63,7 +67,8 @@ export function WhyUs() {
             </span>
           ))}
           <span className="why__one">
-            One team<span className="text-gradient">.</span>
+            {copy.text}
+            <span className="text-gradient">.</span>
           </span>
         </div>
         <ul className="why__principles">

@@ -1,16 +1,22 @@
+'use client';
+
 import type { CSSProperties } from 'react';
-import { technologies } from '@/content/solutions';
+import { useContent } from '@/components/common/ContentProvider';
+import { technologies as technologiesDefault } from '@/content/solutions';
 import { techIcons } from '@/content/techIcons';
 import { BrandMark } from '@/components/ui/BrandMark';
 
-const rings = [
-  { r: 30, items: technologies.slice(0, 3), speed: 70 },
-  { r: 46, items: technologies.slice(3, 7), speed: 95 },
-  { r: 62, items: technologies.slice(7, 12), speed: 130 },
-];
-
 /** Orbital constellation: three slow counter-rotating rings of technologies around the BSi core. */
 export function TechnologyNetwork() {
+  const technologies = useContent(
+    'solutions.technologies',
+    technologiesDefault
+  );
+  const rings = [
+    { r: 30, items: technologies.slice(0, 3), speed: 70 },
+    { r: 46, items: technologies.slice(3, 7), speed: 95 },
+    { r: 62, items: technologies.slice(7, 14), speed: 130 },
+  ];
   return (
     <div className="tech-net" aria-hidden="true">
       <div className="tech-net__core">

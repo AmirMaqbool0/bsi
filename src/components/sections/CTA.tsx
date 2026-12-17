@@ -1,5 +1,8 @@
 'use client';
 
+import { ctaCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
+import { ctaLabels } from '@/content/home';
 import type { CSSProperties } from 'react';
 import {
   Code2,
@@ -17,18 +20,20 @@ import { BrandMark } from '@/components/ui/BrandMark';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 
 const fragments = [
-  { icon: Code2, label: 'Web', x: -38, y: -30 },
-  { icon: Smartphone, label: 'Apps', x: 34, y: -36 },
-  { icon: Sparkles, label: 'AI', x: -44, y: 8 },
-  { icon: TrendingUp, label: 'Growth', x: 42, y: 4 },
-  { icon: Search, label: 'SEO', x: -30, y: 38 },
-  { icon: PenTool, label: 'UI/UX', x: 28, y: 40 },
-  { icon: Palette, label: 'Brand', x: -8, y: -44 },
-  { icon: LayoutDashboard, label: 'SaaS', x: 6, y: 46 },
+  { icon: Code2, x: -38, y: -30 },
+  { icon: Smartphone, x: 34, y: -36 },
+  { icon: Sparkles, x: -44, y: 8 },
+  { icon: TrendingUp, x: 42, y: 4 },
+  { icon: Search, x: -30, y: 38 },
+  { icon: PenTool, x: 28, y: 40 },
+  { icon: Palette, x: -8, y: -44 },
+  { icon: LayoutDashboard, x: 6, y: 46 },
 ];
 
 /** ACT 07 — THE NEXT MOVE. Every service fragment converges into one glowing BSi mark. */
 export function CTA() {
+  const labels = useContent('home.ctaLabels', ctaLabels);
+  const copy = useContent('copy.home.cta', ctaCopy);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -94,14 +99,14 @@ export function CTA() {
     <section ref={ref} className="cta" aria-labelledby="cta-title">
       <div className="cta__stage" aria-hidden="true">
         <div className="cta__burst" />
-        {fragments.map((f) => (
+        {fragments.map((f, i) => (
           <span
-            key={f.label}
+            key={i}
             className="cta__frag"
             style={{ '--x': `${f.x}vw`, '--y': `${f.y}vh` } as CSSProperties}
           >
             <f.icon size={16} strokeWidth={1.6} />
-            {f.label}
+            {labels[i]}
           </span>
         ))}
         <div className="cta__mark">
@@ -111,25 +116,17 @@ export function CTA() {
       <div className="cta__inner container">
         <h2 id="cta-title" className="cta__title">
           <span className="cta__mask">
-            <span className="cta__row">Let&rsquo;s build</span>
+            <span className="cta__row">{copy.heading}</span>
           </span>
           <span className="cta__mask">
-            <span className="cta__row text-silver">what&rsquo;s next.</span>
+            <span className="cta__row text-silver">{copy.headingAccent}</span>
           </span>
         </h2>
-        <p className="cta__sub">
-          Tell us what you&rsquo;re building. We&rsquo;ll help turn it into
-          something real.
-        </p>
+        <p className="cta__sub">{copy.text}</p>
         <div className="cta__actions">
-          <MagneticButton href="/start-project">
-            Start a Project
-          </MagneticButton>
-          <MagneticButton
-            href="/start-project"
-            variant="ghost"
-          >
-            Talk to Our Team
+          <MagneticButton href="/start-project">{copy.button}</MagneticButton>
+          <MagneticButton href="/start-project" variant="ghost">
+            {copy.button2}
           </MagneticButton>
         </div>
       </div>

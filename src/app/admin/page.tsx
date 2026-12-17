@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { BlogAdminDashboard } from '@/components/admin/BlogAdminDashboard';
+import { AdminDashboard } from '@/components/admin/AdminDashboard';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Blog Admin | BSi Innovation' },
+  title: { absolute: 'Dashboard | BSi Innovation' },
   robots: { index: false, follow: false },
   alternates: { canonical: null },
 };
 
 export default function AdminPage() {
-  return <BlogAdminDashboard />;
+  return <AdminDashboard />;
 }

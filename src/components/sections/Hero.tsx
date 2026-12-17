@@ -1,10 +1,13 @@
 'use client';
 
+import { heroCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
+import { heroLabels } from '@/content/home';
 import { useRef } from 'react';
 import { gsap, motion, mq, SplitText } from '@/lib/gsap';
 import { onIntroReady } from '@/lib/intro';
 import { useGsap } from '@/hooks/useGsap';
-import { services } from '@/content/services';
+import { services as servicesDefault } from '@/content/services';
 import {
   HeroVisual,
   RING_X,
@@ -15,17 +18,6 @@ import {
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { BrandMark } from '@/components/ui/BrandMark';
 
-const ecosystemLabels = [
-  'Web',
-  'Apps',
-  'AI Agents',
-  'Marketing',
-  'SEO',
-  'UI/UX',
-  'Brand',
-  'SaaS',
-];
-
 /**
  * ACT 01 — THE IDEA.
  * Load: title-sequence timeline (waits for the loader hand-off).
@@ -33,6 +25,9 @@ const ecosystemLabels = [
  * stage and reorganises into the eight-node service ecosystem before handing off to the next act.
  */
 export function Hero() {
+  const ecosystemLabels = useContent('home.heroLabels', heroLabels);
+  const copy = useContent('copy.home.hero', heroCopy);
+  const services = useContent('services.services', servicesDefault);
   const progress = useRef(0);
   const velocity = useRef(0);
 
@@ -241,36 +236,32 @@ export function Hero() {
           </span>
         ))}
         <p className="hero__eco-caption">
-          One partner.{' '}
-          <span className="text-silver">Every layer connected.</span>
+          {copy.text} <span className="text-silver">{copy.textAccent}</span>
         </p>
       </div>
 
       <div className="hero__content container">
         <p className="hero__eyebrow eyebrow" data-intro>
           <span className="eyebrow__dot" aria-hidden="true" />
-          <span>Web, App &amp; AI Development Company</span>
+          <span>{copy.smallLabel}</span>
         </p>
         <h1 id="hero-page-title" className="sr-only">
-          Web, App &amp; AI Development Company
+          {copy.heading}
         </h1>
         <p className="hero__title" data-intro-text>
-          We turn <br />
-          ideas into <br />
-          digital <br />
-          <span className="text-silver">systems.</span>
+          {copy.heading2} <br />
+          {copy.heading3} <br />
+          {copy.heading4} <br />
+          <span className="text-silver">{copy.headingAccent}</span>
         </p>
         <div className="hero__bottom">
           <p className="hero__copy" data-intro>
-            We&apos;re a software and digital agency. We build websites, mobile
-            apps and AI agents, then grow them with SEO and smart marketing.
+            {copy.text2}
           </p>
           <div className="hero__ctas" data-intro-children>
-            <MagneticButton href="/start-project">
-              Start a Project
-            </MagneticButton>
+            <MagneticButton href="/start-project">{copy.button}</MagneticButton>
             <MagneticButton href="/#work" variant="ghost">
-              Explore Our Work
+              {copy.button2}
             </MagneticButton>
           </div>
         </div>
@@ -283,7 +274,7 @@ export function Hero() {
       >
         <span className="hero__scroll">
           <span className="hero__scroll-line" />
-          Scroll to explore
+          {copy.text3}
         </span>
         <div className="hero__ticker">
           <div className="hero__ticker-track">
@@ -294,7 +285,7 @@ export function Hero() {
             ))}
           </div>
         </div>
-        <span className="hero__index">N° 001 — The idea</span>
+        <span className="hero__index">{copy.text4}</span>
       </div>
     </section>
   );

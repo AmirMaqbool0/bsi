@@ -1,5 +1,7 @@
 'use client';
 
+import { serviceChapterCopy } from '@/content/copy/services';
+import { useContent } from '@/components/common/ContentProvider';
 import { useState } from 'react';
 import { ScrollTrigger } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
@@ -20,6 +22,7 @@ export function ServiceChapter({
   service: ServiceDetail;
   flip: boolean;
 }) {
+  const copy = useContent('copy.services.serviceChapter', serviceChapterCopy);
   const [active, setActive] = useState(false);
 
   const ref = useGsap<HTMLElement>((_ctx, root) => {
@@ -61,23 +64,23 @@ export function ServiceChapter({
         <div className="sv2-chapter__body">
           <dl className="sv2-chapter__ps">
             <div>
-              <dt>The challenge</dt>
+              <dt>{copy.columnLabel}</dt>
               <dd>{s.problem}</dd>
             </div>
             <div>
-              <dt>Our approach</dt>
+              <dt>{copy.columnLabel2}</dt>
               <dd>{s.solution}</dd>
             </div>
           </dl>
 
-          <h3 className="sv2-chapter__k">What we deliver</h3>
+          <h3 className="sv2-chapter__k">{copy.heading}</h3>
           <ul className="sv2-chapter__caps">
             {s.capabilities.map((c) => (
               <li key={c}>{c}</li>
             ))}
           </ul>
 
-          <h3 className="sv2-chapter__k">Tools &amp; methods</h3>
+          <h3 className="sv2-chapter__k">{copy.heading2}</h3>
           <ul className="sv2-chapter__methods">
             {s.methods.map((m) => (
               <li key={m}>{m}</li>
@@ -85,9 +88,7 @@ export function ServiceChapter({
           </ul>
 
           <div className="sv2-chapter__cta">
-            <MagneticButton href="/start-project">
-              {s.cta}
-            </MagneticButton>
+            <MagneticButton href="/start-project">{s.cta}</MagneticButton>
           </div>
         </div>
         <div className="sv2-chapter__visual">

@@ -1,7 +1,13 @@
-import { siteConfig, activeSocials } from '@/config/site';
-import { services } from '@/content/services';
+/** Structured data for search engines, built from the content shown on the pages. */
+import { siteConfig, type siteDetails } from '@/config/site';
+import type { Service } from '@/content/services';
 
-export const organizationSchema = {
+export const organizationSchema = ({
+  tagline,
+  contact,
+  googleBusiness,
+  socials,
+}: typeof siteDetails) => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': `${siteConfig.url}/#organization`,
@@ -9,28 +15,28 @@ export const organizationSchema = {
   url: siteConfig.url,
   logo: `${siteConfig.url}/brand/bsi-logo.png`,
   image: `${siteConfig.url}/brand/bsi-logo.png`,
-  slogan: siteConfig.tagline,
+  slogan: tagline,
   description: siteConfig.description,
-  email: siteConfig.contact.email,
-  ...(siteConfig.contact.phone ? { telephone: siteConfig.contact.phone } : {}),
-  ...(siteConfig.contact.whatsapp
+  email: contact.email,
+  ...(contact.phone ? { telephone: contact.phone } : {}),
+  ...(contact.whatsapp
     ? {
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: 'customer service',
-          telephone: siteConfig.contact.whatsapp,
+          telephone: contact.whatsapp,
           description: 'Phone and WhatsApp',
         },
       }
     : {}),
-  hasMap: siteConfig.googleBusiness.mapsUrl,
+  ...(googleBusiness.mapsUrl ? { hasMap: googleBusiness.mapsUrl } : {}),
   sameAs: [
-    ...activeSocials.map((s) => s.url),
-    siteConfig.googleBusiness.mapsUrl,
-    siteConfig.googleBusiness.url,
-  ],
+    ...socials.map((s) => s.url),
+    googleBusiness.mapsUrl,
+    googleBusiness.url,
+  ].filter(Boolean),
   knowsAbout: siteConfig.keywords,
-};
+});
 
 export const websiteSchema = {
   '@context': 'https://schema.org',
@@ -41,7 +47,7 @@ export const websiteSchema = {
   publisher: { '@id': `${siteConfig.url}/#organization` },
 };
 
-export const servicesSchema = {
+export const servicesSchema = (services: Service[]) => ({
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: `${siteConfig.name} services`,
@@ -57,4 +63,17 @@ export const servicesSchema = {
       areaServed: 'Worldwide',
     },
   })),
-};
+});
+
+/** `url` is the page's address; the home page's ends with a slash. */
+export const faqSchema = (url: string, items: { q: string; a: string }[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': `${url}#faq`,
+  isPartOf: { '@id': `${url}#webpage` },
+  mainEntity: items.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+});

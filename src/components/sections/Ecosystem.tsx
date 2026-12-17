@@ -1,18 +1,16 @@
 'use client';
 
+import { ecosystemCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
+import { ecosystemPhases } from '@/content/home';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { EcosystemMap } from '@/components/visuals/EcosystemMap';
 import { Eyebrow } from '@/components/ui/Typography';
 
-const phases = [
-  { title: 'Strategy', text: 'What to build and why it will work.' },
-  { title: 'Design', text: 'A brand and design people trust.' },
-  { title: 'Technology', text: 'Websites, apps and AI that just work.' },
-  { title: 'Growth', text: 'SEO, ads and data that keep growing.' },
-];
-
 export function Ecosystem() {
+  const phases = useContent('home.ecosystemPhases', ecosystemPhases);
+  const copy = useContent('copy.home.ecosystem', ecosystemCopy);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -114,16 +112,13 @@ export function Ecosystem() {
     <section ref={ref} className="eco" aria-labelledby="eco-title">
       <div className="eco__inner container">
         <div className="eco__copy">
-          <Eyebrow index="004">The ecosystem</Eyebrow>
+          <Eyebrow index="004">{copy.smallLabel}</Eyebrow>
           <h2 id="eco-title" className="h-display">
-            One partner.
+            {copy.heading}
             <br />
-            <span className="text-silver">Your whole digital setup.</span>
+            <span className="text-silver">{copy.headingAccent}</span>
           </h2>
-          <p className="eco__lede">
-            Most businesses hire a web agency, an app team and a marketer who
-            never talk. We do it all, around one goal: your growth.
-          </p>
+          <p className="eco__lede">{copy.text}</p>
           <ol className="eco__phases">
             {phases.map((p, i) => (
               <li key={p.title} className="eco__phase">
@@ -137,8 +132,7 @@ export function Ecosystem() {
             ))}
           </ol>
           <p className="eco__result">
-            <span className="eyebrow__dot" aria-hidden="true" /> System online —
-            strategy → design → technology → growth.
+            <span className="eyebrow__dot" aria-hidden="true" /> {copy.text2}
           </p>
         </div>
         <div className="eco__visual">

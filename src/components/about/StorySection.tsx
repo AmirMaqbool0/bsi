@@ -1,7 +1,9 @@
 'use client';
 
+import { storySectionCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
 import { useState } from 'react';
-import { storyChapters } from '@/content/about';
+import { storyChapters as storyChaptersDefault } from '@/content/about';
 import { gsap, mq, ScrollTrigger } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
@@ -15,6 +17,8 @@ const chapterArt = ['signals', 'architecture', 'nodes', 'growth'] as const;
  * A sticky chapter counter tracks the chapter crossing the centre of the screen.
  */
 export function StorySection() {
+  const copy = useContent('copy.about.storySection', storySectionCopy);
+  const storyChapters = useContent('about.storyChapters', storyChaptersDefault);
   const [active, setActive] = useState(0);
 
   const ref = useGsap<HTMLElement>((_ctx, root) => {
@@ -65,9 +69,10 @@ export function StorySection() {
     <section ref={ref} className="ab-story" aria-labelledby="ab-story-title">
       <div className="ab-story__inner container">
         <aside className="ab-story__aside">
-          <Eyebrow index="03">Our story</Eyebrow>
+          <Eyebrow index="03">{copy.smallLabel}</Eyebrow>
           <RevealText id="ab-story-title" className="h-display">
-            How we <span className="text-silver">got here.</span>
+            {copy.heading}{' '}
+            <span className="text-silver">{copy.headingAccent}</span>
           </RevealText>
           <div className="ab-story__counter" aria-hidden="true">
             <span key={active} className="ab-story__counter-num">

@@ -1,8 +1,17 @@
 'use client';
 
+import { contactCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
-import { phoneHref, siteConfig, whatsappHref } from '@/config/site';
+import {
+  enquiryDetails,
+  phoneHref,
+  siteDetails,
+  whatsappHref,
+} from '@/config/site';
+import { contactForm } from '@/content/home';
+import { saveEnquiry } from '@/lib/enquiries';
 import { Eyebrow } from '@/components/ui/Typography';
 
 type Data = {
@@ -15,43 +24,6 @@ type Data = {
   company: string;
 };
 
-const BUILD = [
-  'Website',
-  'App',
-  'AI Agent',
-  'Marketing',
-  'SEO',
-  'Brand',
-  'Other',
-];
-const GOALS = [
-  'Launch something new',
-  'Grow revenue',
-  'Automate operations',
-  'Modernise our brand',
-];
-const BUDGETS = [
-  'Under $5k',
-  '$5k – $15k',
-  '$15k – $50k',
-  '$50k +',
-  'Not sure yet',
-];
-const TIMELINES = [
-  'As soon as possible',
-  '1 – 3 months',
-  '3 – 6 months',
-  'Flexible',
-];
-
-const STEPS = [
-  'What are you building?',
-  'What’s your goal?',
-  'Budget range',
-  'Timeline',
-  'Contact details',
-];
-
 function Choice({
   value,
   selected,
@@ -63,6 +35,7 @@ function Choice({
   onSelect: () => void;
   multi?: boolean;
 }) {
+  const copy = useContent('copy.home.contact', contactCopy);
   return (
     <button
       type="button"
@@ -75,13 +48,17 @@ function Choice({
         {selected && <Check size={13} strokeWidth={2.6} />}
       </span>
       {value}
-      {multi && <span className="sr-only"> (multiple choice)</span>}
+      {multi && <span className="sr-only"> {copy.button}</span>}
     </button>
   );
 }
 
 /** Multi-step project inquiry — product-onboarding style. */
 export function Contact() {
+  const { contact } = useContent('site.details', siteDetails);
+  const { email: inbox } = useContent('site.enquiries', enquiryDetails);
+  const form = useContent('home.contactForm', contactForm);
+  const copy = useContent('copy.home.contact', contactCopy);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [data, setData] = useState<Data>({
@@ -109,7 +86,7 @@ export function Contact() {
     !!data.timeline,
     data.name.trim().length > 1 && emailValid,
   ][step];
-  const done = step === STEPS.length;
+  const done = step === form.steps.length;
 
   const go = (next: number) => {
     setDir(next > step ? 1 : -1);
@@ -134,7 +111,16 @@ export function Contact() {
     e.preventDefault();
     const endpoint =
       process.env.NEXT_PUBLIC_FORM_ENDPOINT ||
-      'https://formsubmit.co/ajax/info@bsinnovation.com';
+      `https://formsubmit.co/ajax/${inbox}`;
+    void saveEnquiry('Home page form', {
+      name: data.name,
+      email: data.email,
+      company: data.company,
+      building: data.build.join(', '),
+      goal: data.goal,
+      budget: data.budget,
+      timeline: data.timeline,
+    });
     try {
       setStatus('sending');
       setErrorMessage('');
@@ -203,17 +189,14 @@ export function Contact() {
     <section className="contact" id="contact" aria-labelledby="contact-title">
       <div className="contact__inner container">
         <div className="contact__aside">
-          <Eyebrow index="014">Start a project</Eyebrow>
+          <Eyebrow index="014">{copy.smallLabel}</Eyebrow>
           <h2 id="contact-title" className="h-display">
-            Tell us what{' '}
-            <span className="text-silver">you&rsquo;re building.</span>
+            {copy.heading}{' '}
+            <span className="text-silver">{copy.headingAccent}</span>
           </h2>
-          <p className="contact__lede">
-            Five quick steps. A real reply from a senior team member, not a
-            sales script.
-          </p>
+          <p className="contact__lede">{copy.text}</p>
           <ol className="contact__steps" aria-label="Progress">
-            {STEPS.map((s, i) => (
+            {form.steps.map((s, i) => (
               <li
                 key={s}
                 className={
@@ -227,24 +210,35 @@ export function Contact() {
             ))}
           </ol>
           <p className="contact__direct">
-            Prefer email?{' '}
-            <a href={`mailto:${siteConfig.contact.email}`}>
-              {siteConfig.contact.email}
-            </a>
+            {copy.text2} <a href={`mailto:${contact.email}`}>{contact.email}</a>
           </p>
-          <p className="contact__direct">
-            Call <a href={phoneHref()}>{siteConfig.contact.phone}</a> or{' '}
-            <a href={whatsappHref()} target="_blank" rel="noreferrer">
-              WhatsApp {siteConfig.contact.whatsapp}
-            </a>
-          </p>
+          {(contact.phone || contact.whatsapp) && (
+            <p className="contact__direct">
+              {contact.phone && (
+                <>
+                  {copy.text3}{' '}
+                  <a href={phoneHref(contact.phone)}>{contact.phone}</a>
+                </>
+              )}
+              {contact.phone && contact.whatsapp && <> {copy.text4} </>}
+              {contact.whatsapp && (
+                <a
+                  href={whatsappHref(contact.whatsapp)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {copy.button2} {contact.whatsapp}
+                </a>
+              )}
+            </p>
+          )}
         </div>
 
         <form className="inquiry" onSubmit={submit} noValidate>
           <div className="inquiry__bar" aria-hidden="true">
             <span
               style={{
-                transform: `scaleX(${Math.min(step, STEPS.length) / STEPS.length})`,
+                transform: `scaleX(${Math.min(step, form.steps.length) / form.steps.length})`,
               }}
             />
           </div>
@@ -256,17 +250,17 @@ export function Contact() {
           >
             {!done && (
               <p className="inquiry__count">
-                Step {String(step + 1).padStart(2, '0')}{' '}
-                <span>/ {String(STEPS.length).padStart(2, '0')}</span>
+                {copy.text5} {String(step + 1).padStart(2, '0')}{' '}
+                <span>/ {String(form.steps.length).padStart(2, '0')}</span>
               </p>
             )}
 
             {step === 0 && (
               <fieldset>
-                <legend className="inquiry__q">What are you building?</legend>
-                <p className="inquiry__hint">Choose all that apply.</p>
+                <legend className="inquiry__q">{copy.columnLabel}</legend>
+                <p className="inquiry__hint">{copy.text6}</p>
                 <div className="choice-grid">
-                  {BUILD.map((b) => (
+                  {form.build.map((b) => (
                     <Choice
                       key={b}
                       value={b}
@@ -289,10 +283,10 @@ export function Contact() {
             {step === 1 && (
               <div>
                 <label htmlFor={`${uid}-goal`} className="inquiry__q">
-                  What&rsquo;s your goal?
+                  {copy.fieldLabel}
                 </label>
                 <div className="chip-row">
-                  {GOALS.map((g) => (
+                  {form.goals.map((g) => (
                     <button
                       key={g}
                       type="button"
@@ -308,7 +302,7 @@ export function Contact() {
                   id={`${uid}-goal`}
                   className="field field--area"
                   rows={3}
-                  placeholder="e.g. Launch a booking platform with an AI receptionist by Q2"
+                  placeholder={copy.placeholder}
                   value={data.goal}
                   onChange={(e) =>
                     setData((d) => ({ ...d, goal: e.target.value }))
@@ -319,9 +313,9 @@ export function Contact() {
 
             {step === 2 && (
               <fieldset>
-                <legend className="inquiry__q">Budget range</legend>
+                <legend className="inquiry__q">{copy.columnLabel2}</legend>
                 <div className="choice-grid">
-                  {BUDGETS.map((b) => (
+                  {form.budgets.map((b) => (
                     <Choice
                       key={b}
                       value={b}
@@ -335,9 +329,9 @@ export function Contact() {
 
             {step === 3 && (
               <fieldset>
-                <legend className="inquiry__q">Timeline</legend>
+                <legend className="inquiry__q">{copy.columnLabel3}</legend>
                 <div className="choice-grid">
-                  {TIMELINES.map((t) => (
+                  {form.timelines.map((t) => (
                     <Choice
                       key={t}
                       value={t}
@@ -351,7 +345,7 @@ export function Contact() {
 
             {step === 4 && (
               <fieldset>
-                <legend className="inquiry__q">Where should we reply?</legend>
+                <legend className="inquiry__q">{copy.columnLabel4}</legend>
                 <div className="field-grid">
                   <label className="float">
                     <input
@@ -365,7 +359,7 @@ export function Contact() {
                       }
                       aria-invalid={touched && data.name.trim().length < 2}
                     />
-                    <span>Your name *</span>
+                    <span>{copy.fieldLabel2}</span>
                   </label>
                   <label className="float">
                     <input
@@ -381,7 +375,7 @@ export function Contact() {
                       aria-invalid={touched && !emailValid}
                       aria-describedby={`${uid}-email-err`}
                     />
-                    <span>Work email *</span>
+                    <span>{copy.fieldLabel3}</span>
                   </label>
                   <label className="float float--wide">
                     <input
@@ -393,7 +387,7 @@ export function Contact() {
                         setData((d) => ({ ...d, company: e.target.value }))
                       }
                     />
-                    <span>Company (optional)</span>
+                    <span>{copy.fieldLabel4}</span>
                   </label>
                 </div>
                 <p
@@ -401,9 +395,7 @@ export function Contact() {
                   className="inquiry__error"
                   role="alert"
                 >
-                  {touched && !emailValid
-                    ? 'Please enter a valid email address.'
-                    : ''}
+                  {touched && !emailValid ? copy.text7 : ''}
                 </p>
               </fieldset>
             )}
@@ -415,36 +407,36 @@ export function Contact() {
                     <span className="inquiry__check" aria-hidden="true">
                       <Check size={28} />
                     </span>
-                    <h3 className="inquiry__q">Brief received.</h3>
+                    <h3 className="inquiry__q">{copy.heading2}</h3>
                     <p className="inquiry__hint">
-                      Thank you, {data.name.split(' ')[0]}. Your brief has been
-                      sent to our team; we&rsquo;ll reply to {data.email}.
+                      {copy.text8} {data.name.split(' ')[0]}
+                      {copy.text9} {data.email}.
                     </p>
                   </>
                 ) : (
                   <>
                     <h3 className="inquiry__q inquiry__q--big">
-                      Let&rsquo;s build it.
+                      {copy.heading3}
                     </h3>
                     <dl className="inquiry__summary">
                       <div>
-                        <dt>Building</dt>
+                        <dt>{copy.columnLabel5}</dt>
                         <dd>{data.build.join(', ')}</dd>
                       </div>
                       <div>
-                        <dt>Goal</dt>
+                        <dt>{copy.columnLabel6}</dt>
                         <dd>{data.goal}</dd>
                       </div>
                       <div>
-                        <dt>Budget</dt>
+                        <dt>{copy.columnLabel7}</dt>
                         <dd>{data.budget}</dd>
                       </div>
                       <div>
-                        <dt>Timeline</dt>
+                        <dt>{copy.columnLabel3}</dt>
                         <dd>{data.timeline}</dd>
                       </div>
                       <div>
-                        <dt>Contact</dt>
+                        <dt>{copy.columnLabel8}</dt>
                         <dd>
                           {data.name} · {data.email}
                         </dd>
@@ -453,7 +445,7 @@ export function Contact() {
                     {status === 'error' && (
                       <p className="inquiry__error" role="alert">
                         {errorMessage ||
-                          `Something went wrong. Please email ${siteConfig.contact.email}.`}
+                          `Something went wrong. Please email ${contact.email}.`}
                       </p>
                     )}
                   </>
@@ -471,7 +463,7 @@ export function Contact() {
                 disabled={step === 0}
                 data-cursor="link"
               >
-                <ArrowLeft size={16} /> Back
+                <ArrowLeft size={16} /> {copy.button3}
               </button>
               {!done ? (
                 <button
@@ -482,7 +474,7 @@ export function Contact() {
                   aria-disabled={!canContinue}
                   data-cursor="link"
                 >
-                  Continue <ArrowRight size={16} />
+                  {copy.button4} <ArrowRight size={16} />
                 </button>
               ) : (
                 <button
@@ -492,7 +484,7 @@ export function Contact() {
                   disabled={status === 'sending'}
                   data-cursor="link"
                 >
-                  {status === 'sending' ? 'Sending…' : 'Send brief'}{' '}
+                  {status === 'sending' ? copy.button5 : copy.button6}{' '}
                   <ArrowRight size={16} />
                 </button>
               )}

@@ -1,0 +1,73 @@
+// Firestore rules for the BSi Innovation website and its dashboard (project bsinnovation-e5aee).
+// Paste all of it into Firebase Console > Firestore Database > Rules, then press Publish.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Who may use the dashboard. Edited only in the Firebase Console.
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /blog_posts/{slug} {
+      allow get, list: if isAdmin() || resource.data.status == 'published';
+      allow create, update: if isAdmin()
+        && request.resource.data.slug == slug
+        && request.resource.data.status in ['draft', 'published']
+        && request.resource.data.title is string
+        && request.resource.data.body is string;
+      allow delete: if isAdmin();
+    }
+
+    // Blog categories and their meta titles/descriptions.
+    match /blog_settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Website text, lists, SEO and contact details edited in the dashboard.
+    match /site_content/{key} {
+      allow read: if true;
+      allow create, update: if isAdmin() && request.resource.data.value is string;
+      allow delete: if isAdmin();
+    }
+
+    // Earlier versions, for the dashboard's history.
+    match /site_history/{id} {
+      allow read, create, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // Pictures: the list is for the dashboard, the files are public.
+    match /site_media/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /site_media_data/{id} {
+      allow get: if true;
+      allow list, write: if isAdmin();
+    }
+
+    // Enquiries: the website may add one; only admins can see them.
+    match /enquiries/{id} {
+      allow create: if request.resource.data.keys().hasOnly(
+            ['source', 'name', 'email', 'details', 'createdAt'])
+        && request.resource.data.source is string
+        && request.resource.data.source.size() <= 60
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 25000
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.createdAt > request.time - duration.value(10, 'm')
+        && request.resource.data.createdAt < request.time + duration.value(10, 'm');
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

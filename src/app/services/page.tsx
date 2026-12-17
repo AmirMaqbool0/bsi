@@ -1,6 +1,12 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
-import { serviceDetails, servicesFaq } from '@/content/servicesPage';
+import type { PageSeo } from '@/content/seo';
+import { imageSchema, pageMetadata } from '@/lib/content/pageMetadata';
+import { getContent } from '@/lib/content/siteContent.server';
+import { PageContent } from '@/components/common/PageContent';
+import { faqs } from '@/content/faqs';
+import type { ServiceDetail } from '@/content/servicesPage';
+import { faqSchema } from '@/lib/schema';
 import { JsonLd } from '@/components/common/JsonLd';
 import { ServicesHero } from '@/components/services/ServicesHero';
 import { ServicesIntro } from '@/components/services/ServicesIntro';
@@ -12,39 +18,12 @@ import { ProjectProof } from '@/components/services/ProjectProof';
 import { ServicesFAQ } from '@/components/services/ServicesFAQ';
 import { ServicesCTA } from '@/components/services/ServicesCTA';
 
-const title = 'Custom Web & App Development Services | BSi Innovation';
-const description =
-  'Custom web and app development services, plus AI agents, SEO, digital marketing, UI/UX and branding. One team plans, builds and grows it. Get a free quote.';
 const url = `${siteConfig.url}/services`;
 
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  alternates: { canonical: '/services' },
-  openGraph: {
-    type: 'website',
-    url,
-    siteName: siteConfig.name,
-    title,
-    description,
-    images: [
-      {
-        url: '/og.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'BSi Innovation — Custom Web & App Development Services',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-    images: ['/og.jpg'],
-  },
-};
+export const generateMetadata = (): Promise<Metadata> =>
+  pageMetadata('seo.services', '/services');
 
-const pageSchema = {
+const pageSchema = ({ title, description, image }: PageSeo) => ({
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
   '@id': `${url}#webpage`,
@@ -57,7 +36,7 @@ const pageSchema = {
   publisher: { '@id': `${siteConfig.url}/#organization` },
   mainEntity: { '@id': `${url}#services` },
   hasPart: [{ '@id': `${url}#services` }, { '@id': `${url}#faq` }],
-  primaryImageOfPage: `${siteConfig.url}/og.jpg`,
+  primaryImageOfPage: imageSchema(image).url,
   breadcrumb: {
     '@type': 'BreadcrumbList',
     itemListElement: [
@@ -65,9 +44,9 @@ const pageSchema = {
       { '@type': 'ListItem', position: 2, name: 'Services', item: url },
     ],
   },
-};
+});
 
-const serviceListSchema = {
+const serviceListSchema = (serviceDetails: ServiceDetail[]) => ({
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   '@id': `${url}#services`,
@@ -98,30 +77,23 @@ const serviceListSchema = {
       },
     },
   })),
-};
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  '@id': `${url}#faq`,
-  isPartOf: { '@id': `${url}#webpage` },
-  mainEntity: servicesFaq.map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-};
+});
 
 /**
  * The Services page: HERO → INTRO → SERVICE INDEX + 8 CHAPTERS → NEEDS SELECTOR →
  * BETTER TOGETHER → DELIVERY → IN PRACTICE → FAQ → NEXT IDEA
  */
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const [seo, faq, details] = await Promise.all([
+    getContent('seo.services'),
+    getContent('faqs.services'),
+    getContent('servicesPage.serviceDetails'),
+  ]);
   return (
-    <>
-      <JsonLd schema={pageSchema} />
-      <JsonLd schema={serviceListSchema} />
-      <JsonLd schema={faqSchema} />
+    <PageContent scope="services">
+      <JsonLd schema={pageSchema(seo)} />
+      <JsonLd schema={serviceListSchema(details)} />
+      <JsonLd schema={faqSchema(url, faq.items)} />
       <ServicesHero />
       <ServicesIntro />
       <ServiceCatalog />
@@ -129,8 +101,8 @@ export default function ServicesPage() {
       <EcosystemFlow />
       <DeliveryProcess />
       <ProjectProof />
-      <ServicesFAQ eyebrow="Frequently Asked Questions" />
+      <ServicesFAQ section="faqs.services" fallback={faqs.services} />
       <ServicesCTA />
-    </>
+    </PageContent>
   );
 }

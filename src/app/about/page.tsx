@@ -1,6 +1,12 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
-import { aboutFaq } from '@/content/about';
+import type { PageSeo } from '@/content/seo';
+import { imageSchema, pageMetadata } from '@/lib/content/pageMetadata';
+import { getContent } from '@/lib/content/siteContent.server';
+import { PageContent } from '@/components/common/PageContent';
+import { faqs } from '@/content/faqs';
+import type { recentClients } from '@/content/about';
+import { faqSchema } from '@/lib/schema';
 import { JsonLd } from '@/components/common/JsonLd';
 import { AboutHero } from '@/components/about/AboutHero';
 import { AboutIntro } from '@/components/about/AboutIntro';
@@ -22,39 +28,15 @@ import { VisionSection } from '@/components/about/VisionSection';
 import { ServicesFAQ } from '@/components/services/ServicesFAQ';
 import { AboutCTA } from '@/components/about/AboutCTA';
 
-const title = 'About BSi Innovation | Software Company & Digital Agency';
-const description =
-  'BSi Innovation is a software company and digital agency based in Pakistan, building websites, apps and AI agents for businesses in the US and worldwide.';
 const url = `${siteConfig.url}/about`;
 
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  alternates: { canonical: '/about' },
-  openGraph: {
-    type: 'website',
-    url,
-    siteName: siteConfig.name,
-    title,
-    description,
-    images: [
-      {
-        url: '/og.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'BSi Innovation — Turning Ideas Into Innovation',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-    images: ['/og.jpg'],
-  },
-};
+export const generateMetadata = (): Promise<Metadata> =>
+  pageMetadata('seo.about', '/about');
 
-const aboutSchema = {
+const aboutSchema = (
+  { title, description, image }: PageSeo,
+  clients: typeof recentClients
+) => ({
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
   '@id': `${url}#webpage`,
@@ -67,24 +49,12 @@ const aboutSchema = {
   publisher: { '@id': `${siteConfig.url}/#organization` },
   mainEntity: { '@id': `${siteConfig.url}/#organization` },
   hasPart: { '@id': `${url}#faq` },
-  mentions: [
-    {
-      '@type': 'Organization',
-      name: 'Merqury Shipping',
-      url: 'https://merquryshipping.com/',
-    },
-    {
-      '@type': 'Organization',
-      name: '4 Aces Consultancy',
-      url: 'https://4acesconsultancy.com/',
-    },
-  ],
-  primaryImageOfPage: {
-    '@type': 'ImageObject',
-    url: `${siteConfig.url}/og.jpg`,
-    width: 1200,
-    height: 630,
-  },
+  mentions: clients.map(({ name, url: website }) => ({
+    '@type': 'Organization',
+    name,
+    ...(website && { url: website }),
+  })),
+  primaryImageOfPage: imageSchema(image),
   dateModified: '2026-11-02',
   breadcrumb: {
     '@type': 'BreadcrumbList',
@@ -99,30 +69,23 @@ const aboutSchema = {
       },
     ],
   },
-};
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  '@id': `${url}#faq`,
-  isPartOf: { '@id': `${url}#webpage` },
-  mainEntity: aboutFaq.map((item) => ({
-    '@type': 'Question',
-    name: item.q,
-    acceptedAnswer: { '@type': 'Answer', text: item.a },
-  })),
-};
+});
 
 /**
  * The About page — the deeper story, told in the Home page's design language:
  * INTRODUCTION → WHO WE ARE → THE CORE IDEA → STORY → WHY → ECOSYSTEM → HOW WE THINK →
  * WHAT WE BUILD → AI → PROCESS → PEOPLE → PROOF → WHY BSi → WHAT'S NEXT → NEXT IDEA
  */
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [seo, faq, clients] = await Promise.all([
+    getContent('seo.about'),
+    getContent('faqs.about'),
+    getContent('about.recentClients'),
+  ]);
   return (
-    <>
-      <JsonLd schema={aboutSchema} />
-      <JsonLd schema={faqSchema} />
+    <PageContent scope="about">
+      <JsonLd schema={aboutSchema(seo, clients)} />
+      <JsonLd schema={faqSchema(url, faq.items)} />
       <AboutHero />
       <AboutIntro />
       <CoreIdea />
@@ -140,8 +103,8 @@ export default function AboutPage() {
       <WhyBSi />
       <Campaign />
       <VisionSection />
-      <ServicesFAQ items={aboutFaq} index="15" eyebrow="FAQ" />
+      <ServicesFAQ section="faqs.about" fallback={faqs.about} index="15" />
       <AboutCTA />
-    </>
+    </PageContent>
   );
 }

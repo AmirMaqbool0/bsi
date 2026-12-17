@@ -1,12 +1,13 @@
 'use client';
 
+import { navbarCopy } from '@/content/copy/shared';
+import { useContent } from '@/components/common/ContentProvider';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
-  navigation,
-  siteConfig,
-  activeSocials,
+  navigation as navigationDefault,
+  siteDetails,
   phoneHref,
   whatsappHref,
 } from '@/config/site';
@@ -16,6 +17,10 @@ import { gsap } from '@/lib/gsap';
 import { useLenis } from './SmoothScroll';
 
 export function Navbar() {
+  const navigation = useContent('site.navigation', navigationDefault);
+  const { contact, socials, tagline } = useContent('site.details', siteDetails);
+  const activeSocials = socials.filter((s) => s.url);
+  const copy = useContent('copy.shared.navbar', navbarCopy);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -128,7 +133,7 @@ export function Navbar() {
               className="navbar__cta"
               strength={0.18}
             >
-              Start a Project
+              {copy.button}
             </MagneticButton>
             <button
               ref={toggleRef}
@@ -174,15 +179,19 @@ export function Navbar() {
           ))}
         </nav>
         <div className="mobile-menu__meta">
-          <a href={`mailto:${siteConfig.contact.email}`}>
-            {siteConfig.contact.email}
-          </a>
-          {siteConfig.contact.phone && (
-            <a href={phoneHref()}>Call {siteConfig.contact.phone}</a>
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+          {contact.phone && (
+            <a href={phoneHref(contact.phone)}>
+              {copy.button2} {contact.phone}
+            </a>
           )}
-          {siteConfig.contact.whatsapp && (
-            <a href={whatsappHref()} target="_blank" rel="noreferrer">
-              WhatsApp {siteConfig.contact.whatsapp}
+          {contact.whatsapp && (
+            <a
+              href={whatsappHref(contact.whatsapp)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {copy.button3} {contact.whatsapp}
             </a>
           )}
           {activeSocials.map((s) => (
@@ -190,12 +199,10 @@ export function Navbar() {
               {s.label}
             </a>
           ))}
-          <p>{siteConfig.tagline}</p>
+          <p>{tagline}</p>
         </div>
         <div className="mobile-menu__cta">
-          <MagneticButton href="/start-project">
-            Start a Project
-          </MagneticButton>
+          <MagneticButton href="/start-project">{copy.button}</MagneticButton>
         </div>
       </div>
     </>

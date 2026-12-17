@@ -1,9 +1,11 @@
 'use client';
 
+import { productsHeroCopy } from '@/content/copy/products';
+import { useContent } from '@/components/common/ContentProvider';
 import { gsap, motion, mq, SplitText } from '@/lib/gsap';
 import { onIntroReady } from '@/lib/intro';
 import { useGsap } from '@/hooks/useGsap';
-import { productsHero } from '@/content/products';
+import { productsHero as productsHeroDefault } from '@/content/products';
 import { ProductsHeroVisual } from '@/components/visuals/ProductDemos';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 
@@ -12,6 +14,8 @@ import { MagneticButton } from '@/components/ui/MagneticButton';
  * product experiences (voice, WhatsApp, support) joined into one AI layer.
  */
 export function ProductsHero() {
+  const productsHero = useContent('products.productsHero', productsHeroDefault);
+  const copy = useContent('copy.products.productsHero', productsHeroCopy);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -93,14 +97,9 @@ export function ProductsHero() {
           </p>
           <p className="pd-hero__copy">{productsHero.copy}</p>
           <div className="pd-hero__ctas">
-            <MagneticButton href="#products">
-              Explore AI Products
-            </MagneticButton>
-            <MagneticButton
-              href="/start-project"
-              variant="ghost"
-            >
-              Build a Custom AI Agent
+            <MagneticButton href="#products">{copy.button}</MagneticButton>
+            <MagneticButton href="/start-project" variant="ghost">
+              {copy.button2}
             </MagneticButton>
           </div>
         </div>

@@ -1,14 +1,20 @@
 'use client';
 
-import { technologies } from '@/content/solutions';
+import { technologyCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
+import { technologies as technologiesDefault } from '@/content/solutions';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { TechnologyNetwork } from '@/components/visuals/TechnologyNetwork';
 import { SectionHeading } from '@/components/ui/Typography';
 
-const groups = Array.from(new Set(technologies.map((t) => t.group)));
-
 export function Technology() {
+  const copy = useContent('copy.home.technology', technologyCopy);
+  const technologies = useContent(
+    'solutions.technologies',
+    technologiesDefault
+  );
+  const groups = Array.from(new Set(technologies.map((t) => t.group)));
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -56,16 +62,16 @@ export function Technology() {
         <div className="tech__copy">
           <SectionHeading
             index="006"
-            eyebrow="Technology"
+            eyebrow={copy.smallLabel}
             id="tech-title"
             align="stack"
             title={
               <>
-                Modern stack.{' '}
-                <span className="text-silver">Serious engineering.</span>
+                {copy.heading}{' '}
+                <span className="text-silver">{copy.headingAccent}</span>
               </>
             }
-            intro="We pick proven tools that keep working as you grow, not what is trendy this year. Fewer rebuilds, fewer surprises."
+            intro={copy.introText}
           />
           <dl className="tech__groups" data-reveal>
             {groups.map((g) => (

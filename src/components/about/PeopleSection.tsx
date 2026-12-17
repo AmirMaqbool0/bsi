@@ -1,5 +1,7 @@
 'use client';
 
+import { peopleSectionCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
 import Image from 'next/image';
 import {
   Code2,
@@ -9,7 +11,11 @@ import {
   Puzzle,
   Sparkles,
 } from 'lucide-react';
-import { culture, disciplines, team } from '@/content/about';
+import {
+  culture as cultureDefault,
+  disciplines as disciplinesDefault,
+  team as teamDefault,
+} from '@/content/about';
 import { useReveal } from '@/hooks/useMotionHooks';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 
@@ -22,17 +28,21 @@ import { Eyebrow, RevealText } from '@/components/ui/Typography';
 const disciplineIcons = [PenTool, Code2, Compass, Sparkles, Megaphone, Puzzle];
 
 export function PeopleSection() {
+  const copy = useContent('copy.about.peopleSection', peopleSectionCopy);
+  const team = useContent('about.team', teamDefault);
+  const disciplines = useContent('about.disciplines', disciplinesDefault);
+  const culture = useContent('about.culture', cultureDefault);
   const ref = useReveal<HTMLElement>();
   return (
     <section ref={ref} className="ab-people" aria-labelledby="ab-people-title">
       <div className="container">
-        <Eyebrow index="11">Our people</Eyebrow>
+        <Eyebrow index="11">{copy.smallLabel}</Eyebrow>
         <RevealText id="ab-people-title" className="ab-people__title">
-          People behind <span className="text-silver">the systems.</span>
+          {copy.heading}{' '}
+          <span className="text-silver">{copy.headingAccent}</span>
         </RevealText>
         <p className="ab-people__lede" data-reveal>
-          Designers, developers, strategists and problem solvers working as one
-          team, sharing the full picture instead of passing work along.
+          {copy.text}
         </p>
 
         {team.length > 0 ? (

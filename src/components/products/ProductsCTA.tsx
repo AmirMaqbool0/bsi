@@ -1,11 +1,14 @@
 'use client';
 
+import { productsCtaCopy } from '@/content/copy/products';
+import { useContent } from '@/components/common/ContentProvider';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 
 /** PRODUCTS · 13 — Final CTA. Both actions open the existing project inquiry. */
 export function ProductsCTA() {
+  const copy = useContent('copy.products.productsCta', productsCtaCopy);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -43,28 +46,19 @@ export function ProductsCTA() {
       <div className="pd-cta__inner container">
         <h2 id="pd-cta-title" className="pd-cta__title">
           <span className="pd-cta__mask">
-            <span className="pd-cta__row">Your business has a workflow.</span>
+            <span className="pd-cta__row">{copy.heading}</span>
           </span>
           <span className="pd-cta__mask">
             <span className="pd-cta__row text-silver">
-              Let&rsquo;s make it smarter.
+              {copy.headingAccent}
             </span>
           </span>
         </h2>
-        <p className="pd-cta__sub">
-          Whether you need an AI receptionist, a WhatsApp ordering agent, an AI
-          customer support agent or a fully custom AI agent, let&rsquo;s find
-          what works best for your business.
-        </p>
+        <p className="pd-cta__sub">{copy.text}</p>
         <div className="pd-cta__actions">
-          <MagneticButton href="/start-project">
-            Build Your AI Agent
-          </MagneticButton>
-          <MagneticButton
-            href="/start-project"
-            variant="ghost"
-          >
-            Discuss Your Project
+          <MagneticButton href="/start-project">{copy.button}</MagneticButton>
+          <MagneticButton href="/start-project" variant="ghost">
+            {copy.button2}
           </MagneticButton>
         </div>
       </div>

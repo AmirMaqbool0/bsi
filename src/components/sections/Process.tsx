@@ -1,12 +1,16 @@
 'use client';
 
-import { processSteps } from '@/content/company';
+import { processCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
+import { processSteps as processStepsDefault } from '@/content/company';
 import { gsap, mq, ScrollTrigger } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 
 /** Vertical journey: a progress line travels down the six steps; each step activates as it reaches centre. */
 export function Process() {
+  const copy = useContent('copy.home.process', processCopy);
+  const processSteps = useContent('company.processSteps', processStepsDefault);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -57,15 +61,12 @@ export function Process() {
     >
       <div className="process__inner container">
         <div className="process__aside">
-          <Eyebrow index="009">How we work</Eyebrow>
+          <Eyebrow index="009">{copy.smallLabel}</Eyebrow>
           <RevealText id="process-title" className="h-display">
-            From first call to{' '}
-            <span className="text-silver">compounding growth.</span>
+            {copy.heading}{' '}
+            <span className="text-silver">{copy.headingAccent}</span>
           </RevealText>
-          <p className="process__lede">
-            A clear process, so you always know what is happening, what comes
-            next and why.
-          </p>
+          <p className="process__lede">{copy.text}</p>
         </div>
         <div className="process__track">
           <span className="process__line" aria-hidden="true">

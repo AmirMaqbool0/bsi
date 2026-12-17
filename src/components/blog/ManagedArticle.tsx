@@ -1,3 +1,5 @@
+import { ContentText } from '@/components/common/ContentProvider';
+import { articleCopy } from '@/content/copy/blog';
 import Link from 'next/link';
 import { ArrowLeft, Check } from 'lucide-react';
 import { formatDate } from '@/content/blog';
@@ -23,7 +25,12 @@ export function ManagedArticle({
       <JsonLd schema={articleSchemaFor(post) as Record<string, unknown>} />
       <header className="article__head container">
         <Link href="/blog" className="article__back" data-cursor="link">
-          <ArrowLeft size={16} aria-hidden="true" /> All articles
+          <ArrowLeft size={16} aria-hidden="true" />{' '}
+          <ContentText
+            section="copy.blog.article"
+            field="back"
+            fallback={articleCopy}
+          />
         </Link>
         <p className="blog-meta">
           {category ? (
@@ -47,7 +54,12 @@ export function ManagedArticle({
         <h1 className="article__title">{post.title}</h1>
         {post.excerpt && <p className="article__lede">{post.excerpt}</p>}
         <p className="article__by">
-          By {post.author.name}
+          <ContentText
+            section="copy.blog.article"
+            field="by"
+            fallback={articleCopy}
+          />{' '}
+          {post.author.name}
           {post.author.role && `, ${post.author.role}`}
         </p>
       </header>
@@ -66,7 +78,13 @@ export function ManagedArticle({
         )}
         {post.keyTakeaways.length > 0 && (
           <aside className="article__takeaways" aria-label="Key takeaways">
-            <p className="article__takeaways-title">Key takeaways</p>
+            <p className="article__takeaways-title">
+              <ContentText
+                section="copy.blog.article"
+                field="takeaways"
+                fallback={articleCopy}
+              />
+            </p>
             <ul>
               {post.keyTakeaways.map((item) => (
                 <li key={item}>
@@ -84,10 +102,7 @@ export function ManagedArticle({
       </div>
 
       <div className="article__end container">
-        <BlogCta
-          title="Thinking about something similar?"
-          copy="We’re happy to talk it through — no commitment, just a practical conversation."
-        />
+        <BlogCta place="article" />
       </div>
     </article>
   );

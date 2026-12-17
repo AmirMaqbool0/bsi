@@ -1,4 +1,4 @@
-/* Blog admin (/admin): a light working surface, separate from the dark public site. */
+/* Dashboard (/admin): a light working surface, separate from the dark public site. */
 .admin-root {
   color-scheme: light;
   background: #f8fafc;
@@ -133,4 +133,18 @@
   font-size: 0.75rem;
   font-style: italic;
   text-align: center;
+}
+
+.admin-dialog::backdrop {
+  background: rgb(15 23 42 / 0.5);
+}
+/* Text boxes grow with their text where the browser supports it. */
+.admin-grow {
+  field-sizing: content;
+  min-height: 4.5rem;
+  max-height: 24rem;
+}
+/* Browsers keep fieldsets as wide as their content, which overflows on phones. */
+.admin-root fieldset {
+  min-width: 0;
 }

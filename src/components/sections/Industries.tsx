@@ -1,12 +1,16 @@
 'use client';
 
+import { industriesCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
 import { useState } from 'react';
-import { industries } from '@/content/solutions';
+import { industries as industriesDefault } from '@/content/solutions';
 import { IndustryStage } from '@/components/visuals/IndustryStage';
 import { SectionHeading } from '@/components/ui/Typography';
 import { useReveal } from '@/hooks/useMotionHooks';
 
 export function Industries() {
+  const industries = useContent('solutions.industries', industriesDefault);
+  const copy = useContent('copy.home.industries', industriesCopy);
   const [active, setActive] = useState(0);
   const ref = useReveal<HTMLElement>();
   const ind = industries[active];
@@ -21,15 +25,15 @@ export function Industries() {
       <div className="container">
         <SectionHeading
           index="008"
-          eyebrow="Industries"
+          eyebrow={copy.smallLabel}
           id="industries-title"
           title={
             <>
-              Different industries.{' '}
-              <span className="text-silver">Same need for systems.</span>
+              {copy.heading}{' '}
+              <span className="text-silver">{copy.headingAccent}</span>
             </>
           }
-          intro="Pick an industry to see the kind of system we build for it."
+          intro={copy.introText}
         />
         <div className="industries__body">
           <ul className="industries__list" role="list">

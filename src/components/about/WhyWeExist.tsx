@@ -1,6 +1,8 @@
 'use client';
 
-import { whyWeExist } from '@/content/about';
+import { whyWeExistCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
+import { whyWeExist as whyWeExistDefault } from '@/content/about';
 import { gsap, mq, ScrollTrigger } from '@/lib/gsap';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { useGsap } from '@/hooks/useGsap';
@@ -11,6 +13,8 @@ import { Eyebrow } from '@/components/ui/Typography';
  * reader reaches it, then resolves into the reason BSi exists.
  */
 export function WhyWeExist() {
+  const copy = useContent('copy.about.whyWeExist', whyWeExistCopy);
+  const whyWeExist = useContent('about.whyWeExist', whyWeExistDefault);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -70,9 +74,9 @@ export function WhyWeExist() {
   return (
     <section ref={ref} className="ab-why" aria-labelledby="ab-why-title">
       <div className="container">
-        <Eyebrow index="04">Why we exist</Eyebrow>
+        <Eyebrow index="04">{copy.smallLabel}</Eyebrow>
         <h2 id="ab-why-title" className="sr-only">
-          Built with purpose
+          {copy.heading}
         </h2>
         <div className="ab-why__track">
           <span className="ab-why__rail" aria-hidden="true">
@@ -92,8 +96,7 @@ export function WhyWeExist() {
         <p className="ab-why__resolution">
           <BrandMark size={64} tone="silver" glow className="ab-why__mark" />
           <span>
-            <span className="text-gradient">BSi</span> exists to connect these
-            pieces.
+            <span className="text-gradient">{copy.textAccent}</span> {copy.text}
           </span>
         </p>
       </div>

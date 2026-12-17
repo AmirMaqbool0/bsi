@@ -1,7 +1,9 @@
 'use client';
 
+import { aiPurposeCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
 import { Bot, Database, Target, TrendingUp, Workflow } from 'lucide-react';
-import { aiPurpose } from '@/content/about';
+import { aiPurpose as aiPurposeDefault } from '@/content/about';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
@@ -14,6 +16,8 @@ import { Eyebrow, RevealText } from '@/components/ui/Typography';
 const flowIcons = [Target, Bot, Workflow, Database, TrendingUp];
 
 export function AIPurpose() {
+  const copy = useContent('copy.about.aiPurpose', aiPurposeCopy);
+  const aiPurpose = useContent('about.aiPurpose', aiPurposeDefault);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -70,12 +74,13 @@ export function AIPurpose() {
     <section ref={ref} className="ab-ai" aria-labelledby="ab-ai-title">
       <div className="ab-ai__inner container">
         <div className="ab-ai__copy">
-          <Eyebrow index="09">AI &amp; innovation</Eyebrow>
+          <Eyebrow index="09">{copy.smallLabel}</Eyebrow>
           <RevealText id="ab-ai-title" className="ab-ai__title">
-            Intelligence, <span className="text-gradient">with purpose.</span>
+            {copy.heading}{' '}
+            <span className="text-gradient">{copy.headingAccent}</span>
           </RevealText>
           <p className="ab-ai__intro">{aiPurpose.intro}</p>
-          <p className="ab-ai__label">AI should</p>
+          <p className="ab-ai__label">{copy.text}</p>
           <ul className="ab-ai__does">
             {aiPurpose.shouldDo.map((d) => (
               <li key={d}>{d}</li>

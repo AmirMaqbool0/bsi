@@ -1,13 +1,17 @@
+'use client';
+
+import { footerCopy } from '@/content/copy/shared';
+import { useContent } from '@/components/common/ContentProvider';
 import Link from 'next/link';
-import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Globe, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import {
-  navigation,
+  navigation as navigationDefault,
   siteConfig,
-  activeSocials,
+  siteDetails,
   phoneHref,
   whatsappHref,
 } from '@/config/site';
-import { services } from '@/content/services';
+import { services as servicesDefault } from '@/content/services';
 import { BrandLogo } from '@/components/ui/BrandMark';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 
@@ -47,9 +51,19 @@ function SocialIcon({ label }: { label: string }) {
   return null;
 }
 
+const KNOWN_ICONS = ['Instagram', 'LinkedIn', 'Facebook'];
+
 export function Footer() {
+  const copy = useContent('copy.shared.footer', footerCopy);
+  const services = useContent('services.services', servicesDefault);
   const year = new Date().getFullYear();
-  const { email, phone, whatsapp, location } = siteConfig.contact;
+  const navigation = useContent('site.navigation', navigationDefault);
+  const { contact, googleBusiness, socials } = useContent(
+    'site.details',
+    siteDetails
+  );
+  const { email, phone, whatsapp, location } = contact;
+  const activeSocials = socials.filter((s) => s.url);
   return (
     <footer className="footer" aria-labelledby="footer-title">
       <div className="container">
@@ -59,25 +73,20 @@ export function Footer() {
               <BrandLogo size={360} tone="silver" className="footer__logo" />
             </div>
             <p className="eyebrow">
-              <span>Have something in mind?</span>
+              <span>{copy.smallLabel}</span>
             </p>
             <h2 id="footer-title" className="footer__headline">
-              Let&rsquo;s turn it into
+              {copy.heading}
               <br />
-              <span className="text-silver">something real.</span>
+              <span className="text-silver">{copy.headingAccent}</span>
             </h2>
-            <p className="footer__muted">
-              BSi Innovation is a web and app development company and digital
-              agency in Punjab, Pakistan, serving clients worldwide.
-            </p>
-            <MagneticButton href="/start-project">
-              Start a Project
-            </MagneticButton>
+            <p className="footer__muted">{copy.text}</p>
+            <MagneticButton href="/start-project">{copy.button}</MagneticButton>
           </div>
 
           <div className="footer__cols">
             <div>
-              <h3 className="footer__label">Navigate</h3>
+              <h3 className="footer__label">{copy.heading2}</h3>
               <ul>
                 {navigation.map((n) => (
                   <li key={n.href}>
@@ -93,7 +102,7 @@ export function Footer() {
               </ul>
             </div>
             <div>
-              <h3 className="footer__label">Services</h3>
+              <h3 className="footer__label">{copy.heading3}</h3>
               <ul>
                 {services.map((s) => (
                   <li key={s.id}>
@@ -109,7 +118,7 @@ export function Footer() {
               </ul>
             </div>
             <div>
-              <h3 className="footer__label">Contact</h3>
+              <h3 className="footer__label">{copy.heading4}</h3>
               <ul>
                 <li>
                   <a
@@ -133,7 +142,7 @@ export function Footer() {
                       <span className="footer__contact-icon" aria-hidden="true">
                         <Phone />
                       </span>
-                      <span className="sr-only">Call </span>
+                      <span className="sr-only">{copy.button2} </span>
                       {phone}
                     </a>
                   </li>
@@ -151,14 +160,14 @@ export function Footer() {
                         <MessageCircle />
                       </span>
                       {whatsapp}{' '}
-                      <span className="footer__muted">(WhatsApp)</span>
+                      <span className="footer__muted">{copy.button3}</span>
                     </a>
                   </li>
                 )}
                 {location && (
                   <li>
                     <a
-                      href={siteConfig.googleBusiness.url}
+                      href={googleBusiness.url}
                       target="_blank"
                       rel="noreferrer"
                       className="footer__link footer__contact-link"
@@ -168,7 +177,7 @@ export function Footer() {
                         <MapPin />
                       </span>
                       {location}{' '}
-                      <span className="footer__muted">(Google Maps)</span>
+                      <span className="footer__muted">{copy.button4}</span>
                     </a>
                   </li>
                 )}
@@ -176,7 +185,7 @@ export function Footer() {
               {activeSocials.length > 0 && (
                 <>
                   <h3 className="footer__label footer__label--spaced">
-                    Social
+                    {copy.heading5}
                   </h3>
                   <ul>
                     {activeSocials.map((s) => (
@@ -189,7 +198,11 @@ export function Footer() {
                           data-cursor="link"
                         >
                           <span className="footer__social-icon">
-                            <SocialIcon label={s.label} />
+                            {KNOWN_ICONS.includes(s.label) ? (
+                              <SocialIcon label={s.label} />
+                            ) : (
+                              <Globe />
+                            )}
                           </span>
                           <span>{s.label}</span>
                         </a>
@@ -203,9 +216,10 @@ export function Footer() {
         </div>
 
         <div className="footer__bottom">
-          <p>Software · Web · Apps · AI · Growth</p>
+          <p>{copy.text2}</p>
           <p>
-            © {year} {siteConfig.name}. All rights reserved.
+            © {year} {siteConfig.name}
+            {copy.text3}
           </p>
         </div>
       </div>

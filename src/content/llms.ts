@@ -1,4 +1,4 @@
-/** Hand-written parts of /llms.txt. Pages and blog posts are added by app/llms.txt/route.ts. */
+/** Hand-written parts of /llms.txt ({email}, {phone} and {whatsapp} are filled in). Pages and blog posts are added by app/llms.txt/route.ts. */
 export const llmsIntro = `# BSi Innovation
 
 > BSi Innovation is a software company and digital agency. We build websites, mobile apps, custom software and AI agents, then help them grow with SEO and digital marketing. Our team is based in Rahim Yar Khan, Pakistan, and works with startups and small to mid-size businesses in the United States, the UAE and worldwide.
@@ -8,7 +8,7 @@ Key facts:
 - AI products: BSi AI Receptionist, BSi WhatsApp Order Agent and BSi AI Customer Support Agent. We also build custom AI agents.
 - Tech we use: Next.js, React, TypeScript, Node.js, React Native, Firebase, Stripe, AWS, OpenAI.
 - Recent clients include Merqury Shipping LLC (Dubai) and 4 Aces Consultancy FZC (Sharjah).
-- Contact: info@bsinnovation.com · +92 68 5877166 · +971 55 406 5212 (call & WhatsApp)
+- Contact: {email} · {phone} · {whatsapp} (call & WhatsApp)
 - Start a project: https://bsinnovation.com/start-project`;
 
 /** Nicer wording for known pages; any other page uses its own title and description. */

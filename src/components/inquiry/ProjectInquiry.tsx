@@ -1,9 +1,21 @@
 'use client';
 
+import { projectInquiryCopy } from '@/content/copy/start';
+import { useContent } from '@/components/common/ContentProvider';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { phoneHref, siteConfig, whatsappHref } from '@/config/site';
-import { inquirySteps, resolveServiceParam } from '@/content/inquiry';
+import {
+  enquiryDetails,
+  phoneHref,
+  siteConfig,
+  siteDetails,
+  whatsappHref,
+} from '@/config/site';
+import {
+  inquirySteps as inquiryStepsDefault,
+  inquiryOptions,
+  resolveServiceParam,
+} from '@/content/inquiry';
 import {
   emptyInquiry,
   newIdempotencyKey,
@@ -20,7 +32,7 @@ import { InquiryStepFields } from './InquirySteps';
 import { InquirySuccess } from './InquirySuccess';
 import { ActionButton } from './InquiryControls';
 
-const REVIEW = inquirySteps.length - 1;
+const REVIEW = inquiryStepsDefault.length - 1;
 /** Which step owns each field — used to jump to the right step on a server error. */
 const FIELD_STEP: Partial<Record<keyof InquiryData, number>> = {
   services: 0,
@@ -51,6 +63,11 @@ type Status =
  * answer, so moving between steps never loses data. Nothing is stored in the browser.
  */
 export function ProjectInquiry() {
+  const { contact } = useContent('site.details', siteDetails);
+  const { email: inbox } = useContent('site.enquiries', enquiryDetails);
+  const options = useContent('inquiry.inquiryOptions', inquiryOptions);
+  const inquirySteps = useContent('inquiry.inquirySteps', inquiryStepsDefault);
+  const copy = useContent('copy.start.projectInquiry', projectInquiryCopy);
   const [step, setStep] = useState(0);
   const [data, setData] = useState<InquiryData>(emptyInquiry);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -71,7 +88,7 @@ export function ProjectInquiry() {
     startedAt.current = Date.now();
     idemKey.current = newIdempotencyKey();
     const q = new URLSearchParams(window.location.search);
-    const services = resolveServiceParam(q.get('service'));
+    const services = resolveServiceParam(q.get('service'), options.services);
     if (services.length) setData((d) => ({ ...d, services }));
     const slug = (v: string | null, re: RegExp, max: number) =>
       v && v.length <= max && re.test(v) ? v : undefined;
@@ -189,6 +206,7 @@ export function ProjectInquiry() {
       idempotencyKey: idemKey.current,
       elapsedMs: Date.now() - startedAt.current,
       companyFax: honeypot,
+      inbox,
     });
     switch (result.kind) {
       case 'saved':
@@ -312,11 +330,11 @@ export function ProjectInquiry() {
               {status.kind === 'error' && (
                 <div className="iq-alert" role="alert">
                   <p>{status.message}</p>
-                  {siteConfig.contact.email && (
+                  {contact.email && (
                     <p className="iq-alert__alt">
-                      Prefer email?{' '}
+                      {copy.text}{' '}
                       <a
-                        href={`mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(
+                        href={`mailto:${contact.email}?subject=${encodeURIComponent(
                           `Project inquiry — ${data.fullName || 'New Project'}`
                         )}&body=${encodeURIComponent(
                           [
@@ -325,9 +343,9 @@ export function ProjectInquiry() {
                             data.phone && `Phone: ${data.phone}`,
                             data.companyName && `Company: ${data.companyName}`,
                             data.services.length > 0 &&
-                            `Services: ${data.services.join(', ')}`,
+                              `Services: ${data.services.join(', ')}`,
                             data.projectDescription &&
-                            `Description: ${data.projectDescription}`,
+                              `Description: ${data.projectDescription}`,
                             data.budgetRange && `Budget: ${data.budgetRange}`,
                             data.timeline && `Timeline: ${data.timeline}`,
                           ]
@@ -335,25 +353,34 @@ export function ProjectInquiry() {
                             .join('\n')
                         )}`}
                       >
-                        {siteConfig.contact.email}
+                        {contact.email}
                       </a>
                     </p>
                   )}
-                  <p className="iq-alert__alt">
-                    Or reach us directly:{' '}
-                    <a href={phoneHref()}>{siteConfig.contact.phone}</a> ·{' '}
-                    <a href={whatsappHref()} target="_blank" rel="noreferrer">
-                      WhatsApp {siteConfig.contact.whatsapp}
-                    </a>
-                  </p>
+                  {(contact.phone || contact.whatsapp) && (
+                    <p className="iq-alert__alt">
+                      {copy.text2}{' '}
+                      {contact.phone && (
+                        <a href={phoneHref(contact.phone)}>{contact.phone}</a>
+                      )}
+                      {contact.phone && contact.whatsapp && ' · '}
+                      {contact.whatsapp && (
+                        <a
+                          href={whatsappHref(contact.whatsapp)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {copy.button} {contact.whatsapp}
+                        </a>
+                      )}
+                    </p>
+                  )}
                 </div>
               )}
 
               {step === REVIEW && (
                 <p className="iq-consent">
-                  By submitting, you agree that {siteConfig.name} may use your
-                  information to respond to this inquiry. We don&rsquo;t add you
-                  to any mailing list.
+                  {copy.text3} {siteConfig.name} {copy.text4}
                 </p>
               )}
 
@@ -366,14 +393,14 @@ export function ProjectInquiry() {
                     disabled={sending}
                     data-cursor="link"
                   >
-                    <ArrowLeft size={16} aria-hidden="true" /> Back
+                    <ArrowLeft size={16} aria-hidden="true" /> {copy.button2}
                   </button>
                 ) : (
                   <span />
                 )}
                 {step < REVIEW ? (
                   <ActionButton key="next" type="submit">
-                    {step === REVIEW - 1 ? 'Review Inquiry' : 'Continue'}
+                    {step === REVIEW - 1 ? copy.text5 : copy.text6}
                   </ActionButton>
                 ) : (
                   <ActionButton
@@ -382,7 +409,7 @@ export function ProjectInquiry() {
                     busy={sending}
                     disabled={sending}
                   >
-                    {sending ? 'Submitting…' : 'Submit Project Inquiry'}
+                    {sending ? copy.text7 : copy.text8}
                   </ActionButton>
                 )}
               </div>

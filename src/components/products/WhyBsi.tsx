@@ -1,25 +1,27 @@
 'use client';
 
-import { whyBsi } from '@/content/products';
+import { whyBsiCopy } from '@/content/copy/products';
+import { useContent } from '@/components/common/ContentProvider';
+import { whyBsi as whyBsiDefault } from '@/content/products';
 import { useReveal } from '@/hooks/useMotionHooks';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 
 /** PRODUCTS · 11 — Why BSi. Differentiators only; no awards, stats or testimonials. */
 export function WhyBsi() {
+  const copy = useContent('copy.products.whyBsi', whyBsiCopy);
+  const whyBsi = useContent('products.whyBsi', whyBsiDefault);
   const ref = useReveal<HTMLElement>();
   return (
     <section ref={ref} className="pd-why" aria-labelledby="pd-why-title">
       <div className="container">
         <div className="pd-why__head">
-          <Eyebrow index="07">Why BSi Innovation</Eyebrow>
+          <Eyebrow index="07">{copy.smallLabel}</Eyebrow>
           <RevealText id="pd-why-title" className="pd-why__title">
-            AI that fits your business.{' '}
-            <span className="text-silver">Not the other way around.</span>
+            {copy.heading}{' '}
+            <span className="text-silver">{copy.headingAccent}</span>
           </RevealText>
           <p className="pd-why__lede" data-reveal>
-            AI should fix a real problem, not be added because it&rsquo;s
-            trendy. We start with how your business works and build only what
-            truly helps.
+            {copy.text}
           </p>
         </div>
         <ol className="pd-why__list">

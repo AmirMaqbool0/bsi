@@ -1,10 +1,16 @@
 'use client';
 
+import { thinkingStatementCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 
 /** ABOUT · 11 — Technology is the tool. Thinking is the difference. */
 export function ThinkingStatement() {
+  const copy = useContent(
+    'copy.about.thinkingStatement',
+    thinkingStatementCopy
+  );
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -49,18 +55,14 @@ export function ThinkingStatement() {
       <div className="container">
         <h2 id="ab-tool-title" className="ab-tool__title">
           <span className="ab-tool__a">
-            Technology <span className="ab-tool__dim">is the tool.</span>
+            {copy.heading} <span className="ab-tool__dim">{copy.heading2}</span>
           </span>
           <span className="ab-tool__b">
-            <span className="ab-tool__fill">Thinking</span>{' '}
-            <span className="ab-tool__dim">is the difference.</span>
+            <span className="ab-tool__fill">{copy.heading3}</span>{' '}
+            <span className="ab-tool__dim">{copy.heading4}</span>
           </span>
         </h2>
-        <p className="ab-tool__text">
-          Frameworks change every year. Platforms come and go. What lasts is the
-          skill to understand a business, ask better questions and design the
-          right system for it. That&apos;s what we bring to every project.
-        </p>
+        <p className="ab-tool__text">{copy.text}</p>
       </div>
     </section>
   );

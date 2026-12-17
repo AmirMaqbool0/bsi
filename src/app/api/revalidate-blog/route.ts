@@ -1,5 +1,6 @@
 import { revalidateTag } from 'next/cache';
 import { BLOG_TAG } from '@/lib/blogData.server';
+import { SITE_TAG } from '@/lib/content/siteContent.server';
 import { firebaseConfig } from '@/lib/firebaseConfig';
 
 /** True when the Firebase ID token is valid and its user has an admins/<uid> record. */
@@ -25,7 +26,7 @@ async function isAdminToken(token: string): Promise<boolean> {
   return response.ok;
 }
 
-/** Called by /admin after a change: refreshes blog pages, the sitemap and llms.txt at once. */
+/** Called by /admin after a change: refreshes every page, the sitemap and llms.txt at once. */
 export async function POST(request: Request) {
   const token = /^Bearer (.+)$/.exec(
     request.headers.get('authorization') ?? ''
@@ -33,5 +34,6 @@ export async function POST(request: Request) {
   const allowed = token ? await isAdminToken(token).catch(() => false) : false;
   if (!allowed) return Response.json({ ok: false }, { status: 401 });
   revalidateTag(BLOG_TAG, { expire: 0 });
+  revalidateTag(SITE_TAG, { expire: 0 });
   return Response.json({ ok: true });
 }

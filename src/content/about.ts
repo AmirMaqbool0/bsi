@@ -381,3 +381,23 @@ export const aboutFaq = [
     a: 'One team covers strategy, design, development, AI and marketing, so everything is built to work together. You get one partner and one point of contact.',
   },
 ];
+
+/** Background picture of the "What's next" section. */
+export const aboutImages = { vision: '/images/optimized/ai-orchestration' };
+
+/** The clients named under the numbers. */
+export const recentClients = [
+  {
+    name: 'Merqury Shipping',
+    place: 'Dubai',
+    url: 'https://merquryshipping.com/',
+  },
+  {
+    name: '4 Aces Consultancy',
+    place: 'Sharjah',
+    url: 'https://4acesconsultancy.com/',
+  },
+];
+
+/** Words floating around the logo in the hero (one per position). */
+export const heroTags = ['Strategy', 'Design', 'Technology', 'AI', 'Growth'];

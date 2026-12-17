@@ -3,7 +3,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { siteConfig } from '@/config/site';
+import { PageContent } from '@/components/common/PageContent';
 import { posts } from '@/content/blog';
+import { articleCopy } from '@/content/copy/blog';
+import { ContentText } from '@/components/common/ContentProvider';
 import {
   getCategories,
   getManagedPosts,
@@ -89,25 +92,28 @@ export default async function BlogCategoryPage(props: Props) {
     })),
   };
   return (
-    <div className="page blog">
-      <JsonLd schema={schema} />
-      <header className="page__hero container">
-        <Link href="/blog" className="article__back" data-cursor="link">
-          <ArrowLeft size={16} aria-hidden="true" /> All articles
-        </Link>
-        <h1 className="page__title">
-          {category.name} <span className="text-silver">articles.</span>
-        </h1>
-      </header>
+    <PageContent scope="blog">
+      <div className="page blog">
+        <JsonLd schema={schema} />
+        <header className="page__hero container">
+          <Link href="/blog" className="article__back" data-cursor="link">
+            <ArrowLeft size={16} aria-hidden="true" />{' '}
+            <ContentText
+              section="copy.blog.article"
+              field="back"
+              fallback={articleCopy}
+            />
+          </Link>
+          <h1 className="page__title">
+            {category.name} <span className="text-silver">articles.</span>
+          </h1>
+        </header>
 
-      <RevealSection className="container">
-        <BlogListing builtIn={builtIn} managed={managed} />
-        <BlogCta
-          title="Have a project in mind?"
-          copy="Tell us what you’re building and we’ll help work out the right next step."
-          reveal
-        />
-      </RevealSection>
-    </div>
+        <RevealSection className="container">
+          <BlogListing builtIn={builtIn} managed={managed} />
+          <BlogCta place="blog" reveal />
+        </RevealSection>
+      </div>
+    </PageContent>
   );
 }

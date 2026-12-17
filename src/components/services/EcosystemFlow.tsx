@@ -1,9 +1,14 @@
 'use client';
 
+import { ecosystemFlowCopy } from '@/content/copy/services';
+import { useContent } from '@/components/common/ContentProvider';
 import { useState } from 'react';
 import { gsap, mq, ScrollTrigger } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
-import { ecosystemExamples, ecosystemStages } from '@/content/servicesPage';
+import {
+  ecosystemExamples as ecosystemExamplesDefault,
+  ecosystemStages as ecosystemStagesDefault,
+} from '@/content/servicesPage';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 
 /**
@@ -12,6 +17,15 @@ import { Eyebrow, RevealText } from '@/components/ui/Typography';
  * that a project uses only the stages it needs.
  */
 export function EcosystemFlow() {
+  const ecosystemStages = useContent(
+    'servicesPage.ecosystemStages',
+    ecosystemStagesDefault
+  );
+  const ecosystemExamples = useContent(
+    'servicesPage.ecosystemExamples',
+    ecosystemExamplesDefault
+  );
+  const copy = useContent('copy.services.ecosystemFlow', ecosystemFlowCopy);
   const [example, setExample] = useState<number | null>(null);
   const [lit, setLit] = useState(ecosystemStages.length);
 
@@ -45,16 +59,13 @@ export function EcosystemFlow() {
       <div className="container">
         <div className="sv2-flow__head">
           <div>
-            <Eyebrow index="03">One connected team</Eyebrow>
+            <Eyebrow index="03">{copy.smallLabel}</Eyebrow>
             <RevealText id="sv2-flow-title" className="sv2-flow__title">
-              Better <span className="text-silver">together.</span>
+              {copy.heading}{' '}
+              <span className="text-silver">{copy.headingAccent}</span>
             </RevealText>
           </div>
-          <p className="sv2-flow__lede">
-            Strategy, design, development, AI and marketing work best with one
-            shared plan. Not every project needs every service, so we combine
-            only what moves your goal forward.
-          </p>
+          <p className="sv2-flow__lede">{copy.text}</p>
         </div>
 
         <div
@@ -62,7 +73,7 @@ export function EcosystemFlow() {
           role="group"
           aria-label="Example engagements"
         >
-          <span className="sv2-flow__ex-k">Example engagements</span>
+          <span className="sv2-flow__ex-k">{copy.text2}</span>
           {ecosystemExamples.map((ex, i) => (
             <button
               key={ex.label}
@@ -96,7 +107,7 @@ export function EcosystemFlow() {
                 <b>{s.label}</b>
                 <small>{s.text}</small>
                 {chosen && !inExample && (
-                  <span className="sr-only">(not needed in this example)</span>
+                  <span className="sr-only">{copy.text3}</span>
                 )}
               </li>
             );

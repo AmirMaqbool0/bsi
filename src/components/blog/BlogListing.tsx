@@ -1,3 +1,5 @@
+import { ContentText } from '@/components/common/ContentProvider';
+import { listingCopy } from '@/content/copy/blog';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { formatDate, readingMinutes, type BlogPost } from '@/content/blog';
@@ -58,7 +60,9 @@ function CardArt({ card, eager = false }: { card: Card; eager?: boolean }) {
   const isContain = card.imageFit === 'contain';
 
   return (
-    <div className={`blog-cover-frame ${isContain ? 'blog-cover-frame--contain' : ''}`}>
+    <div
+      className={`blog-cover-frame ${isContain ? 'blog-cover-frame--contain' : ''}`}
+    >
       {isContain && (
         // Ambient background glow so contained graphics/banners look integrated
         // eslint-disable-next-line @next/next/no-img-element
@@ -98,7 +102,13 @@ export function BlogListing({
 
   if (!featured) {
     return (
-      <p className="page__lede">New articles are on the way. Check back soon.</p>
+      <p className="page__lede">
+        <ContentText
+          section="copy.blog.listing"
+          field="empty"
+          fallback={listingCopy}
+        />
+      </p>
     );
   }
 
@@ -115,7 +125,13 @@ export function BlogListing({
         <div className="blog-feature__body">
           <p className="blog-meta">
             <span className="blog-cat">{featured.category}</span>
-            <span>{featured.featured ? 'Featured' : 'Latest'}</span>
+            <span>
+              <ContentText
+                section="copy.blog.listing"
+                field={featured.featured ? 'featured' : 'latest'}
+                fallback={listingCopy}
+              />
+            </span>
           </p>
           <h2 className="blog-feature__title">{featured.title}</h2>
           <p className="blog-feature__excerpt">{featured.excerpt}</p>
@@ -125,7 +141,12 @@ export function BlogListing({
             </time>
             <span>{featured.readTime}</span>
             <span className="blog-more">
-              Read article <ArrowUpRight size={15} aria-hidden="true" />
+              <ContentText
+                section="copy.blog.listing"
+                field="readArticle"
+                fallback={listingCopy}
+              />{' '}
+              <ArrowUpRight size={15} aria-hidden="true" />
             </span>
           </p>
         </div>
@@ -153,7 +174,12 @@ export function BlogListing({
                   {formatDate(card.published)}
                 </time>
                 <span className="blog-more">
-                  Read <ArrowUpRight size={14} aria-hidden="true" />
+                  <ContentText
+                    section="copy.blog.listing"
+                    field="read"
+                    fallback={listingCopy}
+                  />{' '}
+                  <ArrowUpRight size={14} aria-hidden="true" />
                 </span>
               </p>
             </Link>

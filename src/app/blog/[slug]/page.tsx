@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { siteConfig } from '@/config/site';
+import { PageContent } from '@/components/common/PageContent';
 import {
   formatDate,
   getPost,
@@ -126,7 +127,11 @@ export default async function BlogPostPage({
     const category = (await getCategories()).find(
       (c) => c.name === managed.category
     );
-    return <ManagedArticle post={managed} category={category} />;
+    return (
+      <PageContent scope="blog">
+        <ManagedArticle post={managed} category={category} />
+      </PageContent>
+    );
   }
 
   const idx = posts.findIndex((p) => p.slug === post.slug);
@@ -151,51 +156,50 @@ export default async function BlogPostPage({
   };
 
   return (
-    <article className="page article">
-      <JsonLd schema={schema} />
-      <header className="article__head container">
-        <Link href="/blog" className="article__back" data-cursor="link">
-          <ArrowLeft size={16} aria-hidden="true" /> All articles
-        </Link>
-        <p className="blog-meta">
-          <span className="blog-cat">{post.category}</span>
-          <time dateTime={post.published}>{formatDate(post.published)}</time>
-          <span>{readingMinutes(post)} min read</span>
-        </p>
-        <h1 className="article__title">{post.title}</h1>
-        <p className="article__lede">{post.excerpt}</p>
-        <p className="article__by">By {post.author}</p>
-      </header>
+    <PageContent scope="blog">
+      <article className="page article">
+        <JsonLd schema={schema} />
+        <header className="article__head container">
+          <Link href="/blog" className="article__back" data-cursor="link">
+            <ArrowLeft size={16} aria-hidden="true" /> All articles
+          </Link>
+          <p className="blog-meta">
+            <span className="blog-cat">{post.category}</span>
+            <time dateTime={post.published}>{formatDate(post.published)}</time>
+            <span>{readingMinutes(post)} min read</span>
+          </p>
+          <h1 className="article__title">{post.title}</h1>
+          <p className="article__lede">{post.excerpt}</p>
+          <p className="article__by">By {post.author}</p>
+        </header>
 
-      <div className="article__body container">
-        {post.body.map((b, i) => (
-          <Block key={i} block={b} />
-        ))}
-      </div>
+        <div className="article__body container">
+          {post.body.map((b, i) => (
+            <Block key={i} block={b} />
+          ))}
+        </div>
 
-      <div className="article__end container">
-        <BlogCta
-          title="Thinking about something similar?"
-          copy="We’re happy to talk it through — no commitment, just a practical conversation."
-        />
+        <div className="article__end container">
+          <BlogCta place="article" />
 
-        {posts.length > 1 && (
-          <nav className="article__nav" aria-label="More articles">
-            <Link href={`/blog/${prev.slug}`} data-cursor="link">
-              <span>
-                <ArrowLeft size={14} aria-hidden="true" /> Previous
-              </span>
-              {prev.title}
-            </Link>
-            <Link href={`/blog/${next.slug}`} data-cursor="link">
-              <span>
-                Next <ArrowRight size={14} aria-hidden="true" />
-              </span>
-              {next.title}
-            </Link>
-          </nav>
-        )}
-      </div>
-    </article>
+          {posts.length > 1 && (
+            <nav className="article__nav" aria-label="More articles">
+              <Link href={`/blog/${prev.slug}`} data-cursor="link">
+                <span>
+                  <ArrowLeft size={14} aria-hidden="true" /> Previous
+                </span>
+                {prev.title}
+              </Link>
+              <Link href={`/blog/${next.slug}`} data-cursor="link">
+                <span>
+                  Next <ArrowRight size={14} aria-hidden="true" />
+                </span>
+                {next.title}
+              </Link>
+            </nav>
+          )}
+        </div>
+      </article>
+    </PageContent>
   );
 }

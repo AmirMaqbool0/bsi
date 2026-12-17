@@ -1,5 +1,13 @@
+'use client';
+
+import { proofSectionCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
 import Image from 'next/image';
-import { clientLogos } from '@/content/about';
+import { Fragment } from 'react';
+import {
+  clientLogos as clientLogosDefault,
+  recentClients as recentClientsDefault,
+} from '@/content/about';
 import { Impact } from '@/components/sections/Impact';
 
 /**
@@ -7,37 +15,42 @@ import { Impact } from '@/components/sections/Impact';
  * a client logo wall that renders only when real logos exist in content/about.ts.
  */
 export function ProofSection() {
+  const copy = useContent('copy.about.proofSection', proofSectionCopy);
+  const clientLogos = useContent('about.clientLogos', clientLogosDefault);
+  const recentClients = useContent('about.recentClients', recentClientsDefault);
   return (
     <Impact
       index="12"
-      eyebrow="Proof"
+      eyebrow={copy.smallLabel}
       className="ab-proof"
       title={
         <>
-          Trust is built <span className="text-silver">in delivery.</span>
+          {copy.heading}{' '}
+          <span className="text-silver">{copy.headingAccent}</span>
         </>
       }
-      intro="We only share numbers we can prove. They update as we finish projects and as clients agree to be featured."
+      intro={copy.introText}
     >
-      <p className="ab-proof__clients">
-        Recent clients include{' '}
-        <a
-          href="https://merquryshipping.com/"
-          target="_blank"
-          rel="nofollow noopener"
-        >
-          Merqury Shipping
-        </a>{' '}
-        (Dubai) and{' '}
-        <a
-          href="https://4acesconsultancy.com/"
-          target="_blank"
-          rel="nofollow noopener"
-        >
-          4 Aces Consultancy
-        </a>{' '}
-        (Sharjah).
-      </p>
+      {recentClients.length > 0 && (
+        <p className="ab-proof__clients">
+          {copy.text}{' '}
+          {recentClients.map((client, i) => (
+            <Fragment key={client.name}>
+              {i > 0 &&
+                (i === recentClients.length - 1 ? ` ${copy.text2} ` : ', ')}
+              {client.url ? (
+                <a href={client.url} target="_blank" rel="nofollow noopener">
+                  {client.name}
+                </a>
+              ) : (
+                client.name
+              )}
+              {client.place && ` (${client.place})`}
+            </Fragment>
+          ))}
+          .
+        </p>
+      )}
       {clientLogos.length > 0 && (
         <ul className="ab-logos" aria-label="Clients and partners">
           {clientLogos.map((l) => (

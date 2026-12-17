@@ -1,9 +1,14 @@
 'use client';
 
+import { productShowcaseCopy } from '@/content/copy/products';
+import { useContent } from '@/components/common/ContentProvider';
 import { useState, type ReactNode } from 'react';
 import { gsap, mq, ScrollTrigger } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
-import { statusLabel, type Product } from '@/content/products';
+import {
+  statusLabel as statusLabelDefault,
+  type Product,
+} from '@/content/products';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { RevealText } from '@/components/ui/Typography';
 import {
@@ -32,6 +37,8 @@ function Demo({ id, step }: { id: Product['id']; step: number }) {
  * same story in text, so nothing depends on animation; reduced motion shows the final state.
  */
 export function ProductShowcase({ product: p }: { product: Product }) {
+  const copy = useContent('copy.products.productShowcase', productShowcaseCopy);
+  const statusLabel = useContent('products.statusLabel', statusLabelDefault);
   const last = p.steps.length - 1;
   const [step, setStep] = useState(0);
   const layout = layoutFor[p.id];
@@ -95,54 +102,44 @@ export function ProductShowcase({ product: p }: { product: Product }) {
           </RevealText>
           <p className="pd-show__copy">{p.copy}</p>
           <p className="pd-show__channels">
-            Channels: {p.channels.join(' · ')}
+            {copy.text} {p.channels.join(' · ')}
           </p>
         </header>
 
         <div className="pd-show__body">
-          <Block title="The problem">
+          <Block title={copy.heading}>
             <p className="pd-show__problem">{p.problem}</p>
           </Block>
-          <Block title="What it does">
+          <Block title={copy.heading2}>
             <ul className="pd-caps">
               {p.capabilities.map((c) => (
                 <li key={c.label}>
                   {c.label}
                   {c.integration && (
-                    <span
-                      className="pd-caps__flag"
-                      title="Depends on your systems and configuration"
-                    >
+                    <span className="pd-caps__flag" title={copy.heading3}>
                       <span aria-hidden="true">*</span>
-                      <span className="sr-only">
-                        {' '}
-                        (requires integration or configuration)
-                      </span>
+                      <span className="sr-only"> {copy.text2}</span>
                     </span>
                   )}
                 </li>
               ))}
             </ul>
-            <p className="pd-note">
-              * Depends on your tools, access and setup.
-            </p>
+            <p className="pd-note">{copy.text3}</p>
           </Block>
-          <Block title="Business benefits">
+          <Block title={copy.heading4}>
             <ul className="pd-benefits">
               {p.benefits.map((b) => (
                 <li key={b}>{b}</li>
               ))}
             </ul>
           </Block>
-          <Block title="Built for">
+          <Block title={copy.heading5}>
             <ul className="pd-tags">
               {p.industries.map((i) => (
                 <li key={i}>{i}</li>
               ))}
             </ul>
-            <p className="pd-note">
-              Every setup is shaped around your business.
-            </p>
+            <p className="pd-note">{copy.text4}</p>
           </Block>
           <div className="pd-show__ctas">
             <MagneticButton href={p.primaryCta.href}>

@@ -2,15 +2,12 @@
  * Firebase SDK access for /admin only (sign-in, reading drafts, saving, image uploads).
  * Public pages must not import this file: they read through lib/managedPosts.ts instead.
  */
-import { getApp, getApps, initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
 import {
   collection,
   deleteDoc,
   doc,
   getDoc,
   getDocs,
-  getFirestore,
   serverTimestamp,
   setDoc,
   writeBatch,
@@ -23,7 +20,7 @@ import {
   uploadBytes,
 } from 'firebase/storage';
 import { getPost } from '@/content/blog';
-import { firebaseConfig } from './firebaseConfig';
+import { app, auth, db } from './firebaseClient';
 import {
   DEFAULT_CATEGORIES,
   normalizeCategories,
@@ -32,10 +29,8 @@ import {
   type BlogCategory,
   type ManagedPost,
 } from './managedPosts';
+import { uploadMedia } from './mediaAdmin';
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-const db = getFirestore(app);
 const storage = getStorage(app);
 // The defaults keep retrying for minutes when no bucket exists.
 storage.maxOperationRetryTime = 5_000;
@@ -102,7 +97,10 @@ export async function saveCategories(
       if (category) batch.update(doc(db, COLLECTION, post.slug), { category });
     }
   }
-  batch.set(categoriesDoc(), { items: categories, updatedAt: serverTimestamp() });
+  batch.set(categoriesDoc(), {
+    items: categories,
+    updatedAt: serverTimestamp(),
+  });
   await batch.commit();
 }
 
@@ -173,7 +171,13 @@ export interface UploadedImage {
   hosted: boolean;
 }
 
-const UPLOAD_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
+const UPLOAD_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+  'image/gif',
+];
 const MAX_SOURCE_BYTES = 15 * 1024 * 1024;
 const MAX_HOSTED_BYTES = 5 * 1024 * 1024;
 
@@ -198,7 +202,9 @@ async function resizeToWebp(
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) =>
-        blob ? resolve(blob) : reject(new Error('Could not process the image.')),
+        blob
+          ? resolve(blob)
+          : reject(new Error('Could not process the image.')),
       'image/webp',
       quality
     );
@@ -251,14 +257,21 @@ async function putInStorage(blob: Blob, name: string): Promise<string> {
 }
 
 /** Uploads to ImgBB using a user-provided free API key (from https://api.imgbb.com/) */
-async function uploadToImgBB(file: File | Blob, key: string, name?: string): Promise<string> {
+async function uploadToImgBB(
+  file: File | Blob,
+  key: string,
+  name?: string
+): Promise<string> {
   const formData = new FormData();
   formData.append('image', file);
   if (name) formData.append('name', name);
-  const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(key.trim())}`, {
-    method: 'POST',
-    body: formData,
-  });
+  const res = await fetch(
+    `https://api.imgbb.com/1/upload?key=${encodeURIComponent(key.trim())}`,
+    {
+      method: 'POST',
+      body: formData,
+    }
+  );
   const data = await res.json();
   if (data?.success && data?.data?.url) {
     return data.data.url;
@@ -270,7 +283,8 @@ async function uploadToImgBB(file: File | Blob, key: string, name?: string): Pro
  * Uploads an image. Supports:
  * 1. ImgBB free cloud hosting (if imgbb_api_key is set in localStorage)
  * 2. Firebase Storage (if enabled / Blaze plan)
- * 3. High-efficiency WebP compression embedded in the article (100% free, zero external setup)
+ * 3. The media library (Firestore, free)
+ * 4. Embedded in the article, when even that is refused
  */
 export async function uploadBlogImage(
   file: File | Blob,
@@ -294,7 +308,10 @@ export async function uploadBlogImage(
         const url = await uploadToImgBB(file, imgbbKey, name);
         return { url, hosted: true };
       } catch (imgbbErr) {
-        console.warn('ImgBB upload failed, falling back to local compression:', imgbbErr);
+        console.warn(
+          'ImgBB upload failed, falling back to local compression:',
+          imgbbErr
+        );
       }
     }
   }
@@ -310,11 +327,24 @@ export async function uploadBlogImage(
       }
     } catch (error) {
       storageUnavailable = true;
-      console.warn('Firebase Storage is unavailable, falling back to free embedded WebP:', error);
+      console.warn(
+        'Firebase Storage is unavailable, falling back to free embedded WebP:',
+        error
+      );
     }
   }
 
-  // 3. Fallback: Ultra-compact WebP embedded in article (100% free, zero external accounts needed)
+  // 3. The media library: free, and it doesn't count towards the article's size limit
+  try {
+    return { url: (await uploadMedia(file, name)).url, hosted: true };
+  } catch (error) {
+    console.warn(
+      'The media library is unavailable, embedding the image:',
+      error
+    );
+  }
+
+  // 4. Fallback: Ultra-compact WebP embedded in article (100% free, zero external accounts needed)
   let inline = await resizeToWebp(file, 1200, 0.72);
   if (inline.size > 220 * 1024) inline = await resizeToWebp(file, 960, 0.6);
   if (inline.size > 150 * 1024) inline = await resizeToWebp(file, 800, 0.5);

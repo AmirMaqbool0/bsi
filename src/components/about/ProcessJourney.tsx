@@ -1,6 +1,8 @@
 'use client';
 
-import { aboutProcess } from '@/content/about';
+import { processJourneyCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
+import { aboutProcess as aboutProcessDefault } from '@/content/about';
 import { usePinnedSteps } from '@/hooks/usePinnedSteps';
 import { ProcessArt } from '@/components/visuals/AboutGlyphs';
 import { Eyebrow } from '@/components/ui/Typography';
@@ -10,6 +12,8 @@ import { Eyebrow } from '@/components/ui/Typography';
  * each with its own abstract visual (signals → architecture → UI → code → nodes → deploy → growth).
  */
 export function ProcessJourney() {
+  const aboutProcess = useContent('about.aboutProcess', aboutProcessDefault);
+  const copy = useContent('copy.about.processJourney', processJourneyCopy);
   const { ref, active } = usePinnedSteps<HTMLElement>(aboutProcess.length, {
     perStep: 0.55,
   });
@@ -23,10 +27,10 @@ export function ProcessJourney() {
     >
       <div className="ab-process__inner container">
         <header className="ab-process__head">
-          <Eyebrow index="10">Our process</Eyebrow>
+          <Eyebrow index="10">{copy.smallLabel}</Eyebrow>
           <h2 id="ab-process-title" className="h-display">
-            Seven stages.{' '}
-            <span className="text-silver">One continuous journey.</span>
+            {copy.heading}{' '}
+            <span className="text-silver">{copy.headingAccent}</span>
           </h2>
         </header>
 
@@ -69,7 +73,7 @@ export function ProcessJourney() {
           ))}
         </div>
         <span className="sr-only" aria-live="polite">
-          Stage {step.number}: {step.title}
+          {copy.text} {step.number}: {step.title}
         </span>
       </div>
     </section>

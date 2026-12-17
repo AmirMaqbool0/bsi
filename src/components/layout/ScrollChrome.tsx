@@ -1,5 +1,7 @@
 'use client';
 
+import { scrollChromeCopy } from '@/content/copy/shared';
+import { useContent } from '@/components/common/ContentProvider';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -11,6 +13,7 @@ import { ArrowUpRight } from 'lucide-react';
  * unobtrusive sticky CTA on mobile that appears after the hero and hides near the contact flow.
  */
 export function ScrollChrome() {
+  const copy = useContent('copy.shared.scrollChrome', scrollChromeCopy);
   const bar = useRef<HTMLDivElement>(null);
   const [showCta, setShowCta] = useState(false);
   const pathname = usePathname();
@@ -56,7 +59,7 @@ export function ScrollChrome() {
         tabIndex={showCta ? 0 : -1}
         aria-hidden={!showCta}
       >
-        Start a Project <ArrowUpRight size={16} aria-hidden="true" />
+        {copy.button} <ArrowUpRight size={16} aria-hidden="true" />
       </Link>
     </>
   );

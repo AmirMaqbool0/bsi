@@ -1,6 +1,8 @@
 'use client';
 
-import { coreIdea } from '@/content/about';
+import { coreIdeaCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
+import { coreIdea as coreIdeaDefault } from '@/content/about';
 import { usePinnedSteps } from '@/hooks/usePinnedSteps';
 import { Eyebrow } from '@/components/ui/Typography';
 import { GlyphArt } from '@/components/visuals/AboutGlyphs';
@@ -15,6 +17,8 @@ const stageArt = ['signals', 'ui', 'code', 'ai', 'growth'] as const;
  * chain above while the active stage owns the screen.
  */
 export function CoreIdea() {
+  const coreIdea = useContent('about.coreIdea', coreIdeaDefault);
+  const copy = useContent('copy.about.coreIdea', coreIdeaCopy);
   const steps = coreIdea.steps;
   // step 0 = the intro statement, then one step per stage
   const { ref, active } = usePinnedSteps<HTMLElement>(steps.length + 1, {
@@ -29,7 +33,7 @@ export function CoreIdea() {
       aria-labelledby="ab-core-title"
     >
       <div className="ab-core__inner container">
-        <Eyebrow index="02">The core idea</Eyebrow>
+        <Eyebrow index="02">{copy.smallLabel}</Eyebrow>
 
         <h2 id="ab-core-title" className="ab-core__intro">
           {coreIdea.intro.map((l) => (

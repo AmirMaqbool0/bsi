@@ -1,8 +1,10 @@
 'use client';
 
+import { industryExplorerCopy } from '@/content/copy/products';
+import { useContent } from '@/components/common/ContentProvider';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { industries } from '@/content/products';
+import { industries as industriesDefault } from '@/content/products';
 import { useReveal } from '@/hooks/useMotionHooks';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 import { MagneticButton } from '@/components/ui/MagneticButton';
@@ -14,6 +16,11 @@ import { IndustryScene } from '@/components/visuals/ProductDemos';
  * featured product are labelled as such; everything else is labelled a custom build.
  */
 export function IndustryExplorer() {
+  const industries = useContent('products.industries', industriesDefault);
+  const copy = useContent(
+    'copy.products.industryExplorer',
+    industryExplorerCopy
+  );
   const ref = useReveal<HTMLElement>();
   const [sel, setSel] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -45,14 +52,13 @@ export function IndustryExplorer() {
     >
       <div className="container">
         <div className="pd-ind__head">
-          <Eyebrow index="03">Industry explorer</Eyebrow>
+          <Eyebrow index="03">{copy.smallLabel}</Eyebrow>
           <RevealText id="pd-ind-title" className="pd-ind__title">
-            Your industry. Your workflow.{' '}
-            <span className="text-silver">Your AI agent.</span>
+            {copy.heading}{' '}
+            <span className="text-silver">{copy.headingAccent}</span>
           </RevealText>
           <p className="pd-ind__lede" data-reveal>
-            Pick an industry to see where AI agents can help. These are ideas of
-            what we can build, not a list of finished products.
+            {copy.text}
           </p>
         </div>
 
@@ -98,7 +104,7 @@ export function IndustryExplorer() {
                 <h3 className="pd-ind__name">{ind.name}</h3>
                 <div className="pd-ind__cols">
                   <div>
-                    <p className="pd-block__k">Common challenges</p>
+                    <p className="pd-block__k">{copy.text2}</p>
                     <ul className="pd-ind__list">
                       {ind.challenges.map((c) => (
                         <li key={c}>{c}</li>
@@ -106,15 +112,13 @@ export function IndustryExplorer() {
                     </ul>
                   </div>
                   <div>
-                    <p className="pd-block__k">Possible AI agents</p>
+                    <p className="pd-block__k">{copy.text3}</p>
                     <ul className="pd-ind__agents">
                       {ind.agents.map((a) => (
                         <li key={a.name}>
                           {a.name}
                           <span className={`pd-mini pd-mini--${a.kind}`}>
-                            {a.kind === 'product'
-                              ? 'Featured product'
-                              : 'Custom build'}
+                            {a.kind === 'product' ? copy.text4 : copy.text5}
                           </span>
                         </li>
                       ))}
@@ -123,7 +127,7 @@ export function IndustryExplorer() {
                 </div>
                 <div className="pd-ind__cols">
                   <div>
-                    <p className="pd-block__k">Possible integrations</p>
+                    <p className="pd-block__k">{copy.text6}</p>
                     <ul className="pd-tags pd-tags--sm">
                       {ind.integrations.map((x) => (
                         <li key={x}>{x}</li>
@@ -131,7 +135,7 @@ export function IndustryExplorer() {
                     </ul>
                   </div>
                   <div>
-                    <p className="pd-block__k">Operational benefits</p>
+                    <p className="pd-block__k">{copy.text7}</p>
                     <ul className="pd-ind__list">
                       {ind.benefits.map((b) => (
                         <li key={b}>{b}</li>
@@ -142,7 +146,7 @@ export function IndustryExplorer() {
                 {ind.note && <p className="pd-ind__note">{ind.note}</p>}
                 <div className="pd-ind__cta">
                   <MagneticButton href="/start-project">
-                    Discuss AI for {ind.name.split(' & ')[0]}
+                    {copy.button} {ind.name.split(' & ')[0]}
                   </MagneticButton>
                 </div>
               </div>
@@ -153,10 +157,9 @@ export function IndustryExplorer() {
           </div>
         </div>
         <p className="pd-ind__more">
-          Don&rsquo;t see your industry?{' '}
+          {copy.text8}{' '}
           <a href="/start-project" data-cursor="link">
-            Tell us about your workflow{' '}
-            <ArrowUpRight size={14} aria-hidden="true" />
+            {copy.button2} <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </p>
       </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useContent } from '@/components/common/ContentProvider';
 import { useEffect, useRef, useState } from 'react';
 import {
   Calendar,
@@ -10,7 +11,10 @@ import {
   Sparkles,
   User,
 } from 'lucide-react';
-import { aiUseCases, aiSystems } from '@/content/solutions';
+import {
+  aiUseCases as aiUseCasesDefault,
+  aiSystems,
+} from '@/content/solutions';
 
 const systemIcon: Record<(typeof aiSystems)[number], React.ReactNode> = {
   CRM: <Database size={16} />,
@@ -27,6 +31,7 @@ const CYCLE_MS = 8000;
  * Auto-cycles through use cases while on screen; pauses on hover / focus; fully keyboard operable.
  */
 export function AIWorkflow() {
+  const aiUseCases = useContent('solutions.aiUseCases', aiUseCasesDefault);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);

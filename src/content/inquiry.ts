@@ -27,9 +27,9 @@ export const serviceAliases = options.serviceAliases as Record<
  * Static sites cannot host a POST endpoint. This mail gateway forwards every
  * submission to the BSi inbox; an environment value may override it later.
  */
-export const INQUIRY_ENDPOINT =
+export const inquiryEndpoint = (inbox: string) =>
   process.env.NEXT_PUBLIC_INQUIRY_ENDPOINT ||
-  'https://formsubmit.co/ajax/info@bsinnovation.com';
+  `https://formsubmit.co/ajax/${inbox}`;
 
 export const inquiryIntro = {
   eyebrow: 'Project inquiry',
@@ -38,7 +38,16 @@ export const inquiryIntro = {
   statement: 'From first idea to launch, let’s explore what’s possible.',
 };
 
-export const inquirySteps = [
+export type StepKey =
+  'services' | 'idea' | 'goals' | 'scope' | 'contact' | 'review';
+
+export const inquirySteps: {
+  key: StepKey;
+  label: string;
+  title: string;
+  text: string;
+  guide: string;
+}[] = [
   {
     key: 'services',
     label: 'Project type',
@@ -86,21 +95,22 @@ export const inquirySteps = [
     text: 'Check the details below. You can edit any step before sending.',
     guide: 'Nothing is sent until you press Submit.',
   },
-] as const;
-
-export type StepKey = (typeof inquirySteps)[number]['key'];
+];
 
 /**
  * Resolve ?service= (one id, an alias, or a comma-separated list) to valid service ids.
  * Unknown values are ignored — the URL only ever preselects, it is never trusted data.
  */
-export function resolveServiceParam(value: string | null): string[] {
+export function resolveServiceParam(
+  value: string | null,
+  services: Option[]
+): string[] {
   if (!value || value.length > 200) return [];
   const ids = new Set<string>();
   for (const part of value.split(',').slice(0, 6)) {
     const v = part.trim();
     for (const id of serviceAliases[v] ?? [v]) {
-      if (inquiryOptions.services.some((s) => s.id === id)) ids.add(id);
+      if (services.some((s) => s.id === id)) ids.add(id);
     }
   }
   return [...ids];

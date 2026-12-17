@@ -1,20 +1,19 @@
 'use client';
 
+import { productCatalogCopy } from '@/content/copy/products';
+import { useContent } from '@/components/common/ContentProvider';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ScrollTrigger } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { useLenis } from '@/components/layout/SmoothScroll';
-import { positioning, products } from '@/content/products';
+import {
+  positioning as positioningDefault,
+  products as productsDefault,
+} from '@/content/products';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 import { ProductShowcase } from './ProductShowcase';
 import { CustomAI } from './CustomAI';
 import { IndustryExplorer } from './IndustryExplorer';
-
-const NAV = [
-  ...products.map((p) => ({ id: p.id, label: p.nav })),
-  { id: 'custom-ai', label: 'Custom AI Agents' },
-  { id: 'industries', label: 'Industries' },
-];
 
 /**
  * PRODUCTS · 02–07 — positioning, sticky product index, the three product showcases, the
@@ -22,6 +21,14 @@ const NAV = [
  * styling (sv2-index) so the two pages behave identically; nothing is pinned.
  */
 export function ProductCatalog() {
+  const copy = useContent('copy.products.productCatalog', productCatalogCopy);
+  const positioning = useContent('products.positioning', positioningDefault);
+  const products = useContent('products.products', productsDefault);
+  const NAV = [
+    ...products.map((p) => ({ id: p.id as string, label: p.nav })),
+    { id: 'custom-ai', label: copy.indexCustom },
+    { id: 'industries', label: copy.indexIndustries },
+  ];
   const [current, setCurrent] = useState(0);
   const lenis = useLenis();
   const listRef = useRef<HTMLOListElement>(null);
@@ -86,7 +93,7 @@ export function ProductCatalog() {
       aria-label="AI products"
     >
       <div className="pd-pos container">
-        <Eyebrow index="01">What we offer</Eyebrow>
+        <Eyebrow index="01">{copy.smallLabel}</Eyebrow>
         <RevealText id="pd-pos-title" className="pd-pos__title">
           {positioning.title[0]}{' '}
           <span className="text-silver">{positioning.title[1]}</span>

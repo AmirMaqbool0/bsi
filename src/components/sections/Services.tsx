@@ -1,7 +1,9 @@
 'use client';
 
+import { servicesCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
 import { useEffect, useRef, useState } from 'react';
-import { services } from '@/content/services';
+import { services as servicesDefault } from '@/content/services';
 import { gsap, mq, ScrollTrigger } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { useReveal } from '@/hooks/useMotionHooks';
@@ -17,6 +19,8 @@ import { ArrowLink } from '@/components/ui/ArrowLink';
  * Mobile / reduced motion: a vertical story where every service carries its own visual.
  */
 export function Services() {
+  const services = useContent('services.services', servicesDefault);
+  const copy = useContent('copy.home.services', servicesCopy);
   const [active, setActive] = useState(0);
   const lenis = useLenis();
   const stRef = useRef<ScrollTrigger | null>(null);
@@ -92,15 +96,15 @@ export function Services() {
       <div ref={introRef} className="services__intro container">
         <SectionHeading
           index="003"
-          eyebrow="What we build"
+          eyebrow={copy.smallLabel}
           id="services-title"
           title={
             <>
-              Eight services.{' '}
-              <span className="text-silver">One team builds it all.</span>
+              {copy.heading}{' '}
+              <span className="text-silver">{copy.headingAccent}</span>
             </>
           }
-          intro="As a web and app development company, we plan, build and grow it all: custom software, apps, AI agents, SEO and branding."
+          intro={copy.introText}
         />
       </div>
 
@@ -138,10 +142,8 @@ export function Services() {
                       <li key={o}>{o}</li>
                     ))}
                   </ul>
-                  <ArrowLink
-                    href="/start-project"
-                  >
-                    Discuss {s.title.split(' ')[0]}
+                  <ArrowLink href="/start-project">
+                    {copy.text} {s.title.split(' ')[0]}
                   </ArrowLink>
                 </article>
               ))}

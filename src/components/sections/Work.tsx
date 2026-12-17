@@ -1,6 +1,8 @@
 'use client';
 
-import { projects } from '@/content/projects';
+import { workCopy } from '@/content/copy/home';
+import { useContent } from '@/components/common/ContentProvider';
+import { projects as projectsDefault } from '@/content/projects';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { ProjectShowcase } from '@/components/visuals/ProjectShowcase';
@@ -14,6 +16,8 @@ import { MagneticButton } from '@/components/ui/MagneticButton';
  * Mobile / reduced motion: native horizontal swipe with scroll-snap.
  */
 export function Work() {
+  const copy = useContent('copy.home.work', workCopy);
+  const projects = useContent('projects.projects', projectsDefault);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -83,16 +87,13 @@ export function Work() {
     <section ref={ref} className="work" id="work" aria-labelledby="work-title">
       <div className="work__head container">
         <div>
-          <Eyebrow index="005">Selected work</Eyebrow>
+          <Eyebrow index="005">{copy.smallLabel}</Eyebrow>
           <RevealText id="work-title" className="h-display">
-            Real systems for{' '}
-            <span className="text-silver">growing businesses.</span>
+            {copy.heading}{' '}
+            <span className="text-silver">{copy.headingAccent}</span>
           </RevealText>
         </div>
-        <p className="work__note">
-          Examples of the websites, apps and AI systems we build. Named client
-          case studies go live once clients approve them.
-        </p>
+        <p className="work__note">{copy.text}</p>
       </div>
 
       <div className="work__pin">
@@ -113,9 +114,7 @@ export function Work() {
                       {String(projects.length).padStart(2, '0')}
                     </span>
                     {p.placeholder && (
-                      <span className="work-panel__badge">
-                        Capability study
-                      </span>
+                      <span className="work-panel__badge">{copy.text2}</span>
                     )}
                     <h3 className="work-panel__title">{p.title}</h3>
                     <p className="work-panel__industry">{p.industry}</p>
@@ -132,13 +131,13 @@ export function Work() {
                         rel="nofollow noopener"
                         className="work-panel__result"
                       >
-                        Visit live site →
+                        {copy.button}
                       </a>
                     ) : (
                       <p className="work-panel__result">
                         {p.results.length
                           ? `${p.results[0].value} ${p.results[0].label}`
-                          : 'Results shared with client approval'}
+                          : copy.text3}
                       </p>
                     )}
                   </div>
@@ -148,18 +147,13 @@ export function Work() {
             <li className="work-panel work-panel--cta">
               <div className="work-panel__cta">
                 <p className="eyebrow">
-                  <span>Next case study</span>
+                  <span>{copy.smallLabel2}</span>
                 </p>
-                <h3>Could be yours.</h3>
-                <p>
-                  Tell us what you&rsquo;re building and we&rsquo;ll show you
-                  similar work on a private call.
-                </p>
+                <h3>{copy.heading2}</h3>
+                <p>{copy.text4}</p>
                 <div className="work-panel__cta-actions">
-                  <MagneticButton
-                    href="/start-project"
-                  >
-                    Start a Project
+                  <MagneticButton href="/start-project">
+                    {copy.button2}
                   </MagneticButton>
                 </div>
               </div>

@@ -1,7 +1,9 @@
 'use client';
 
+import { silosSectionCopy } from '@/content/copy/about';
+import { useContent } from '@/components/common/ContentProvider';
 import { Code2, PenTool, Sparkles, TrendingUp } from 'lucide-react';
-import { silos } from '@/content/about';
+import { silos as silosDefault } from '@/content/about';
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { Eyebrow } from '@/components/ui/Typography';
@@ -13,6 +15,8 @@ import { Eyebrow } from '@/components/ui/Typography';
 const siloIcons = [PenTool, Code2, Sparkles, TrendingUp];
 
 export function SilosSection() {
+  const copy = useContent('copy.about.silosSection', silosSectionCopy);
+  const silos = useContent('about.silos', silosDefault);
   const ref = useGsap<HTMLElement>((_ctx, root) => {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
@@ -70,14 +74,14 @@ export function SilosSection() {
   return (
     <section ref={ref} className="ab-silos" aria-labelledby="ab-silos-title">
       <div className="container">
-        <Eyebrow index="06">How we work together</Eyebrow>
+        <Eyebrow index="06">{copy.smallLabel}</Eyebrow>
         <h2 id="ab-silos-title" className="ab-silos__head">
           <span className="ab-silos__mask">
-            <span className="ab-silos__row">We don&rsquo;t work in silos.</span>
+            <span className="ab-silos__row">{copy.heading}</span>
           </span>
           <span className="ab-silos__mask">
             <span className="ab-silos__row text-silver">
-              We build connected systems.
+              {copy.headingAccent}
             </span>
           </span>
         </h2>
@@ -102,8 +106,7 @@ export function SilosSection() {
           ))}
         </div>
         <p className="ab-silos__system">
-          <span className="eyebrow__dot" aria-hidden="true" /> One team · one
-          plan · one system
+          <span className="eyebrow__dot" aria-hidden="true" /> {copy.text}
         </p>
       </div>
     </section>

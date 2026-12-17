@@ -1,10 +1,11 @@
 'use client';
 
+import { useContent } from '@/components/common/ContentProvider';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ScrollTrigger } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { useLenis } from '@/components/layout/SmoothScroll';
-import { serviceDetails } from '@/content/servicesPage';
+import { serviceDetails as serviceDetailsDefault } from '@/content/servicesPage';
 import { ServiceChapter } from './ServiceChapter';
 
 /**
@@ -14,6 +15,10 @@ import { ServiceChapter } from './ServiceChapter';
  * normally — nothing is pinned for long stretches.
  */
 export function ServiceCatalog() {
+  const serviceDetails = useContent(
+    'servicesPage.serviceDetails',
+    serviceDetailsDefault
+  );
   const [current, setCurrent] = useState(0);
   const lenis = useLenis();
   const listRef = useRef<HTMLOListElement>(null);

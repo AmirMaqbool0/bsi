@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
-import { homeFaq } from '@/content/company';
+import type { PageSeo } from '@/content/seo';
+import { imageSchema, pageMetadata } from '@/lib/content/pageMetadata';
+import { getContent } from '@/lib/content/siteContent.server';
+import { PageContent } from '@/components/common/PageContent';
+import { faqs } from '@/content/faqs';
 import { JsonLd } from '@/components/common/JsonLd';
-import { servicesSchema } from '@/lib/schema';
+import { faqSchema, servicesSchema } from '@/lib/schema';
 import { Hero } from '@/components/sections/Hero';
 import { BrandStatement } from '@/components/sections/BrandStatement';
 import { Services } from '@/components/sections/Services';
@@ -20,38 +24,10 @@ import { ServicesFAQ } from '@/components/services/ServicesFAQ';
 import { CTA } from '@/components/sections/CTA';
 import { Contact } from '@/components/sections/Contact';
 
-const title = 'Web & App Development Company + AI Agents | BSi Innovation';
-const description =
-  'BSi Innovation is a web and app development company and digital agency. We build software, mobile apps and AI agents, then grow them with SEO. Get a quote.';
+export const generateMetadata = (): Promise<Metadata> =>
+  pageMetadata('seo.home', '/');
 
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  alternates: { canonical: '/' },
-  openGraph: {
-    type: 'website',
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    title,
-    description,
-    images: [
-      {
-        url: '/og.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'BSi Innovation — Turning Ideas Into Innovation',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-    images: ['/og.jpg'],
-  },
-};
-
-const homePageSchema = {
+const homePageSchema = ({ title, description, image }: PageSeo) => ({
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   '@id': `${siteConfig.url}/#webpage`,
@@ -62,37 +38,25 @@ const homePageSchema = {
   isPartOf: { '@id': `${siteConfig.url}/#website` },
   about: { '@id': `${siteConfig.url}/#organization` },
   publisher: { '@id': `${siteConfig.url}/#organization` },
-  primaryImageOfPage: {
-    '@type': 'ImageObject',
-    url: `${siteConfig.url}/og.jpg`,
-    width: 1200,
-    height: 630,
-  },
+  primaryImageOfPage: imageSchema(image),
   mainEntity: { '@id': `${siteConfig.url}/#faq` },
-};
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  '@id': `${siteConfig.url}/#faq`,
-  isPartOf: { '@id': `${siteConfig.url}/#webpage` },
-  mainEntity: homeFaq.map((item) => ({
-    '@type': 'Question',
-    name: item.q,
-    acceptedAnswer: { '@type': 'Answer', text: item.a },
-  })),
-};
+});
 
 /**
  * The homepage is one continuous story:
  * THE IDEA → THE SYSTEM → THE EXPERIENCE → THE INTELLIGENCE → THE GROWTH → THE PROOF → THE NEXT MOVE
  */
-export default function HomePage() {
+export default async function HomePage() {
+  const [seo, faq, services] = await Promise.all([
+    getContent('seo.home'),
+    getContent('faqs.home'),
+    getContent('services.services'),
+  ]);
   return (
-    <>
-      <JsonLd schema={servicesSchema} />
-      <JsonLd schema={homePageSchema} />
-      <JsonLd schema={faqSchema} />
+    <PageContent scope="home">
+      <JsonLd schema={servicesSchema(services)} />
+      <JsonLd schema={homePageSchema(seo)} />
+      <JsonLd schema={faqSchema(siteConfig.url + '/', faq.items)} />
       {/* ACT 01 — The idea */}
       <Hero />
       <BrandStatement />
@@ -112,16 +76,10 @@ export default function HomePage() {
       <Impact />
       <Testimonials />
       <About />
-      <ServicesFAQ
-        items={homeFaq}
-        index="015"
-        eyebrow="FAQ"
-        title="Questions people ask us."
-        intro="Short answers to what most clients ask before they start."
-      />
+      <ServicesFAQ section="faqs.home" fallback={faqs.home} index="015" />
       {/* ACT 07 — The next move */}
       <CTA />
       <Contact />
-    </>
+    </PageContent>
   );
 }
