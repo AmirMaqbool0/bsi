@@ -14,7 +14,6 @@ import { Logo } from '@/components/ui/Logo';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { gsap } from '@/lib/gsap';
 import { useLenis } from './SmoothScroll';
-import { startProjectHref } from '@/content/inquiry';
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -125,7 +124,7 @@ export function Navbar() {
           </nav>
           <div className="navbar__actions">
             <MagneticButton
-              href={startProjectHref({ from: 'navbar' })}
+              href="/start-project"
               className="navbar__cta"
               strength={0.18}
             >
@@ -194,7 +193,7 @@ export function Navbar() {
           <p>{siteConfig.tagline}</p>
         </div>
         <div className="mobile-menu__cta">
-          <MagneticButton href={startProjectHref({ from: 'mobile-menu' })}>
+          <MagneticButton href="/start-project">
             Start a Project
           </MagneticButton>
         </div>

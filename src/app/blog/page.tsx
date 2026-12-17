@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
-import { blogIntro, getPost, posts } from '@/content/blog';
-import { fetchPublishedPostsForBuild, postPath } from '@/lib/managedPosts';
+import { blogIntro, posts } from '@/content/blog';
+import { getManagedPosts } from '@/lib/blogData.server';
+import { postPath } from '@/lib/managedPosts';
 import { JsonLd } from '@/components/common/JsonLd';
+import { BlogCta } from '@/components/blog/BlogCta';
 import { BlogListing } from '@/components/blog/BlogListing';
 import { RevealSection } from '@/components/ui/RevealSection';
-import { MagneticButton } from '@/components/ui/MagneticButton';
-import { startProjectHref } from '@/content/inquiry';
+
+/** Refreshed when /admin publishes or deletes a post, and at least every 5 minutes. */
+export const revalidate = 300;
 
 const title = 'Blog | BSi Innovation — AI, Digital Products, Design & Growth';
 const description =
@@ -36,9 +39,7 @@ export const metadata: Metadata = {
 
 /** The blog index: a featured post, then the rest of the archive (see BlogListing). */
 export default async function BlogPage() {
-  const managed = (await fetchPublishedPostsForBuild()).filter(
-    (p) => !getPost(p.slug)
-  );
+  const managed = await getManagedPosts();
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
@@ -61,10 +62,6 @@ export default async function BlogPage() {
       })),
     ],
   };
-  // Embedded images load with the refresh in the browser, keeping the static HTML small.
-  const initialManaged = managed.map((p) =>
-    p.image.startsWith('data:') ? { ...p, image: '' } : p
-  );
   return (
     <div className="page blog">
       <JsonLd schema={schema} />
@@ -81,20 +78,13 @@ export default async function BlogPage() {
       </header>
 
       <RevealSection className="container">
-        <BlogListing builtIn={posts} initialManaged={initialManaged} />
+        <BlogListing builtIn={posts} managed={managed} />
 
-        <div className="blog-cta" data-reveal>
-          <div>
-            <h2>Have a project in mind?</h2>
-            <p>
-              Tell us what you&rsquo;re building and we&rsquo;ll help work out
-              the right next step.
-            </p>
-          </div>
-          <MagneticButton href={startProjectHref({ from: 'blog' })}>
-            Start a Project
-          </MagneticButton>
-        </div>
+        <BlogCta
+          title="Have a project in mind?"
+          copy="Tell us what you’re building and we’ll help work out the right next step."
+          reveal
+        />
       </RevealSection>
     </div>
   );

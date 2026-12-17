@@ -3,7 +3,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import {
-  inquiryHref,
   objectives,
   serviceDetails,
 } from '@/content/servicesPage';
@@ -112,7 +111,7 @@ export function NeedsSelector() {
               </ul>
               <div className="sv2-needs__cta">
                 <MagneticButton
-                  href={inquiryHref(o.primary, 'services-selector')}
+                  href="/start-project"
                 >
                   Discuss Your Requirements
                 </MagneticButton>

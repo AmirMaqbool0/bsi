@@ -2,7 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { customAiHref, industries } from '@/content/products';
+import { industries } from '@/content/products';
 import { useReveal } from '@/hooks/useMotionHooks';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 import { MagneticButton } from '@/components/ui/MagneticButton';
@@ -141,7 +141,7 @@ export function IndustryExplorer() {
                 </div>
                 {ind.note && <p className="pd-ind__note">{ind.note}</p>}
                 <div className="pd-ind__cta">
-                  <MagneticButton href={customAiHref(`industry-${ind.id}`)}>
+                  <MagneticButton href="/start-project">
                     Discuss AI for {ind.name.split(' & ')[0]}
                   </MagneticButton>
                 </div>
@@ -154,7 +154,7 @@ export function IndustryExplorer() {
         </div>
         <p className="pd-ind__more">
           Don&rsquo;t see your industry?{' '}
-          <a href={customAiHref('industry-not-listed')} data-cursor="link">
+          <a href="/start-project" data-cursor="link">
             Tell us about your workflow{' '}
             <ArrowUpRight size={14} aria-hidden="true" />
           </a>

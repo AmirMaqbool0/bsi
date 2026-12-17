@@ -56,10 +56,35 @@
 .admin-canvas ol {
   list-style: decimal;
 }
+/* Every link looks the same, however it got here: coloured, never underlined. */
 .admin-canvas a {
-  color: #0052cc;
+  color: #0c4a6e;
   font-weight: 700;
-  text-decoration: underline;
+  text-decoration: none;
+}
+.admin-canvas a u,
+.admin-canvas u:has(> a) {
+  text-decoration: none;
+}
+.admin-canvas mark {
+  border-radius: 0.2em;
+  background: #fde68a;
+  color: inherit;
+}
+.admin-canvas :is(h4, h5, h6) {
+  margin: 1.5rem 0 0.5rem;
+  color: #000;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+.admin-canvas code {
+  padding: 2px 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #0066ff;
+  font-family: monospace;
+  font-size: 0.875em;
 }
 .admin-canvas hr {
   margin: 2rem 0;

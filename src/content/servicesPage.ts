@@ -3,11 +3,9 @@
  *
  * Honesty rules: capabilities describe what BSi offers; nothing here guarantees results,
  * rankings, timelines or prices. Numbers inside the demo visuals are illustrative and are
- * labelled as such in the UI. Service CTAs link to /start-project with the service
- * preselected (see inquiryHref).
+ * labelled as such in the UI. Service CTAs link to /start-project.
  */
 import type { ServiceVisualKey } from './services';
-import { serviceFromChapter, startProjectHref } from './inquiry';
 
 export interface ServiceDetail {
   id: ServiceVisualKey;
@@ -21,13 +19,6 @@ export interface ServiceDetail {
   methods: string[];
   cta: string;
 }
-
-/** Service CTAs open the canonical inquiry with the service(s) preselected. */
-export const inquiryHref = (services: ServiceVisualKey[], from: string) =>
-  startProjectHref({
-    service: services.map((id) => serviceFromChapter[id]).join(','),
-    from,
-  });
 
 export const servicesHero = {
   eyebrow: 'Services — BSi Innovation',

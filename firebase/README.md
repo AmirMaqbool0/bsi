@@ -28,14 +28,13 @@ access when prompted. New uploads then use it automatically.
 
 ## How publishing works
 
-The site is a static export with no server, so articles reach visitors in two ways:
+The website runs as a Next.js server on Vercel and renders posts there. Pages are cached, and
+`/admin` refreshes them (through `/api/revalidate-blog`) after every save or delete, so the blog, the
+article, its category page, `sitemap.xml` and `llms.txt` update at once. If that call fails they catch
+up within about 5 minutes. No redeploy is needed for posts or categories.
 
-- **Immediately:** `/blog` loads published posts from Firestore in the browser. A new post's URL is
-  served by the page at `/blog/view`, through the rewrite in `vercel.json` (or `public/.htaccess` on
-  Apache/LiteSpeed).
-- **At the next build:** `next build` reads Firestore and writes each published post as a static page
-  with its SEO tags in the HTML, and adds it to `sitemap.xml`. Redeploy after publishing so search
-  engines and link previews get the complete page. Edits and deletions still show immediately,
-  because a built page re-checks Firestore when it loads.
+Categories and their meta titles and descriptions are stored in `blog_settings/categories`. Images
+embedded in a post are served to visitors as normal files from `/blog/images/`.
+
 
 Only posts with `status: "published"` are public.

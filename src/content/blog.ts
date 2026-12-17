@@ -15,7 +15,8 @@ export interface BlogPost {
   slug: string;
   title: string;
   excerpt: string;
-  category: 'AI' | 'Engineering' | 'Growth' | 'Design';
+  /** Category name (managed in /admin). */
+  category: string;
   /** Illustrated thumbnail scene (components/blog/BlogThumb.tsx). */
   thumb: 'agents' | 'stack' | 'seo' | 'design';
   /** ISO date (YYYY-MM-DD). */

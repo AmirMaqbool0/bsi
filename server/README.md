@@ -1,6 +1,6 @@
 # Project inquiry backend (`/start-project`)
 
-The site is a static export (`output: 'export'`), so the inquiry backend is a small,
+The website itself does not handle inquiries, so the inquiry backend is a small,
 dependency-free PHP endpoint that ships alongside the static files:
 
 ```

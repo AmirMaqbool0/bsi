@@ -1,65 +1,50 @@
 import type { MetadataRoute } from 'next';
 import { siteConfig } from '@/config/site';
-import { getPost, posts } from '@/content/blog';
-import { fetchPublishedPostsForBuild, postPath } from '@/lib/managedPosts';
+import { posts } from '@/content/blog';
+import { getManagedPosts, getUsedCategories } from '@/lib/blogData.server';
+import { categoryPath, postPath } from '@/lib/managedPosts';
+import { builtAt, sitePages } from '@/lib/sitePages';
 
-export const dynamic = 'force-static';
+/** Refreshed when /admin publishes or deletes a post, and at least every 5 minutes. */
+export const revalidate = 300;
+
+type Entry = MetadataRoute.Sitemap[number];
+
+const PAGE_HINTS: Record<string, Pick<Entry, 'changeFrequency' | 'priority'>> = {
+  '/': { changeFrequency: 'monthly', priority: 1 },
+  '/start-project': { changeFrequency: 'yearly', priority: 0.8 },
+  '/blog': { changeFrequency: 'weekly', priority: 0.5 },
+};
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-  const managed = await fetchPublishedPostsForBuild();
+  const [managed, categories] = await Promise.all([
+    getManagedPosts(),
+    getUsedCategories(),
+  ]);
+  const articles = [
+    ...managed.map((p) => ({ ...p, modified: p.updatedAt || p.publishedAt })),
+    ...posts.map((p) => ({ ...p, modified: p.published })),
+  ].map((p) => ({ ...p, modified: p.modified ? new Date(p.modified) : builtAt }));
+  const newest = (list: typeof articles) =>
+    new Date(Math.max(...list.map((p) => p.modified.getTime())));
+
   return [
-    {
-      url: siteConfig.url,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 1,
-    },
-    {
-      url: `${siteConfig.url}/about`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    },
-    {
-      url: `${siteConfig.url}/services`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    },
-    {
-      url: `${siteConfig.url}/start-project`,
-      lastModified: now,
-      changeFrequency: 'yearly',
-      priority: 0.8,
-    },
-    {
-      url: `${siteConfig.url}/products`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    },
-    ...posts.map((p) => ({
-      url: `${siteConfig.url}/blog/${p.slug}`,
-      lastModified: new Date(`${p.published}T00:00:00Z`),
+    ...sitePages.map(({ path }) => ({
+      url: siteConfig.url + (path === '/' ? '' : path),
+      lastModified: path === '/blog' && articles.length ? newest(articles) : builtAt,
+      ...(PAGE_HINTS[path] ?? { changeFrequency: 'monthly', priority: 0.9 }),
+    })),
+    ...categories.map((category) => ({
+      url: siteConfig.url + categoryPath(category.slug),
+      lastModified: newest(articles.filter((p) => p.category === category.name)),
+      changeFrequency: 'weekly' as const,
+      priority: 0.4,
+    })),
+    ...articles.map((p) => ({
+      url: siteConfig.url + postPath(p.slug),
+      lastModified: p.modified,
       changeFrequency: 'yearly' as const,
       priority: 0.6,
     })),
-    ...managed
-      .filter((p) => !getPost(p.slug))
-      .map((p) => ({
-        url: `${siteConfig.url}${postPath(p.slug)}`,
-        lastModified: p.publishedAt
-          ? new Date(`${p.publishedAt}T00:00:00Z`)
-          : now,
-        changeFrequency: 'yearly' as const,
-        priority: 0.6,
-      })),
-    {
-      url: `${siteConfig.url}/blog`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.5,
-    },
   ];
 }

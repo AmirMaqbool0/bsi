@@ -3,7 +3,6 @@
 import {
   comparison,
   customAi,
-  customAiHref,
   statusLabel,
 } from '@/content/products';
 import { useReveal } from '@/hooks/useMotionHooks';
@@ -95,7 +94,7 @@ export function CustomAI() {
         </div>
 
         <div className="pd-custom__cta" data-reveal>
-          <MagneticButton href={customAiHref('products-custom')}>
+          <MagneticButton href="/start-project">
             Discuss a Custom Agent
           </MagneticButton>
         </div>

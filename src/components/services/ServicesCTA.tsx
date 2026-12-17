@@ -5,7 +5,6 @@ import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { MagneticButton } from '@/components/ui/MagneticButton';
-import { startProjectHref } from '@/content/inquiry';
 
 /** SERVICES · 10 — Final CTA. */
 export function ServicesCTA() {
@@ -68,7 +67,7 @@ export function ServicesCTA() {
           build. We&rsquo;ll help you find the right path forward.
         </p>
         <div className="sv2-cta__actions">
-          <MagneticButton href={startProjectHref({ from: 'services-cta' })}>
+          <MagneticButton href="/start-project">
             Start a Project
           </MagneticButton>
           <MagneticButton

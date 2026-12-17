@@ -1586,8 +1586,6 @@
   gap: 0.3rem;
   color: var(--text-primary);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 /* ---------- 08 Agent builder ---------- */

@@ -1,15 +1,35 @@
 /**
  * Posts written in /admin, stored in the Firestore `blog_posts` collection.
  *
- * Public pages read them through Firestore's REST API so the Firebase SDK never reaches
- * visitors. The same functions run at build time (static pages + sitemap) and in the browser
- * (so a newly published or edited post shows up without a rebuild).
+ * Public pages read them through Firestore's REST API (see blogData.server.ts, which adds
+ * caching), so the Firebase SDK never reaches visitors.
  */
 import { siteConfig } from '@/config/site';
 import type { BlogPost } from '@/content/blog';
 import { firebaseConfig } from './firebaseConfig';
 
-export const BLOG_CATEGORIES = ['AI', 'Engineering', 'Growth', 'Design'] as const;
+/** A blog category. Posts refer to it by name; the slug is its /blog/category/<slug> page. */
+export interface BlogCategory {
+  name: string;
+  slug: string;
+  metaTitle: string;
+  metaDescription: string;
+}
+
+/** Used until categories are first edited in /admin. */
+export const DEFAULT_CATEGORIES: BlogCategory[] = [
+  'AI',
+  'Engineering',
+  'Growth',
+  'Design',
+].map((name) => ({
+  name,
+  slug: name.toLowerCase(),
+  metaTitle: '',
+  metaDescription: '',
+}));
+const FALLBACK_CATEGORY = 'Engineering';
+
 export const SCHEMA_TYPES = [
   'BlogPosting',
   'Article',
@@ -26,7 +46,7 @@ export interface ManagedPost {
   slug: string;
   title: string;
   excerpt: string;
-  category: BlogPost['category'];
+  category: string;
   /** e.g. "6 min read". */
   readTime: string;
   /** ISO date (YYYY-MM-DD). */
@@ -45,15 +65,19 @@ export interface ManagedPost {
   schemaType: SchemaType;
   customSchema: string;
   status: BlogStatus;
+  /** ISO timestamp of the last save (set when read on the server). */
+  updatedAt?: string;
 }
 
 /** Illustrated fallback when a post has no cover image. */
-export const thumbForCategory: Record<BlogPost['category'], BlogPost['thumb']> = {
+const CATEGORY_THUMBS: Record<string, BlogPost['thumb']> = {
   AI: 'agents',
   Engineering: 'stack',
   Growth: 'seo',
   Design: 'design',
 };
+export const thumbForCategory = (category: string): BlogPost['thumb'] =>
+  CATEGORY_THUMBS[category] ?? 'stack';
 
 export const DEFAULT_AUTHOR = siteConfig.name;
 
@@ -74,19 +98,20 @@ export function normalizePost(
   id: string
 ): ManagedPost {
   const author = (data.author ?? {}) as Record<string, unknown>;
-  const category = BLOG_CATEGORIES.find((c) => c === data.category);
+  const category = isString(data.category) ? data.category.trim() : '';
   const schemaType = SCHEMA_TYPES.find((s) => s === data.schemaType);
   const image = isString(data.image) ? data.image : '';
   return {
     slug: isString(data.slug) && data.slug ? data.slug : id,
     title: isString(data.title) ? data.title : '',
     excerpt: isString(data.excerpt) ? data.excerpt : '',
-    category: category ?? 'Engineering',
+    category: category || FALLBACK_CATEGORY,
     readTime: isString(data.readTime) ? data.readTime : '',
     publishedAt: isString(data.publishedAt) ? data.publishedAt.slice(0, 10) : '',
     featured: data.featured === true,
     image: /^(https:\/\/|\/|data:image\/)/.test(image) ? image : '',
     imageAlt: isString(data.imageAlt) ? data.imageAlt : '',
+    imageFit: data.imageFit === 'contain' ? 'contain' : 'cover',
     author: {
       name: isString(author.name) && author.name ? author.name : DEFAULT_AUTHOR,
       role: isString(author.role) ? author.role : '',
@@ -104,7 +129,40 @@ export function normalizePost(
   };
 }
 
+/** Reads the stored category list, dropping anything unusable. Null when none is stored. */
+export function normalizeCategories(value: unknown): BlogCategory[] | null {
+  if (!Array.isArray(value)) return null;
+  const seen = new Set<string>();
+  const categories = value.flatMap((item: Record<string, unknown> | null) => {
+    const name = isString(item?.name) ? item.name.trim() : '';
+    const slug = slugify(isString(item?.slug) && item.slug ? item.slug : name);
+    if (!name || !slug || seen.has(slug)) return [];
+    seen.add(slug);
+    return [
+      {
+        name,
+        slug,
+        metaTitle: isString(item?.metaTitle) ? item.metaTitle : '',
+        metaDescription: isString(item?.metaDescription)
+          ? item.metaDescription
+          : '',
+      },
+    ];
+  });
+  return categories.length ? categories : null;
+}
+
 export const postPath = (slug: string) => `/blog/${slug}`;
+export const categoryPath = (slug: string) => `/blog/category/${slug}`;
+
+/** Title and description of a category page, with defaults when none are set in /admin. */
+export const categoryMeta = (category: BlogCategory) => ({
+  title:
+    category.metaTitle || `${category.name} Articles | ${siteConfig.name} Blog`,
+  description:
+    category.metaDescription ||
+    `Read ${siteConfig.name} articles on ${category.name}: practical guidance for businesses, written by the team that builds it.`,
+});
 
 /** Auto-generated JSON-LD for an article. */
 export function buildArticleSchema(
@@ -181,6 +239,7 @@ const LIST_FIELDS = [
   'featured',
   'image',
   'imageAlt',
+  'imageFit',
   'status',
   'author',
 ];
@@ -214,17 +273,20 @@ function fromFields(fields: Record<string, Record<string, unknown>>) {
 
 const decode = (document: {
   name: string;
+  updateTime?: string;
   fields?: Record<string, Record<string, unknown>>;
-}) =>
-  normalizePost(
+}): ManagedPost => ({
+  ...normalizePost(
     fromFields(document.fields ?? {}),
     document.name.split('/').pop() ?? ''
-  );
+  ),
+  updatedAt: document.updateTime,
+});
 
-/** Always fresh in the browser; left to the default at build time so pages stay static. */
+/** Always fresh: blogData.server.ts does the caching. */
 const requestInit = (): RequestInit => ({
   signal: AbortSignal.timeout(10_000),
-  ...(typeof window === 'undefined' ? {} : { cache: 'no-store' as const }),
+  cache: 'no-store',
 });
 
 const newestFirst = (a: ManagedPost, b: ManagedPost) =>
@@ -281,12 +343,19 @@ export async function fetchPublishedPost(
   return post.status === 'published' ? post : null;
 }
 
-/** Build-time read: a missing or unreachable Firestore must never fail the site build. */
-export async function fetchPublishedPostsForBuild(): Promise<ManagedPost[]> {
-  try {
-    return await fetchPublishedPosts();
-  } catch (error) {
-    console.warn('[blog] Building without Firestore posts:', error);
-    return [];
+/** The category list from /admin, or the defaults when none has been saved. */
+export async function fetchCategories(): Promise<BlogCategory[]> {
+  const response = await fetch(
+    `${API_ROOT}/blog_settings/categories?key=${firebaseConfig.apiKey}`,
+    requestInit()
+  );
+  if (response.status === 403 || response.status === 404) {
+    return DEFAULT_CATEGORIES;
   }
+  if (!response.ok) throw new Error(`Firestore read: ${response.status}`);
+  const document = (await response.json()) as Parameters<typeof decode>[0];
+  return (
+    normalizeCategories(fromFields(document.fields ?? {}).items) ??
+    DEFAULT_CATEGORIES
+  );
 }

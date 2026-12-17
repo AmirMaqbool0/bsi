@@ -439,12 +439,23 @@
 }
 .article__rich a {
   color: var(--accent-cyan);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-weight: 600;
+  text-decoration: none;
+}
+/* Word imports wrap link text in <u>; keep those links plain too */
+.article__rich a u,
+.article__rich u:has(> a) {
+  text-decoration: none;
 }
 .article__rich a:hover,
 .article__rich a:focus-visible {
   color: var(--accent-mint);
+}
+/* Text highlighted in the editor, in the site's accent instead of marker yellow. */
+.article__rich mark {
+  border-radius: 0.2em;
+  background: rgba(0, 102, 255, 0.32);
+  color: var(--text-primary);
 }
 .article__rich ol {
   counter-reset: article-step;

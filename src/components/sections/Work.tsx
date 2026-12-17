@@ -6,7 +6,6 @@ import { useGsap } from '@/hooks/useGsap';
 import { ProjectShowcase } from '@/components/visuals/ProjectShowcase';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 import { MagneticButton } from '@/components/ui/MagneticButton';
-import { startProjectHref } from '@/content/inquiry';
 
 /**
  * ACT 06 — THE PROOF (part one).
@@ -158,7 +157,7 @@ export function Work() {
                 </p>
                 <div className="work-panel__cta-actions">
                   <MagneticButton
-                    href={startProjectHref({ from: 'home-work' })}
+                    href="/start-project"
                   >
                     Start a Project
                   </MagneticButton>

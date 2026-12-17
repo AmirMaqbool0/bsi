@@ -1,4 +1,3 @@
-import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -12,45 +11,29 @@ import {
   type BlogBlock,
 } from '@/content/blog';
 import {
-  fetchPublishedPost,
-  fetchPublishedPostsForBuild,
-  postPath,
-  type ManagedPost,
-} from '@/lib/managedPosts';
-import { sanitizeArticleHtmlOnServer } from '@/lib/sanitizeArticle.server';
+  getArticle,
+  getCategories,
+  getManagedPosts,
+  type Article,
+} from '@/lib/blogData.server';
+import { postPath } from '@/lib/managedPosts';
 import { JsonLd } from '@/components/common/JsonLd';
+import { BlogCta } from '@/components/blog/BlogCta';
 import { ManagedArticle } from '@/components/blog/ManagedArticle';
-import { MagneticButton } from '@/components/ui/MagneticButton';
-import { startProjectHref } from '@/content/inquiry';
 
-export const dynamicParams = false;
+/** Refreshed when /admin saves a post, and at least every 5 minutes. */
+export const revalidate = 300;
 
-/** Admin posts published by build time become static pages too, with SEO tags in the HTML. */
+/** Posts known at build time are prerendered; newer ones are rendered on their first visit. */
 export async function generateStaticParams() {
-  const managed = await fetchPublishedPostsForBuild();
-  return [
-    ...posts.map((p) => ({ slug: p.slug })),
-    ...managed
-      .filter((p) => !getPost(p.slug) && p.slug !== 'view')
-      .map((p) => ({ slug: p.slug })),
-  ];
+  return [...posts, ...(await getManagedPosts())].map(({ slug }) => ({ slug }));
 }
 
-const getManagedPost = cache(async (slug: string) => {
-  try {
-    return await fetchPublishedPost(slug);
-  } catch (error) {
-    console.warn(`[blog] Could not read "${slug}" at build time:`, error);
-    return null;
-  }
-});
-
-function managedMetadata(p: ManagedPost): Metadata {
+function managedMetadata(p: Article): Metadata {
   const url = `${siteConfig.url}${postPath(p.slug)}`;
   const title = p.metaTitle || `${p.title} | BSi Innovation Blog`;
   const description = p.metaDescription || p.excerpt;
-  const image =
-    p.image && !p.image.startsWith('data:') ? p.image : '/og.jpg';
+  const image = p.image || '/og.jpg';
   return {
     title: { absolute: title },
     description,
@@ -63,7 +46,7 @@ function managedMetadata(p: ManagedPost): Metadata {
       description,
       publishedTime: p.publishedAt,
       authors: [p.author.name],
-      images: [{ url: image, alt: p.imageAlt || p.title }],
+      images: [{ url: image, alt: p.imageAlt || p.title, ...p.coverSize }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -82,8 +65,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const p = getPost(slug);
   if (!p) {
-    const managed = await getManagedPost(slug);
-    return managed ? managedMetadata(managed) : {};
+    const managed = await getArticle(slug);
+    if (!managed) notFound();
+    return managedMetadata(managed);
   }
   const url = `${siteConfig.url}/blog/${p.slug}`;
   return {
@@ -137,16 +121,12 @@ export default async function BlogPostPage({
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) {
-    const managed = await getManagedPost(slug);
+    const managed = await getArticle(slug);
     if (!managed) notFound();
-    return (
-      <ManagedArticle
-        initial={{
-          ...managed,
-          contentHtml: sanitizeArticleHtmlOnServer(managed.contentHtml),
-        }}
-      />
+    const category = (await getCategories()).find(
+      (c) => c.name === managed.category
     );
+    return <ManagedArticle post={managed} category={category} />;
   }
 
   const idx = posts.findIndex((p) => p.slug === post.slug);
@@ -194,20 +174,10 @@ export default async function BlogPostPage({
       </div>
 
       <div className="article__end container">
-        <div className="blog-cta">
-          <div>
-            <h2>Thinking about something similar?</h2>
-            <p>
-              We&rsquo;re happy to talk it through — no commitment, just a
-              practical conversation.
-            </p>
-          </div>
-          <MagneticButton
-            href={startProjectHref({ from: `blog-${post.slug}`.slice(0, 60) })}
-          >
-            Start a Project
-          </MagneticButton>
-        </div>
+        <BlogCta
+          title="Thinking about something similar?"
+          copy="We’re happy to talk it through — no commitment, just a practical conversation."
+        />
 
         {posts.length > 1 && (
           <nav className="article__nav" aria-label="More articles">

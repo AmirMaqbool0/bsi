@@ -5,7 +5,6 @@ import { AIWorkflow } from '@/components/visuals/AIWorkflow';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { useParallax, useReveal } from '@/hooks/useMotionHooks';
-import { startProjectHref } from '@/content/inquiry';
 
 /** ACT 04 — THE INTELLIGENCE. */
 export function AISection() {
@@ -39,10 +38,7 @@ export function AISection() {
             </p>
             <div data-reveal data-reveal-delay="0.1">
               <MagneticButton
-                href={startProjectHref({
-                  service: 'ai-agents-automation',
-                  from: 'home-ai',
-                })}
+                href="/start-project"
               >
                 Explore an AI use case
               </MagneticButton>

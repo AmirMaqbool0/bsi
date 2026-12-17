@@ -23,5 +23,11 @@ service cloud.firestore {
         && request.resource.data.body is string;
       allow delete: if isBlogAdmin();
     }
+
+    // Blog categories and their meta titles/descriptions.
+    match /blog_settings/{id} {
+      allow read: if true;
+      allow write: if isBlogAdmin();
+    }
   }
 }

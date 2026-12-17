@@ -6,7 +6,6 @@ import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { HeroVisual } from '@/components/visuals/HeroVisual';
 import { MagneticButton } from '@/components/ui/MagneticButton';
-import { startProjectHref } from '@/content/inquiry';
 
 /**
  * ABOUT · 18 — Final CTA. Closes the loop with Home: the Home hero's signal sphere returns,
@@ -93,7 +92,7 @@ export function AboutCTA() {
           where you want to go next.
         </p>
         <div className="ab-cta__actions">
-          <MagneticButton href={startProjectHref({ from: 'about-cta' })}>
+          <MagneticButton href="/start-project">
             Start a Project
           </MagneticButton>
           <MagneticButton href="/services" variant="ghost">

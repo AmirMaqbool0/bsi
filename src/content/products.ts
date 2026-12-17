@@ -10,7 +10,6 @@
  *  - Industry entries describe possible agents, not finished products, unless they map to a
  *    featured product (`kind: 'product'`).
  */
-import { startProjectHref } from './inquiry';
 
 export type ProductStatus = 'available' | 'configurable' | 'custom';
 
@@ -45,9 +44,6 @@ export interface Product {
   primaryCta: { label: string; href: string };
   secondaryCta: { label: string; href: string };
 }
-
-const inquiry = (from: string, service = 'ai-agents-automation') =>
-  startProjectHref({ service, from });
 
 export const productsHero = {
   eyebrow: 'Products / AI Solutions',
@@ -118,11 +114,11 @@ export const products: Product[] = [
     ],
     primaryCta: {
       label: 'Explore AI Receptionist',
-      href: inquiry('product-ai-receptionist'),
+      href: '/start-project',
     },
     secondaryCta: {
       label: 'Request a Demo',
-      href: inquiry('demo-ai-receptionist'),
+      href: '/start-project',
     },
   },
   {
@@ -183,11 +179,11 @@ export const products: Product[] = [
     ],
     primaryCta: {
       label: 'Automate Restaurant Orders',
-      href: inquiry('product-whatsapp-order-agent'),
+      href: '/start-project',
     },
     secondaryCta: {
       label: 'Discuss Your Restaurant Workflow',
-      href: inquiry('demo-whatsapp-order-agent'),
+      href: '/start-project',
     },
   },
   {
@@ -241,18 +237,14 @@ export const products: Product[] = [
     ],
     primaryCta: {
       label: 'Explore AI Customer Support',
-      href: inquiry('product-customer-support-agent'),
+      href: '/start-project',
     },
     secondaryCta: {
       label: 'Build Your Support Agent',
-      href: inquiry('demo-customer-support-agent'),
+      href: '/start-project',
     },
   },
 ];
-
-/** Custom AI — linking with both AI and custom-solution services preselected. */
-export const customAiHref = (from: string) =>
-  inquiry(from, 'ai-agents-automation,custom-solution');
 
 export const customAi = {
   title: ['Three starting points.', 'Unlimited custom AI agents.'],

@@ -7,7 +7,6 @@ import { useGsap } from '@/hooks/useGsap';
 import { aboutHero } from '@/content/about';
 import { MarkParticles } from '@/components/visuals/MarkParticles';
 import { MagneticButton } from '@/components/ui/MagneticButton';
-import { startProjectHref } from '@/content/inquiry';
 
 const heroTags = [
   { label: 'Strategy', x: '12%', y: '16%', depth: 1.4 },
@@ -213,7 +212,7 @@ export function AboutHero() {
         <div className="ab-hero__bottom">
           <p className="ab-hero__copy">{aboutHero.copy}</p>
           <div className="ab-hero__ctas">
-            <MagneticButton href={startProjectHref({ from: 'about-hero' })}>
+            <MagneticButton href="/start-project">
               Start a Project
             </MagneticButton>
             <MagneticButton href="/services" variant="ghost">

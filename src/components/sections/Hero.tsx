@@ -14,7 +14,6 @@ import {
 } from '@/components/visuals/HeroVisual';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { BrandMark } from '@/components/ui/BrandMark';
-import { startProjectHref } from '@/content/inquiry';
 
 const ecosystemLabels = [
   'Web',
@@ -267,7 +266,7 @@ export function Hero() {
             apps and AI agents, then grow them with SEO and smart marketing.
           </p>
           <div className="hero__ctas" data-intro-children>
-            <MagneticButton href={startProjectHref({ from: 'home-hero' })}>
+            <MagneticButton href="/start-project">
               Start a Project
             </MagneticButton>
             <MagneticButton href="/#work" variant="ghost">

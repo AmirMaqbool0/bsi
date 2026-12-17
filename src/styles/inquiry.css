@@ -610,8 +610,7 @@ textarea.iq-field__control {
 }
 .iq-alert a {
   color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-weight: 600;
 }
 .iq-consent {
   margin: 1.5rem 0 0;

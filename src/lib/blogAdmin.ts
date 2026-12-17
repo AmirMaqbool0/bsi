@@ -13,6 +13,7 @@ import {
   getFirestore,
   serverTimestamp,
   setDoc,
+  writeBatch,
 } from 'firebase/firestore';
 import {
   deleteObject,
@@ -23,7 +24,14 @@ import {
 } from 'firebase/storage';
 import { getPost } from '@/content/blog';
 import { firebaseConfig } from './firebaseConfig';
-import { normalizePost, slugify, type ManagedPost } from './managedPosts';
+import {
+  DEFAULT_CATEGORIES,
+  normalizeCategories,
+  normalizePost,
+  slugify,
+  type BlogCategory,
+  type ManagedPost,
+} from './managedPosts';
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
@@ -36,8 +44,6 @@ storage.maxUploadRetryTime = 30_000;
 const COLLECTION = 'blog_posts';
 /** Firestore rejects documents over 1 MiB; leave room for field names and metadata. */
 const MAX_DOCUMENT_BYTES = 1_000_000;
-/** /blog/view is the page that renders posts published since the last build. */
-const RESERVED_SLUGS = new Set(['view']);
 
 export async function isBlogAdmin(uid: string): Promise<boolean> {
   return (await getDoc(doc(db, 'admins', uid))).exists();
@@ -55,6 +61,52 @@ export async function deleteManagedPost(slug: string): Promise<void> {
 }
 
 /**
+ * Tells the website to rebuild its blog pages, sitemap and llms.txt now. Returns false when it
+ * couldn't; the pages then catch up on their own within a few minutes.
+ */
+export async function refreshWebsite(): Promise<boolean> {
+  try {
+    const token = await auth.currentUser?.getIdToken();
+    if (!token) return false;
+    const response = await fetch('/api/revalidate-blog', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/* ---------- Categories ---------- */
+
+const categoriesDoc = () => doc(db, 'blog_settings', 'categories');
+
+export async function listCategories(): Promise<BlogCategory[]> {
+  const snapshot = await getDoc(categoriesDoc());
+  return normalizeCategories(snapshot.data()?.items) ?? DEFAULT_CATEGORIES;
+}
+
+/**
+ * Saves the category list. `moves` maps old category names to new ones (a rename, or where a
+ * removed category's articles go); posts and list change together or not at all.
+ */
+export async function saveCategories(
+  categories: BlogCategory[],
+  moves: Record<string, string> = {}
+): Promise<void> {
+  const batch = writeBatch(db);
+  if (Object.keys(moves).length) {
+    for (const post of await listAllPosts()) {
+      const category = moves[post.category];
+      if (category) batch.update(doc(db, COLLECTION, post.slug), { category });
+    }
+  }
+  batch.set(categoriesDoc(), { items: categories, updatedAt: serverTimestamp() });
+  await batch.commit();
+}
+
+/**
  * Saves a post. A changed slug creates the new document first and removes the old one only
  * after that succeeds, so a failed save can never lose the article.
  */
@@ -67,7 +119,7 @@ export async function saveManagedPost(
   const slugChanged = slug !== originalSlug;
 
   if (slugChanged) {
-    if (RESERVED_SLUGS.has(slug) || getPost(slug)) {
+    if (getPost(slug)) {
       throw new Error(
         `The URL "/blog/${slug}" is already used by a page on the site. Choose a different slug.`
       );

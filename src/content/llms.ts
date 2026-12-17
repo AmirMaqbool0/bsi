@@ -1,4 +1,5 @@
-# BSi Innovation
+/** Hand-written parts of /llms.txt. Pages and blog posts are added by app/llms.txt/route.ts. */
+export const llmsIntro = `# BSi Innovation
 
 > BSi Innovation is a software company and digital agency. We build websites, mobile apps, custom software and AI agents, then help them grow with SEO and digital marketing. Our team is based in Rahim Yar Khan, Pakistan, and works with startups and small to mid-size businesses in the United States, the UAE and worldwide.
 
@@ -8,17 +9,38 @@ Key facts:
 - Tech we use: Next.js, React, TypeScript, Node.js, React Native, Firebase, Stripe, AWS, OpenAI.
 - Recent clients include Merqury Shipping LLC (Dubai) and 4 Aces Consultancy FZC (Sharjah).
 - Contact: info@bsinnovation.com · +92 68 5877166 · +971 55 406 5212 (call & WhatsApp)
-- Start a project: https://bsinnovation.com/start-project
+- Start a project: https://bsinnovation.com/start-project`;
 
-## Main pages
+/** Nicer wording for known pages; any other page uses its own title and description. */
+export const llmsPages: Record<string, { title: string; description: string }> = {
+  '/': {
+    title: 'Home',
+    description:
+      'Web and app development company and digital agency for startups and growing businesses.',
+  },
+  '/services': {
+    title: 'Services',
+    description:
+      'Custom web and app development services, plus AI agents, SEO, digital marketing, UI/UX and branding.',
+  },
+  '/products': {
+    title: 'AI Products',
+    description:
+      'AI receptionist, WhatsApp ordering agent for restaurants, AI customer support agent and custom AI agents.',
+  },
+  '/about': {
+    title: 'About',
+    description:
+      "Who we are, how we work, where we're based and the clients we serve.",
+  },
+  '/start-project': {
+    title: 'Start a Project',
+    description:
+      'Tell us about your project and get a quote.',
+  },
+};
 
-- [Home](https://bsinnovation.com/): Web and app development company and digital agency for startups and growing businesses.
-- [Services](https://bsinnovation.com/services): Custom web and app development services, plus AI agents, SEO, digital marketing, UI/UX and branding.
-- [AI Products](https://bsinnovation.com/products): AI receptionist, WhatsApp ordering agent for restaurants, AI customer support agent and custom AI agents.
-- [About](https://bsinnovation.com/about): Who we are, how we work, where we're based and the clients we serve.
-- [Start a Project](https://bsinnovation.com/start-project): Tell us about your project and get a quote.
-
-## Services
+export const llmsOfferings = `## Services
 
 - [Custom Website Development](https://bsinnovation.com/services#web): Fast business websites, landing pages, web apps, customer portals and dashboards.
 - [Custom Mobile App Development](https://bsinnovation.com/services#mobile): iPhone, Android and cross-platform apps, from plan to App Store and Google Play.
@@ -34,15 +56,10 @@ Key facts:
 - [BSi AI Receptionist](https://bsinnovation.com/products#ai-receptionist): Answers business calls, books appointments and sends summaries to your team.
 - [BSi WhatsApp Order Agent](https://bsinnovation.com/products#whatsapp-order-agent): Takes restaurant orders on WhatsApp and sends them to staff.
 - [BSi AI Customer Support Agent](https://bsinnovation.com/products#customer-support-agent): Answers common questions from approved information and hands off to a person.
-- [Custom AI Agents](https://bsinnovation.com/products#custom-ai): AI agents built around one business workflow, in any industry.
+- [Custom AI Agents](https://bsinnovation.com/products#custom-ai): AI agents built around one business workflow, in any industry.`;
 
-## Blog
-
-- [Single Agent vs Multi-Agent Systems: When More Is Worse](https://bsinnovation.com/blog/single-agent-vs-multi-agent-systems): Google tested 180 agent setups. On step by step work, every multi-agent design lost to a single agent. Here is how to choose, and when to add more agents.
-
-## Optional
+export const llmsOptional = `## Optional
 
 - [Blog](https://bsinnovation.com/blog): All articles on AI, web development, design and growth.
 - [LinkedIn](https://www.linkedin.com/company/bsinnovation)
-- [Sitemap](https://bsinnovation.com/sitemap.xml)
-
+- [Sitemap](https://bsinnovation.com/sitemap.xml)`;

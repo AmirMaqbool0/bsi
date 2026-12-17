@@ -2,7 +2,7 @@ import createDOMPurify from 'dompurify';
 import { JSDOM } from 'jsdom';
 import { hardenLinks, cleanSpansAndHeadings, purifyConfig } from './sanitizeConfig';
 
-/** Build-time sanitizer for articles rendered into static HTML. */
+/** Server-side sanitizer for article HTML. */
 export function sanitizeArticleHtmlOnServer(html: string): string {
   const { window } = new JSDOM('');
   const fragment = createDOMPurify(window).sanitize(html, {

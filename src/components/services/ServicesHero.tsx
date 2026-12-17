@@ -6,7 +6,6 @@ import { useGsap } from '@/hooks/useGsap';
 import { servicesHero } from '@/content/servicesPage';
 import { ServicesSystem } from '@/components/visuals/ServicesSystem';
 import { MagneticButton } from '@/components/ui/MagneticButton';
-import { startProjectHref } from '@/content/inquiry';
 
 /**
  * SERVICES · 01 — Hero. Same opening-title language as Home and About; the visual is one
@@ -118,7 +117,7 @@ export function ServicesHero() {
         <div className="sv2-hero__bottom">
           <p className="sv2-hero__copy">{servicesHero.copy}</p>
           <div className="sv2-hero__ctas">
-            <MagneticButton href={startProjectHref({ from: 'services-hero' })}>
+            <MagneticButton href="/start-project">
               Discuss Your Project
             </MagneticButton>
             <MagneticButton href="#capabilities" variant="ghost">

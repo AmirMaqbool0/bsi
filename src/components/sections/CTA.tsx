@@ -15,7 +15,6 @@ import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { MagneticButton } from '@/components/ui/MagneticButton';
-import { startProjectHref } from '@/content/inquiry';
 
 const fragments = [
   { icon: Code2, label: 'Web', x: -38, y: -30 },
@@ -123,11 +122,11 @@ export function CTA() {
           something real.
         </p>
         <div className="cta__actions">
-          <MagneticButton href={startProjectHref({ from: 'home-cta' })}>
+          <MagneticButton href="/start-project">
             Start a Project
           </MagneticButton>
           <MagneticButton
-            href={startProjectHref({ from: 'home-cta-talk' })}
+            href="/start-project"
             variant="ghost"
           >
             Talk to Our Team

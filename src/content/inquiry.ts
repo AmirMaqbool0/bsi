@@ -90,33 +90,6 @@ export const inquirySteps = [
 
 export type StepKey = (typeof inquirySteps)[number]['key'];
 
-/** Services-page chapter ids → inquiry service ids (used by the Services CTAs). */
-export const serviceFromChapter: Record<ServiceVisualKey, string> = {
-  web: 'web-development',
-  mobile: 'mobile-app-development',
-  ai: 'ai-agents-automation',
-  marketing: 'digital-marketing',
-  seo: 'seo',
-  design: 'ui-ux-design',
-  brand: 'branding',
-  saas: 'saas-ecommerce',
-};
-
-/**
- * The single way to link to the inquiry. `from` identifies the CTA (attribution only);
- * `service` preselects a service. Both are re-validated on arrival and on the server.
- */
-export function startProjectHref({
-  service,
-  from,
-}: { service?: string; from?: string } = {}) {
-  const q = new URLSearchParams();
-  if (service) q.set('service', service);
-  if (from) q.set('from', from);
-  const s = q.toString();
-  return s ? `/start-project?${s}` : '/start-project';
-}
-
 /**
  * Resolve ?service= (one id, an alias, or a comma-separated list) to valid service ids.
  * Unknown values are ignored — the URL only ever preselects, it is never trusted data.

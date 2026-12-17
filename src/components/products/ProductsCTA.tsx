@@ -2,7 +2,6 @@
 
 import { gsap, mq } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
-import { customAiHref } from '@/content/products';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 
 /** PRODUCTS · 13 — Final CTA. Both actions open the existing project inquiry. */
@@ -58,11 +57,11 @@ export function ProductsCTA() {
           what works best for your business.
         </p>
         <div className="pd-cta__actions">
-          <MagneticButton href={customAiHref('products-cta')}>
+          <MagneticButton href="/start-project">
             Build Your AI Agent
           </MagneticButton>
           <MagneticButton
-            href={customAiHref('products-cta-discuss')}
+            href="/start-project"
             variant="ghost"
           >
             Discuss Your Project

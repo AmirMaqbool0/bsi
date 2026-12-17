@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- article images are Firebase URLs or embedded data, which the static-export image loader cannot handle. */
+/* eslint-disable @next/next/no-img-element -- article images are Firebase URLs or embedded data, which the site's image loader cannot handle. */
 
 import { useState, useEffect, useRef } from "react";
 import {
@@ -18,6 +18,7 @@ import {
   Bold,
   Italic,
   Underline,
+  Highlighter,
   Strikethrough,
   List,
   ListOrdered,
@@ -34,18 +35,21 @@ import { siteConfig } from "@/config/site";
 import { formatDate } from "@/content/blog";
 import {
   deleteManagedPost,
+  refreshWebsite,
   renameBlogImage,
   saveManagedPost,
   uploadBlogImage,
 } from "@/lib/blogAdmin";
+import { cleanArticleHtml } from "@/lib/cleanArticleHtml";
 import {
-  BLOG_CATEGORIES,
   DEFAULT_AUTHOR,
   buildArticleSchema,
+  type BlogCategory,
   type BlogStatus,
   type ManagedPost,
 } from "@/lib/managedPosts";
 import { sanitizeArticleHtml } from "@/lib/sanitizeArticle";
+import { SeoMeter, asSearchResult } from "./SeoMeter";
 
 const PRESET_IMAGES = [
   { label: "AI Solutions", url: "/images/services/ai-solutions.jpg" },
@@ -58,8 +62,6 @@ const PRESET_IMAGES = [
   { label: "Signal Architecture", url: "/images/visuals/signal-architecture.png" },
 ];
 
-const CATEGORIES = BLOG_CATEGORIES;
-
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /** Escapes text placed inside generated HTML (attribute values and captions). */
@@ -70,17 +72,19 @@ const escapeHtml = (value: string) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
-// Helper to check if a string contains raw HTML markup
-function isHtmlString(str: string): boolean {
-  if (!str) return false;
-  const trimmed = str.trim();
-  return (
-    /<(article|section|div|h[1-6]|p|table|ul|ol|blockquote|strong|em|code|pre|span|header|main)[\s>]/i.test(
-      trimmed
-    ) ||
-    (trimmed.startsWith("<") && trimmed.endsWith(">"))
-  );
-}
+// True when copied text is itself HTML source code (an article that merely mentions a tag isn't)
+const isHtmlSource = (text: string) => /^\s*<[a-z!][\s\S]*>\s*$/i.test(text);
+
+// Plain text to paragraphs: a blank line starts a new one
+const textToHtml = (text: string) =>
+  text
+    .trim()
+    .split(/\r?\n\s*\r?\n/)
+    .map((p) => `<p>${escapeHtml(p).replace(/\r?\n/g, "<br>")}</p>`)
+    .join("");
+
+// Replaces an element with its contents
+const unwrapElement = (el: Element) => el.replaceWith(...Array.from(el.childNodes));
 
 // Convert tab-delimited text (e.g. copied from Word, Excel, Google Docs tables) into an HTML table
 function convertTabDelimitedToTable(text: string): string {
@@ -90,7 +94,7 @@ function convertTabDelimitedToTable(text: string): string {
   // Check if any line has tab delimiters
   const hasTabs = lines.some((l) => l.includes("\t"));
   if (!hasTabs) {
-    return lines.map((p) => `<p style="margin: 1rem 0; line-height: 1.75; color: #000000;">${p}</p>`).join("");
+    return textToHtml(text);
   }
 
   let html = `<table style="width: 100%; border-collapse: collapse; margin: 1.5rem 0; border: 1px solid #cbd5e1; font-size: 0.875rem; color: #000000;">`;
@@ -98,7 +102,7 @@ function convertTabDelimitedToTable(text: string): string {
   
   const headerCells = lines[0].split("\t");
   headerCells.forEach((cell) => {
-    html += `<th style="background-color: #f1f5f9; color: #000000; font-weight: 700; padding: 10px 14px; border: 1px solid #cbd5e1; text-align: left;">${cell.trim() || "&nbsp;"}</th>`;
+    html += `<th style="background-color: #f1f5f9; color: #000000; font-weight: 700; padding: 10px 14px; border: 1px solid #cbd5e1; text-align: left;">${escapeHtml(cell.trim()) || "&nbsp;"}</th>`;
   });
   html += `</tr></thead><tbody>`;
 
@@ -107,7 +111,7 @@ function convertTabDelimitedToTable(text: string): string {
     html += `<tr>`;
     cells.forEach((cell, cIdx) => {
       const bg = cIdx === 0 ? "#f8fafc" : "#ffffff";
-      html += `<td style="background-color: ${bg}; padding: 10px 14px; border: 1px solid #cbd5e1; color: #000000; font-weight: normal; vertical-align: top;">${cell.trim() || "&nbsp;"}</td>`;
+      html += `<td style="background-color: ${bg}; padding: 10px 14px; border: 1px solid #cbd5e1; color: #000000; font-weight: normal; vertical-align: top;">${escapeHtml(cell.trim()) || "&nbsp;"}</td>`;
     });
     html += `</tr>`;
   }
@@ -133,253 +137,6 @@ function cleanHeadingNode(el: HTMLElement, tag: "h2" | "h3") {
       "font-size: 1.25rem; font-weight: 800; margin-top: 1.5rem; margin-bottom: 0.5rem; color: #1e293b; line-height: 1.3;"
     );
   }
-}
-
-// Clean Word / Docs / Raw pasted HTML while catching all semantic tags (headings, tables, bold, lists, quotes, images)
-// and strictly stripping/unwrapping all <span> tags so headings render cleanly as <h2> on the website.
-// `detectHeadings` turns standalone bold lines into <h2>. It suits pasted or imported Word
-// content, but not saving: there it would undo a line the author set back to a paragraph.
-function cleanPastedWordHtml(html: string, { detectHeadings = true }: { detectHeadings?: boolean } = {}): string {
-  if (typeof window === "undefined") return html;
-  
-  // Remove XML comments and conditional comments like <!--[if ...]>...<![endif]-->
-  let cleaned = html.replace(/<!--[\s\S]*?-->/g, "");
-
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(cleaned, "text/html");
-
-  // Remove MS Word comments, XML, scripts, styles, metadata
-  const removeElements = doc.querySelectorAll("script, style, meta, link, noscript");
-  removeElements.forEach((el) => el.remove());
-
-  // Clean custom namespace elements (e.g. <o:p>, <v:shape>, <w:...>)
-  Array.from(doc.querySelectorAll("*")).forEach((el) => {
-    if (el.tagName.includes(":") || (el.tagName.toLowerCase().startsWith("o") && el.tagName.toLowerCase().includes("p"))) {
-      el.remove();
-    }
-  });
-
-  // Unwrap outer article or main wrappers if present
-  const outerWrappers = doc.querySelectorAll("article, main, section");
-  outerWrappers.forEach((wrapper) => {
-    const parent = wrapper.parentNode;
-    if (parent) {
-      while (wrapper.firstChild) {
-        parent.insertBefore(wrapper.firstChild, wrapper);
-      }
-      wrapper.remove();
-    }
-  });
-
-  // 1. Process inline styled spans and convert them into semantic tags (strong, em, u, s)
-  doc.querySelectorAll("span").forEach((span) => {
-    const styleAttr = (span.getAttribute("style") || "").toLowerCase();
-    const isBold = /font-weight\s*:\s*(bold|[7-9]00)/i.test(styleAttr);
-    const isItalic = /font-style\s*:\s*italic/i.test(styleAttr);
-    const isUnderline = /text-decoration[^;]*underline/i.test(styleAttr);
-    const isStrike = /text-decoration[^;]*line-through/i.test(styleAttr);
-
-    let currentTarget: HTMLElement = span;
-
-    if (isBold) {
-      const strong = doc.createElement("strong");
-      while (currentTarget.firstChild) strong.appendChild(currentTarget.firstChild);
-      currentTarget.appendChild(strong);
-      currentTarget = strong;
-    }
-    if (isItalic) {
-      const em = doc.createElement("em");
-      while (currentTarget.firstChild) em.appendChild(currentTarget.firstChild);
-      currentTarget.appendChild(em);
-      currentTarget = em;
-    }
-    if (isUnderline) {
-      const u = doc.createElement("u");
-      while (currentTarget.firstChild) u.appendChild(currentTarget.firstChild);
-      currentTarget.appendChild(u);
-      currentTarget = u;
-    }
-    if (isStrike) {
-      const s = doc.createElement("s");
-      while (currentTarget.firstChild) s.appendChild(currentTarget.firstChild);
-      currentTarget.appendChild(s);
-    }
-  });
-
-  // 2. Unwrap ALL span elements iteratively so no <span> exists in the document
-  let allSpans = doc.querySelectorAll("span");
-  let loopCount = 0;
-  while (allSpans.length > 0 && loopCount < 10) {
-    allSpans.forEach((span) => {
-      span.replaceWith(...Array.from(span.childNodes));
-    });
-    allSpans = doc.querySelectorAll("span");
-    loopCount++;
-  }
-
-  // 3. Catch tables: ensure header th, structure, and clean styling
-  const tables = doc.querySelectorAll("table");
-  tables.forEach((table) => {
-    table.setAttribute(
-      "style",
-      "width: 100%; border-collapse: collapse; margin: 1.5rem 0; border: 2px solid #64748b; border-radius: 8px; font-size: 0.875rem;"
-    );
-    table.setAttribute("border", "1");
-
-    const ths = table.querySelectorAll("th");
-    if (ths.length === 0) {
-      const firstRow = table.querySelector("tr");
-      if (firstRow) {
-        const firstRowTds = firstRow.querySelectorAll("td");
-        firstRowTds.forEach((td) => {
-          const th = doc.createElement("th");
-          th.innerHTML = td.innerHTML;
-          th.setAttribute(
-            "style",
-            "background-color: #f1f5f9; color: #0f172a; font-weight: 700; padding: 10px 14px; border: 1px solid #64748b; text-align: left;"
-          );
-          td.replaceWith(th);
-        });
-      }
-    }
-  });
-
-  // 4. Auto-detect standalone bold paragraphs as headings (e.g. Word documents where authors bolded a line instead of using Heading 2)
-  // Table cells, list items and quotes are never section headings.
-  if (detectHeadings) doc.querySelectorAll("p").forEach((p) => {
-    if (p.closest("table, li, blockquote")) return;
-    const text = (p.textContent || "").trim();
-    if (text.length >= 3 && text.length <= 130) {
-      const firstChild = p.firstElementChild;
-      const isEntirelyBold =
-        firstChild &&
-        (firstChild.tagName === "STRONG" || firstChild.tagName === "B") &&
-        (firstChild.textContent || "").trim() === text &&
-        p.children.length === 1;
-
-      // Also check if text looks like a heading (e.g. ends with question mark, colon, or no terminal period)
-      const looksLikeHeading = !text.endsWith(".") || text.endsWith("?") || text.endsWith(":");
-      if (isEntirelyBold && looksLikeHeading) {
-        const h2 = doc.createElement("h2");
-        h2.textContent = text;
-        h2.setAttribute(
-          "style",
-          "font-size: 1.5rem; font-weight: 900; margin-top: 2rem; margin-bottom: 0.75rem; color: #0f172a; line-height: 1.3;"
-        );
-        p.replaceWith(h2);
-      }
-    }
-  });
-
-  // 4b. Headings don't belong inside table cells: keep the text, as a paragraph.
-  doc.querySelectorAll("td h1, td h2, td h3, td h4, td h5, td h6, th h1, th h2, th h3, th h4, th h5, th h6").forEach((heading) => {
-    const p = doc.createElement("p");
-    p.innerHTML = heading.innerHTML;
-    heading.replaceWith(p);
-  });
-
-  // 5. Clean and format all elements
-  const allElements = doc.querySelectorAll("*");
-  allElements.forEach((el) => {
-    el.removeAttribute("class");
-    el.removeAttribute("lang");
-    el.removeAttribute("dir");
-    el.removeAttribute("align");
-
-    const tag = el.tagName.toLowerCase();
-
-    // Map h1 to h2 so the article maintains a single h1 (the post title)
-    if (tag === "h1") {
-      const h2 = doc.createElement("h2");
-      h2.innerHTML = el.innerHTML;
-      el.replaceWith(h2);
-      cleanHeadingNode(h2, "h2");
-      return;
-    }
-
-    if (tag === "h2" || tag === "h3" || tag === "h4" || tag === "h5" || tag === "h6") {
-      cleanHeadingNode(el as HTMLElement, tag === "h3" ? "h3" : "h2");
-    } else if (tag === "p") {
-      // Unwrap any lingering div, font, or span inside p
-      el.querySelectorAll("div, font, span").forEach((inner) => {
-        inner.replaceWith(...Array.from(inner.childNodes));
-      });
-      el.setAttribute("style", "margin: 1rem 0; line-height: 1.75; color: #000000;");
-    } else if (tag === "ul") {
-      el.setAttribute("style", "margin: 1rem 0; padding-left: 1.5rem; list-style-type: disc; color: #000000;");
-    } else if (tag === "ol") {
-      el.setAttribute("style", "margin: 1rem 0; padding-left: 1.5rem; list-style-type: decimal; color: #000000;");
-    } else if (tag === "li") {
-      el.setAttribute("style", "margin: 0.35rem 0; color: #000000; line-height: 1.6;");
-    } else if (tag === "code") {
-      el.setAttribute(
-        "style",
-        "background-color: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.875em; color: #0066ff; border: 1px solid #e2e8f0;"
-      );
-    } else if (tag === "table") {
-      el.setAttribute(
-        "style",
-        "width: 100%; border-collapse: collapse; margin: 1.5rem 0; border: 1px solid #cbd5e1; font-size: 0.875rem; color: #000000; background-color: #ffffff;"
-      );
-    } else if (tag === "th") {
-      el.setAttribute(
-        "style",
-        "background-color: #f1f5f9; color: #000000; font-weight: 700; padding: 10px 14px; border: 1px solid #cbd5e1; text-align: left;"
-      );
-    } else if (tag === "td") {
-      const isFirstCol = el.parentElement && el.parentElement.children[0] === el;
-      const isFirstRow = el.parentElement && el.parentElement.parentElement && el.parentElement.parentElement.children[0] === el.parentElement;
-      if (isFirstRow) {
-        el.setAttribute(
-          "style",
-          "background-color: #f1f5f9; color: #000000; font-weight: 700; padding: 10px 14px; border: 1px solid #cbd5e1; text-align: left;"
-        );
-      } else if (isFirstCol) {
-        el.setAttribute(
-          "style",
-          "background-color: #f8fafc; color: #000000; font-weight: normal; padding: 10px 14px; border: 1px solid #cbd5e1; vertical-align: top;"
-        );
-      } else {
-        el.setAttribute(
-          "style",
-          "background-color: #ffffff; color: #000000; font-weight: normal; padding: 10px 14px; border: 1px solid #cbd5e1; vertical-align: top;"
-        );
-      }
-    } else if (tag === "blockquote") {
-      el.querySelectorAll("div, font, span").forEach((inner) => {
-        inner.replaceWith(...Array.from(inner.childNodes));
-      });
-      el.setAttribute(
-        "style",
-        "margin: 1.25rem 0; border-left: 4px solid #0066ff; background-color: #f8fafc; padding: 1rem 1.25rem; font-style: italic; font-weight: 600; color: #000000; border-radius: 0 12px 12px 0;"
-      );
-    } else if (tag === "img") {
-      el.setAttribute(
-        "style",
-        "border-radius: 16px; margin: 1.5rem 0; max-width: 100%; height: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.08); cursor: pointer;"
-      );
-      const currentAlt = el.getAttribute("alt");
-      if (!currentAlt || !currentAlt.trim()) {
-        const figcaption = el.closest("figure")?.querySelector("figcaption")?.textContent?.trim();
-        if (figcaption) {
-          el.setAttribute("alt", figcaption);
-          el.setAttribute("title", figcaption);
-        }
-      }
-    } else if (tag === "strong" || tag === "b") {
-      if (el.closest("h1, h2, h3, h4, h5, h6")) {
-        el.replaceWith(...Array.from(el.childNodes));
-      } else {
-        el.removeAttribute("style");
-      }
-    } else if (tag === "em" || tag === "i" || tag === "u" || tag === "s" || tag === "a") {
-      el.removeAttribute("style");
-    } else if (tag === "font") {
-      el.replaceWith(...Array.from(el.childNodes));
-    }
-  });
-
-  return doc.body.innerHTML;
 }
 
 // Dynamic client script loader for Mammoth.js DOCX converter
@@ -424,17 +181,22 @@ function getMammoth(): Promise<any> {
 
 interface BlogEditorProps {
   initialPost?: ManagedPost | null;
+  categories: BlogCategory[];
   onSaved: (message: string) => void;
   onCancel: () => void;
 }
 
-export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) {
+export function BlogEditor({ initialPost, categories, onSaved, onCancel }: BlogEditorProps) {
   // Core Post Metadata
   const [title, setTitle] = useState(initialPost?.title || "");
   const [slug, setSlug] = useState(initialPost?.slug || "");
   const [isSlugManual, setIsSlugManual] = useState(Boolean(initialPost?.slug));
   const [excerpt, setExcerpt] = useState(initialPost?.excerpt || "");
-  const [category, setCategory] = useState<ManagedPost["category"]>(initialPost?.category || "Engineering");
+  const [category, setCategory] = useState(
+    initialPost?.category ||
+      (categories.find((c) => c.name === "Engineering") ?? categories[0]).name
+  );
+  const categoryNames = [...new Set([...categories.map((c) => c.name), category])];
   const [readTime, setReadTime] = useState(initialPost?.readTime || "");
   const [publishedAt, setPublishedAt] = useState(initialPost?.publishedAt || todayIso());
   const [featured, setFeatured] = useState(Boolean(initialPost?.featured));
@@ -497,6 +259,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
   const [linkUrl, setLinkUrl] = useState("");
   const [selectedLinkText, setSelectedLinkText] = useState("");
   const [linkOpenInNewTab, setLinkOpenInNewTab] = useState(true);
+  const editedLinkRef = useRef<HTMLAnchorElement | null>(null);
   const [wordModalOpen, setWordModalOpen] = useState(false);
   const [wordInputHtml, setWordInputHtml] = useState("");
   const [isImportingDocx, setIsImportingDocx] = useState(false);
@@ -546,6 +309,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
             "p[style-name='Intense Quote'] => blockquote:fresh",
             "r[style-name='Strong'] => strong",
             "r[style-name='Emphasis'] => em",
+            "highlight => mark",
             "u => u",
             "strike => s",
             "table => table",
@@ -574,7 +338,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
         return;
       }
 
-      const cleanedHtml = cleanPastedWordHtml(rawHtml);
+      const cleanedHtml = cleanArticleHtml(rawHtml, { imported: true, detectHeadings: true });
 
       // Auto-extract title from first heading or document filename
       let extractedTitle = "";
@@ -586,17 +350,10 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
         extractedTitle = cleanFileName.charAt(0).toUpperCase() + cleanFileName.slice(1);
       }
 
-      if (extractedTitle) {
+      // Fill in the title (and from it the slug), but never replace what's already written
+      if (extractedTitle && !title.trim()) {
         setTitle(extractedTitle);
-        const generatedSlug = extractedTitle
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/(^-|-$)+/g, "");
-        if (generatedSlug) {
-          setSlug(generatedSlug);
-          setIsSlugManual(false);
-        }
-        setMetaTitle(`${extractedTitle} | BSi Innovation`);
+        if (!metaTitle.trim()) setMetaTitle(`${extractedTitle} | BSi Innovation`);
       }
 
       // Auto-assign descriptive fallback alt to any docx image missing alt
@@ -1102,20 +859,12 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
     e.preventDefault();
 
     let insertData = "";
-    // If plain text contains raw HTML markup (e.g. <article>...<table>... or <h2>...)
-    if (plain && isHtmlString(plain)) {
-      insertData = cleanPastedWordHtml(plain);
-    } else if (html && html.trim().length > 0) {
-      insertData = cleanPastedWordHtml(html);
-    } else if (plain) {
-      if (plain.includes("\t")) {
-        insertData = convertTabDelimitedToTable(plain);
-      } else {
-        insertData = plain
-          .split(/\r?\n\r?\n/)
-          .map((p) => `<p style="margin: 1rem 0; line-height: 1.75; color: #000000;">${p.replace(/\r?\n/g, "<br>")}</p>`)
-          .join("");
-      }
+    if (plain && isHtmlSource(plain)) {
+      insertData = cleanArticleHtml(plain, { imported: true });
+    } else if (html.trim()) {
+      insertData = cleanArticleHtml(html, { imported: true });
+    } else {
+      insertData = plain.includes("\t") ? convertTabDelimitedToTable(plain) : textToHtml(plain);
     }
 
     if (insertData) {
@@ -1133,22 +882,14 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
     const rawHtml = wordPasteAreaRef.current?.innerHTML;
     const rawText = wordPasteAreaRef.current?.innerText || wordInputHtml;
 
-    if (rawText && isHtmlString(rawText)) {
-      const cleaned = cleanPastedWordHtml(rawText);
-      insertHtmlAtCursor(cleaned);
-    } else if (rawHtml && isHtmlString(rawHtml)) {
-      const cleaned = cleanPastedWordHtml(rawHtml);
-      insertHtmlAtCursor(cleaned);
-    } else if (rawText && rawText.includes("\t")) {
-      const tableHtml = convertTabDelimitedToTable(rawText);
-      insertHtmlAtCursor(tableHtml);
-    } else if (rawText && rawText.trim()) {
-      insertHtmlAtCursor(
-        rawText
-          .split(/\r?\n\r?\n/)
-          .map((p) => `<p style="margin: 1rem 0; line-height: 1.75; color: #000000;">${p.replace(/\r?\n/g, "<br>")}</p>`)
-          .join("")
-      );
+    if (rawText && isHtmlSource(rawText)) {
+      insertHtmlAtCursor(cleanArticleHtml(rawText, { imported: true }));
+    } else if (rawText?.includes("\t") && !/<(table|p|li)\b/i.test(rawHtml ?? "")) {
+      insertHtmlAtCursor(convertTabDelimitedToTable(rawText));
+    } else if (rawHtml?.trim()) {
+      insertHtmlAtCursor(cleanArticleHtml(rawHtml, { imported: true }));
+    } else if (rawText?.trim()) {
+      insertHtmlAtCursor(textToHtml(rawText));
     }
     setWordModalOpen(false);
     setWordInputHtml("");
@@ -1541,32 +1282,44 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
     insertHtmlAtCursor(calloutHtml);
   }
 
+  // Highlight the selected text, or remove the highlight it's in
+  function toggleHighlight() {
+    const range = restoreSavedSelection();
+    const editor = editorRef.current;
+    if (!range || !editor) return;
+    const node = range.commonAncestorContainer;
+    const element = node instanceof Element ? node : node.parentElement;
+    const current = element?.closest("mark");
+    if (current && editor.contains(current)) {
+      unwrapElement(current);
+    } else if (!range.collapsed) {
+      document.execCommand("styleWithCSS", false, "true");
+      document.execCommand("hiliteColor", false, "#fde68a");
+      document.execCommand("styleWithCSS", false, "false");
+      // The browser marks text with coloured spans: make them real highlights
+      editor.querySelectorAll<HTMLElement>("span").forEach((span) => {
+        if (!span.style.backgroundColor) return;
+        const mark = document.createElement("mark");
+        mark.append(...Array.from(span.childNodes));
+        span.replaceWith(mark);
+      });
+    }
+    setContentHtml(editor.innerHTML);
+  }
+
   // Open Link Inserter / Text to Link Modal
   function handleOpenLinkModal() {
     saveCurrentSelection();
-    const sel = window.getSelection();
-    const text = sel?.toString() || selectedLinkText || "";
-    setSelectedLinkText(text);
+    // With the cursor in a link, edit that link; otherwise link the selected text
+    const range = savedRangeRef.current;
+    const node = range?.commonAncestorContainer;
+    const element = node instanceof Element ? node : node?.parentElement;
+    const link = element?.closest("a") ?? null;
+    editedLinkRef.current = link && editorRef.current?.contains(link) ? link : null;
 
-    // Check if selection or parent is already an anchor link
-    let existingHref = "";
-    if (sel && sel.rangeCount > 0) {
-      const range = sel.getRangeAt(0);
-      let node: Node | null = range.commonAncestorContainer;
-      if (node.nodeType === Node.TEXT_NODE) node = node.parentNode;
-      while (node && node !== editorRef.current) {
-        if ((node as HTMLElement).tagName?.toLowerCase() === "a") {
-          existingHref = (node as HTMLAnchorElement).getAttribute("href") || "";
-          if (!text) {
-            setSelectedLinkText(node.textContent || "");
-          }
-          break;
-        }
-        node = node.parentNode;
-      }
-    }
-
-    setLinkUrl(existingHref);
+    setSelectedLinkText((link ? link.textContent : range?.toString()) ?? "");
+    setLinkUrl(link?.getAttribute("href") ?? "");
+    setLinkOpenInNewTab(link ? link.target === "_blank" : true);
     setLinkModalOpen(true);
   }
 
@@ -1587,11 +1340,39 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
 
     setLinkModalOpen(false);
 
-    const displayLabel = selectedLinkText.trim() || url;
-    const targetAttr = linkOpenInNewTab ? ' target="_blank" rel="noopener noreferrer"' : "";
-    const linkHtml = `<a href="${escapeHtml(url)}"${targetAttr} style="color: #0c4a6e; font-weight: 700; text-decoration: none;">${escapeHtml(displayLabel)}</a>`;
+    const label = selectedLinkText.trim() || url;
+    const range = savedRangeRef.current;
+    let link = editedLinkRef.current;
 
-    insertHtmlAtCursor(linkHtml);
+    if (link) {
+      if (link.textContent?.trim() !== label) link.textContent = label;
+    } else if (range && !range.collapsed && range.toString().trim() === label) {
+      // Link the selection itself, so bold, italic and highlights inside it survive
+      const blocks = "p, h2, h3, h4, h5, h6, ul, ol, li, table, blockquote, figure";
+      if (!range.cloneContents().querySelector(blocks)) {
+        link = document.createElement("a");
+        link.append(range.extractContents());
+        link.querySelectorAll("a, u").forEach(unwrapElement);
+        range.insertNode(link);
+      }
+    }
+
+    if (link) {
+      link.setAttribute("href", url);
+      link.removeAttribute("style");
+      if (linkOpenInNewTab) {
+        link.setAttribute("target", "_blank");
+        link.setAttribute("rel", "noopener noreferrer");
+      } else {
+        link.removeAttribute("target");
+        link.removeAttribute("rel");
+      }
+      if (editorRef.current) setContentHtml(editorRef.current.innerHTML);
+    } else {
+      const targetAttr = linkOpenInNewTab ? ' target="_blank" rel="noopener noreferrer"' : "";
+      insertHtmlAtCursor(`<a href="${escapeHtml(url)}"${targetAttr}>${escapeHtml(label)}</a>`);
+    }
+    editedLinkRef.current = null;
     setLinkUrl("");
     setSelectedLinkText("");
   }
@@ -1599,8 +1380,11 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
   // Remove / Unlink selected link
   function handleUnlink() {
     setLinkModalOpen(false);
-    restoreSavedSelection();
-    execCmd("unlink");
+    if (editedLinkRef.current) {
+      unwrapElement(editedLinkRef.current);
+      editedLinkRef.current = null;
+      if (editorRef.current) setContentHtml(editorRef.current.innerHTML);
+    }
     setLinkUrl("");
     setSelectedLinkText("");
   }
@@ -1657,7 +1441,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
       : editorRef.current?.innerHTML || contentHtml;
 
     // Clean any lingering Word spans, redundant markup, or messy spans before saving
-    const sanitizedHtml = cleanPastedWordHtml(currentHtml, { detectHeadings: false });
+    const sanitizedHtml = cleanArticleHtml(currentHtml);
 
     const tempDiv = document.createElement("div");
     tempDiv.innerHTML = sanitizedHtml;
@@ -1715,25 +1499,18 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
     try {
       await saveManagedPost(payload, initialPost?.slug ?? null);
 
-      // Automatically sync published post to llms.txt on the live server
-      try {
-        await fetch("/api/update-llms", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: payload.title,
-            slug: payload.slug,
-            excerpt: payload.excerpt || payload.metaDescription,
-            action: status === "published" ? "publish" : "delete",
-          }),
-        });
-      } catch {
-        // Non-blocking: build script also synchronizes llms.txt
-      }
+      // Rebuild the blog, the article, the sitemap and llms.txt on the live website now
+      const live = await refreshWebsite();
 
       setSaveSuccess(true);
       setTimeout(() => {
-        onSaved(status === "published" ? "Article published to the website & synced to llms.txt." : "Draft saved. It isn't visible on the website.");
+        onSaved(
+          status === "draft"
+            ? "Draft saved. It isn't visible on the website."
+            : live
+              ? "Article published. The website, sitemap and llms.txt are updated."
+              : "Article published. It will appear on the website within 5 minutes."
+        );
       }, 800);
     } catch (err) {
       console.error("Failed to save blog post:", err);
@@ -1750,20 +1527,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
       try {
         await deleteManagedPost(initialPost.slug);
 
-        // Remove from live llms.txt if present
-        try {
-          await fetch("/api/update-llms", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              slug: initialPost.slug,
-              action: "delete",
-            }),
-          });
-        } catch {
-          // Non-blocking
-        }
-
+        await refreshWebsite();
         onSaved("Article deleted.");
       } catch (err) {
         console.error("Delete failed:", err);
@@ -2037,6 +1801,15 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                   >
                     <Strikethrough className="h-3.5 w-3.5" />
                   </button>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => { e.preventDefault(); saveCurrentSelection(); }}
+                    onClick={toggleHighlight}
+                    className="rounded-lg bg-white border border-slate-200 p-1.5 hover:bg-slate-100 text-slate-800 cursor-pointer"
+                    title="Highlight selected text (click inside a highlight to remove it)"
+                  >
+                    <Highlighter className="h-3.5 w-3.5" />
+                  </button>
 
                   <div className="h-4 w-px bg-slate-200 mx-1" />
 
@@ -2219,7 +1992,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                     <button
                       type="button"
                       onClick={() => {
-                        const cleaned = isHtmlString(contentHtml) ? cleanPastedWordHtml(contentHtml) : contentHtml;
+                        const cleaned = cleanArticleHtml(contentHtml);
                         setContentHtml(cleaned);
                         if (editorRef.current) {
                           editorRef.current.innerHTML = cleaned;
@@ -2465,17 +2238,6 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                   <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
                     SEO Meta Title (Title Tag)
                   </label>
-                  <span
-                    className={`text-[11px] font-bold ${
-                      metaTitle.length >= 50 && metaTitle.length <= 60
-                        ? "text-emerald-600"
-                        : metaTitle.length > 60
-                        ? "text-amber-600"
-                        : "text-slate-400"
-                    }`}
-                  >
-                    {metaTitle.length}/60 chars (Recommended: 50–60)
-                  </span>
                 </div>
                 <input
                   type="text"
@@ -2484,6 +2246,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                   placeholder="e.g. Where AI Agents Create Real Value | BSi Innovation"
                   className="w-full text-xs font-semibold text-slate-900 border border-slate-200 rounded-xl p-3 focus:border-[#0066ff] focus:outline-none"
                 />
+                <SeoMeter kind="title" value={metaTitle.trim()} />
               </div>
 
               {/* SEO Meta Description */}
@@ -2492,17 +2255,6 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                   <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
                     SEO Meta Description
                   </label>
-                  <span
-                    className={`text-[11px] font-bold ${
-                      metaDescription.length >= 140 && metaDescription.length <= 160
-                        ? "text-emerald-600"
-                        : metaDescription.length > 160
-                        ? "text-amber-600"
-                        : "text-slate-400"
-                    }`}
-                  >
-                    {metaDescription.length}/160 chars (Recommended: 140–160)
-                  </span>
                 </div>
                 <textarea
                   rows={4}
@@ -2511,6 +2263,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                   placeholder="Compelling 150-160 character description designed to increase click-through rate on Google search results."
                   className="w-full text-xs text-slate-800 border border-slate-200 rounded-xl p-3 focus:border-[#0066ff] focus:outline-none leading-relaxed"
                 />
+                <SeoMeter kind="description" value={metaDescription.trim()} />
               </div>
 
               {/* Canonical Slug Preview */}
@@ -2540,11 +2293,11 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                 </div>
 
                 <h4 className="mt-2 text-base sm:text-lg font-medium text-[#1a0dab] hover:underline cursor-pointer leading-snug">
-                  {metaTitle || (title ? `${title} | BSi Innovation` : "Article Headline | BSi Innovation")}
+                  {asSearchResult(metaTitle.trim() || `${title.trim() || "Article Headline"} | BSi Innovation`, "title")}
                 </h4>
 
                 <p className="mt-1 text-xs sm:text-sm text-[#4d5156] leading-relaxed line-clamp-3">
-                  {metaDescription || excerpt || siteConfig.description}
+                  {asSearchResult(metaDescription.trim() || excerpt.trim() || siteConfig.description, "description")}
                 </p>
               </div>
 
@@ -2657,10 +2410,10 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
               </label>
               <select
                 value={category}
-                onChange={(e) => setCategory(e.target.value as ManagedPost["category"])}
+                onChange={(e) => setCategory(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#0066ff]"
               >
-                {CATEGORIES.map((cat) => (
+                {categoryNames.map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
                   </option>
@@ -3577,7 +3330,7 @@ export function BlogEditor({ initialPost, onSaved, onCancel }: BlogEditorProps) 
                   const plain = e.clipboardData.getData("text/plain");
                   if (html && html.trim().length > 0) {
                     e.preventDefault();
-                    const cleaned = cleanPastedWordHtml(html);
+                    const cleaned = cleanArticleHtml(html, { imported: true });
                     if (wordPasteAreaRef.current) {
                       wordPasteAreaRef.current.innerHTML = cleaned;
                     }

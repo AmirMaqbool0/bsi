@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { builder, customAiHref } from '@/content/products';
+import { builder } from '@/content/products';
 import { useReveal } from '@/hooks/useMotionHooks';
 import { Eyebrow, RevealText } from '@/components/ui/Typography';
 import { MagneticButton } from '@/components/ui/MagneticButton';
@@ -26,11 +26,6 @@ export function AgentBuilder() {
   const systemLabels = labels(systems, builder.systems);
   const start = goals.map((g) => builder.startingPoint[g]).find(Boolean);
   const ready = goals.length > 0;
-  // Selections travel as a short, validated source id (the inquiry accepts [a-z0-9-], 60 chars).
-  const source = `builder${goals
-    .slice(0, 3)
-    .map((g) => `-${g}`)
-    .join('')}`.slice(0, 60);
 
   return (
     <section ref={ref} className="pd-build" aria-labelledby="pd-build-title">
@@ -116,7 +111,7 @@ export function AgentBuilder() {
               kind of agent that could help.
             </p>
           )}
-          <MagneticButton href={customAiHref(source)}>
+          <MagneticButton href="/start-project">
             Discuss This AI Solution
           </MagneticButton>
           <p className="pd-note">

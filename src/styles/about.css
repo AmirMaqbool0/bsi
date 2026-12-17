@@ -1677,8 +1677,6 @@
 }
 .ab-proof__clients a {
   color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
 }
 .ab-logos {
   display: grid;

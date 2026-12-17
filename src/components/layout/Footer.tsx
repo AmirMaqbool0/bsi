@@ -10,7 +10,6 @@ import {
 import { services } from '@/content/services';
 import { BrandLogo } from '@/components/ui/BrandMark';
 import { MagneticButton } from '@/components/ui/MagneticButton';
-import { startProjectHref } from '@/content/inquiry';
 
 function SocialIcon({ label }: { label: string }) {
   if (label === 'Instagram') {
@@ -71,7 +70,7 @@ export function Footer() {
               BSi Innovation is a web and app development company and digital
               agency in Punjab, Pakistan, serving clients worldwide.
             </p>
-            <MagneticButton href={startProjectHref({ from: 'footer' })}>
+            <MagneticButton href="/start-project">
               Start a Project
             </MagneticButton>
           </div>

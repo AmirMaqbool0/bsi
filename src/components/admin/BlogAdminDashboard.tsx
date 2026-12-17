@@ -24,9 +24,16 @@ import {
   deleteManagedPost,
   isBlogAdmin,
   listAllPosts,
+  listCategories,
+  refreshWebsite,
 } from '@/lib/blogAdmin';
-import { postPath, type ManagedPost } from '@/lib/managedPosts';
+import {
+  DEFAULT_CATEGORIES,
+  postPath,
+  type ManagedPost,
+} from '@/lib/managedPosts';
 import { BlogEditor } from './BlogEditor';
+import { CategoryManager } from './CategoryManager';
 
 const fieldClass =
   'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-[#0066ff] focus:ring-2 focus:ring-[#0066ff]/10';
@@ -49,6 +56,7 @@ export function BlogAdminDashboard() {
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [posts, setPosts] = useState<ManagedPost[]>([]);
+  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [isEditing, setIsEditing] = useState(false);
   const [editingPost, setEditingPost] = useState<ManagedPost | null>(null);
   const [email, setEmail] = useState('');
@@ -61,6 +69,7 @@ export function BlogAdminDashboard() {
   const loadPosts = useCallback(async () => {
     try {
       setPosts(await listAllPosts());
+      setCategories(await listCategories());
     } catch (cause) {
       setError(
         messageOf(cause, 'Could not load articles. Check the Firestore rules.')
@@ -168,8 +177,13 @@ export function BlogAdminDashboard() {
     setError('');
     try {
       await deleteManagedPost(post.slug);
+      const live = await refreshWebsite();
       await loadPosts();
-      setNotice('Article deleted.');
+      setNotice(
+        live
+          ? 'Article deleted and removed from the website, sitemap and llms.txt.'
+          : 'Article deleted. The website will drop it within 5 minutes.'
+      );
     } catch (cause) {
       setError(messageOf(cause, 'Could not delete the article.'));
     } finally {
@@ -352,6 +366,7 @@ export function BlogAdminDashboard() {
         {isEditing ? (
           <BlogEditor
             initialPost={editingPost}
+            categories={categories}
             onSaved={(message) => {
               setIsEditing(false);
               setEditingPost(null);
@@ -450,6 +465,14 @@ export function BlogAdminDashboard() {
                 ))}
               </div>
             </div>
+            <CategoryManager
+              categories={categories}
+              posts={posts}
+              onChanged={async (message) => {
+                await loadPosts();
+                setNotice(message);
+              }}
+            />
             {builtInPosts.length > 0 && (
               <p className="mt-4 text-xs text-slate-500">
                 The website also shows {builtInPosts.length} built-in articles that

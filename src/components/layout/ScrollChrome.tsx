@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { recordPath } from '@/lib/navHistory';
 import { ArrowUpRight } from 'lucide-react';
-import { startProjectHref } from '@/content/inquiry';
 
 /**
  * Global scroll chrome: a hairline progress indicator (all devices) and an
@@ -52,7 +51,7 @@ export function ScrollChrome() {
         <div ref={bar} />
       </div>
       <Link
-        href={startProjectHref({ from: 'sticky-cta' })}
+        href="/start-project"
         className={`sticky-cta ${showCta ? 'is-visible' : ''}`}
         tabIndex={showCta ? 0 : -1}
         aria-hidden={!showCta}

@@ -3,7 +3,7 @@
 import { gsap, motion, mq, SplitText } from '@/lib/gsap';
 import { onIntroReady } from '@/lib/intro';
 import { useGsap } from '@/hooks/useGsap';
-import { customAiHref, productsHero } from '@/content/products';
+import { productsHero } from '@/content/products';
 import { ProductsHeroVisual } from '@/components/visuals/ProductDemos';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 
@@ -97,7 +97,7 @@ export function ProductsHero() {
               Explore AI Products
             </MagneticButton>
             <MagneticButton
-              href={customAiHref('products-hero')}
+              href="/start-project"
               variant="ghost"
             >
               Build a Custom AI Agent

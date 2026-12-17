@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { ScrollTrigger } from '@/lib/gsap';
 import { useGsap } from '@/hooks/useGsap';
-import { inquiryHref, type ServiceDetail } from '@/content/servicesPage';
+import { type ServiceDetail } from '@/content/servicesPage';
 import { ServiceDemo } from '@/components/visuals/ServicesDemos';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { RevealText } from '@/components/ui/Typography';
@@ -85,7 +85,7 @@ export function ServiceChapter({
           </ul>
 
           <div className="sv2-chapter__cta">
-            <MagneticButton href={inquiryHref([s.id], `service-${s.id}`)}>
+            <MagneticButton href="/start-project">
               {s.cta}
             </MagneticButton>
           </div>
